@@ -24,8 +24,8 @@ describe("Welcome back Pro row", () => {
     expect(welcomeBackPro({ isPro: false, answer: { kind: "not-owned" } })).toEqual({ state: "not-found", showRestore: true });
   });
 
-  it("shows not found with Restore purchase while a purchase is pending", () => {
-    expect(welcomeBackPro({ isPro: false, answer: pending })).toEqual({ state: "not-found", showRestore: true });
+  it("says pending, with Restore purchase to check again, while a purchase is still processing", () => {
+    expect(welcomeBackPro({ isPro: false, answer: pending })).toEqual({ state: "pending", showRestore: true });
   });
 
   it("shows could not check with Restore purchase when the store gave no answer", () => {

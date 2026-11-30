@@ -13,6 +13,7 @@ import { fontFamily, fontSize, lineHeight, radius, size, spacing, useColors } fr
 const COPY: Record<WelcomeBackProState, { title: string; subtitle: string }> = {
   checking: { title: "Checking for Increment Pro", subtitle: "This only takes a moment." },
   found: { title: "Increment Pro found", subtitle: "Pro is unlocked on this phone." },
+  pending: { title: "Your purchase is still processing", subtitle: "Pro unlocks when the store confirms it. Try Restore purchase again in a moment." },
   "not-found": { title: "No Increment Pro found", subtitle: "Signed in with another account? Try Restore purchase." },
   "could-not-check": { title: "Couldn't check for Pro", subtitle: "Check your connection, then try Restore purchase." },
 };

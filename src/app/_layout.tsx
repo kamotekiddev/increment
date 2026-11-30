@@ -106,7 +106,7 @@ export default function RootLayout() {
 function RootStack() {
   const onboarded = useOnboarded();
   const remindersStepOpen = useRemindersStepOpen();
-  // Start training sets the flag first, so the Reminders step sits outside the gate: it opens once the tabs are mounted and
+  // Start training sets the flag first, so the Reminders step is not part of the Welcome stack: it sits next to the tabs, opens once they are mounted and
   // closes itself (Turn on reminders or Not now).
   useEffect(() => {
     if (onboarded && remindersStepOpen) router.navigate("/reminders");
@@ -122,6 +122,8 @@ function RootStack() {
           back button never reaches an empty app. The tabs come first, so a modal declared below never becomes the first screen. */}
       <Stack.Protected guard={onboarded}>
         <Stack.Screen name="(tabs)" />
+        {/* The Reminders step only opens after Start training has set the flag, so a stale route or link to it before then cannot mount it. */}
+        <Stack.Screen name="reminders" options={{ gestureEnabled: false }} />
       </Stack.Protected>
       <Stack.Protected guard={!onboarded}>
         <Stack.Screen name="welcome" />
@@ -134,7 +136,6 @@ function RootStack() {
         <Stack.Screen name="your-plan" />
         <Stack.Screen name="quick-start" />
       </Stack.Protected>
-      <Stack.Screen name="reminders" options={{ gestureEnabled: false }} />
       <Stack.Screen name="paywall" options={{ presentation: "modal" }} />
       <Stack.Screen name="pro-unlocked" options={{ presentation: "modal" }} />
       <Stack.Screen name="backup-ready" options={{ presentation: "modal" }} />
