@@ -9,14 +9,13 @@ import { Button, RoundButton, Text } from "@/components";
 import { borderWidth, fontFamily, fontSize, minTouch, onboardingGutter, opacity, question, radius, spacing, useColors } from "@/theme";
 
 import { ChoiceIndicator } from "./ChoiceIndicator";
-import { QUESTION_COUNT, backRoute, continueRoute, quickStartNav, skipQuestions, stepLabel, stepNumber, type Question } from "./questionFlow";
+import { QUESTION_COUNT, backRoute, continueNav, quickStartNav, skipQuestions, stepLabel, stepNumber, type Question } from "./questionFlow";
 import { OnboardingFooter, OnboardingTitle } from "./OnboardingParts";
 import { questionsStore } from "./useQuestions";
 
-/** Opens where Continue or Skip points. Quick start already in the stack (a question opened from its row) is returned to, never stacked twice. */
-function goTo(route: ReturnType<typeof continueRoute>) {
-  if (route === "/quick-start") router[quickStartNav(questionsStore)](route);
-  else router.push(route);
+/** Opens Quick start for Skip. One already in the stack (a question opened from its row) is returned to, never stacked twice. */
+function goToQuickStart(route: "/quick-start") {
+  router[quickStartNav(questionsStore)](route);
 }
 
 /**
@@ -78,7 +77,7 @@ export function QuestionShell({
             accessibilityRole="button"
             accessibilityLabel="Skip"
             hitSlop={{ top: spacing.sm, bottom: spacing.sm, left: spacing.sm, right: spacing.sm }}
-            onPress={once(() => goTo(skipQuestions(questionsStore)))}
+            onPress={once(() => goToQuickStart(skipQuestions(questionsStore)))}
             style={({ pressed }) => ({
               minHeight: minTouch,
               justifyContent: "center",
@@ -111,7 +110,8 @@ export function QuestionShell({
           large
           onPress={once(() => {
             onContinue?.();
-            goTo(continueRoute(step));
+            const { route, method } = continueNav(step, questionsStore);
+            router[method](route);
           })}
         />
       </OnboardingFooter>

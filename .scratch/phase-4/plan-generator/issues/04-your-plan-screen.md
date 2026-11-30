@@ -10,7 +10,11 @@
 - [ ] Start training creates the routines, unit and onboarded flag once (a double tap adds nothing) and opens Today.
 - [ ] Back and Android back go to Units with answers kept; the tab bar and in-progress bar are hidden.
 - [ ] A question opened from a Quick start row returns to that Quick start, not to a second plan screen.
-- [ ] Row, chip and button text is built from the plan and the draft by pure functions with tests; styles use design tokens.
-- [ ] `npx tsc --noEmit`, `npx expo lint` and the Jest suite pass.
+- [x] Row, chip and button text is built from the plan and the draft by pure functions with tests; styles use design tokens.
+- [x] `npx tsc --noEmit`, `npx expo lint` and the Jest suite pass.
 
 ## Comments
+
+Implementation (2026-11-30): screen `src/onboarding/YourPlanScreen.tsx` on route `/your-plan` (root stack, unauthenticated side, so no tab bar or in-progress bar); text in `yourPlanText.ts` (tested); Units' Continue goes through `continueNav` in `questionFlow.ts` (Your plan, or `dismissTo` the Quick start already in the stack). The first three boxes (and the second to fourth hand checks: flow, double tap, Back, Android back, Quick start return, light/dark) are phone-only and left unticked; Jest covers the pure parts and the nav rule only. "I'll build my own routines" is rendered and tappable via an `onBuildOwn` prop whose default `buildOwnRoutines` is an empty function for ticket 05 to fill.
+
+Info note check: the frame's "Starting weights are light on purpose..." is wrong. The plan stores no weights, and a first workout has no Target (`nextTarget` gives null: blank weight, reps at the bottom of the rep range); the first workout's own sets become a silent baseline Target. So nothing is "light on purpose". Copy used: "Pick your own starting weights. Log your first workout and Increment will tell you when to add more."

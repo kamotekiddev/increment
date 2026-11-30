@@ -335,6 +335,22 @@ export const quickStart = {
   subtitleText: 12.5,
 } as const;
 
+/** Your plan (`OnbPlan`): the check badge, the answer chips and the routine rows, in points. Shares `quickStart` for the heading and the badges. */
+export const yourPlan = {
+  /** The accent circle above the heading and its check. */
+  badge: 56,
+  badgeGlyph: 26,
+  /** An answer chip. */
+  chipPadV: 6,
+  chipPadH: 12,
+  chipText: 12.5,
+  chipGap: 6,
+  /** A routine row (a 44 pt target would need no more; the frame is 64). */
+  row: 64,
+  /** Room kept under the content for the pinned Start training button and the link under it. */
+  footerSpace: 130,
+} as const;
+
 /** Side margin of an onboarding screen and the pinned footer under it (`OnboardingFooter`). */
 export const onboardingGutter = 20;
 
