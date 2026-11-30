@@ -363,6 +363,8 @@ export const question = {
   tileGlyph: 24,
   radio: 24,
   radioGlyph: 15,
+  /** The square checkbox of a multi-select card (Equipment) takes the radio's size and glyph; only its corner differs. */
+  checkCorner: 7,
   cardTitleLine: 21,
   cardDescLine: 18,
   cardTextGap: 2,

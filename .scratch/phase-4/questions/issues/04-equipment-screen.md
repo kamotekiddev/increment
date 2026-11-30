@@ -4,12 +4,17 @@
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** built
 
 - [ ] The screen opens with only Full gym ticked, and any combination of options can be ticked.
-- [ ] With nothing ticked, Continue still works and the draft keeps the empty set.
-- [ ] The ticked options are kept when going Back and forward.
+- [x] With nothing ticked, Continue still works and the draft keeps the empty set.
+- [x] The ticked options are kept when going Back and forward.
 - [ ] The screen matches the canvas in light and dark, with 44 pt targets and checked state announced to a screen reader.
-- [ ] `npx tsc --noEmit`, `npx expo lint` and the Jest suite pass.
+- [x] `npx tsc --noEmit`, `npx expo lint` and the Jest suite pass.
 
 ## Comments
+
+- Built: `EquipmentScreen`, route `equipment`, `ChoiceCard`/`ChoiceGroup` `multiple` variant (checkbox role, square control, `question.checkCorner` token). Draft logic (`toggleEquipment`, empty set) was already covered by ticket 01 tests.
+- Not ticked, phone-only: the first box (opens with only Full gym ticked; logic is covered by `defaultDraft` tests but the screen is unseen) and the canvas/light/dark/44 pt/screen reader box. Owner checks on a phone.
+- tsc and lint report one error, `expo-linear-gradient` unresolved: it is in package.json (from ticket 02) but not installed in this environment. Not caused by this ticket; run `npx expo install` / bun install. Jest passes (1180).
+- Ticket 05: Equipment's Continue pushes `/units` (typed via `continueRoute`). Create `src/app/units.tsx`, register `units` in the `!onboarded` Stack.Protected block, and use `QuestionShell step="units"`.

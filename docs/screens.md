@@ -9,7 +9,7 @@ All screens are designed on the [design canvas](https://claude.ai/artifact/Ny2LF
 | Goal | Strength, muscle, general fitness… Built (feature 2, ticket 02; route `/goal`, frame `OnbGoal`): Back, a 5-segment progress bar ("Step 1 of 5"), Skip, "What's your main goal?", four single-choice cards (Build muscle, Get stronger, Stay fit and healthy, Lose fat) with Stay fit and healthy preselected, and a pinned Continue over a fade. Outside the tabs. Back returns to Welcome (Android back too) with answers kept; Skip clears the draft and opens Quick start. Nothing is saved. Not run on a phone yet (owner check) |
 | Experience | Built (feature 2, ticket 02; route `/experience`, frame `OnbExperience`): same shell, "How long have you been lifting?", Just starting / Some experience / Experienced with Just starting preselected (the frame shows Some experience selected; the spec follows the Quick start default), and the note about adding weight. Continue opens Schedule (a placeholder until ticket 03). Not run on a phone yet (owner check) |
 | Schedule | Training days per week |
-| Equipment | Full gym, home, dumbbells only… |
+| Equipment | Full gym, home, dumbbells only… Built (feature 2, ticket 04; route `/equipment`, frame `OnbEquipment`): same shell, "Where do you train?", four multi-select cards (Full gym, Home gym with a barbell, Dumbbells only, Bodyweight only) with a square checkbox, announced as checkboxes, Full gym ticked at first; everything may be unticked and Continue still works (empty counts as Full gym later). Ticks are kept going Back and forward. Continue opens Units (ticket 05). Not run on a phone yet (owner check) |
 | Units | kg or lb |
 | Your plan | Generated starter split |
 | Reminders | Notification permission, asked here |

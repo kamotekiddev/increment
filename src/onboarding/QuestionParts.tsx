@@ -82,7 +82,8 @@ export function QuestionShell({ step, title, lead, children }: { step: Question;
 
 /**
  * One full-width choice card: icon tile, title, description and a radio on the right. The selected card gets an accent
- * outline, a tinted tile and a filled check; a screen reader hears it as a selected radio.
+ * outline, a tinted tile and a filled check; a screen reader hears it as a selected radio. With `multiple` (Equipment) the
+ * control is a rounded square and a screen reader hears a checkbox that is checked or not.
  */
 export function ChoiceCard({
   icon,
@@ -90,18 +91,20 @@ export function ChoiceCard({
   description,
   selected,
   onPress,
+  multiple = false,
 }: {
   icon: ComponentProps<typeof Ionicons>["name"];
   title: string;
   description: string;
   selected: boolean;
   onPress: () => void;
+  multiple?: boolean;
 }) {
   const colors = useColors();
   return (
     <Pressable
-      accessibilityRole="radio"
-      accessibilityState={{ selected, checked: selected }}
+      accessibilityRole={multiple ? "checkbox" : "radio"}
+      accessibilityState={multiple ? { checked: selected } : { selected, checked: selected }}
       accessibilityLabel={`${title}, ${description}`}
       onPress={onPress}
       style={({ pressed }) => ({
@@ -143,7 +146,7 @@ export function ChoiceCard({
         style={{
           width: question.radio,
           height: question.radio,
-          borderRadius: radius.pill,
+          borderRadius: multiple ? question.checkCorner : radius.pill,
           alignItems: "center",
           justifyContent: "center",
           backgroundColor: selected ? colors.accent : "transparent",
@@ -157,10 +160,10 @@ export function ChoiceCard({
   );
 }
 
-/** The choices of one single-choice question. */
-export function ChoiceGroup({ label, children }: { label: string; children: ReactNode }) {
+/** The choices of one question. Single-choice by default; `multiple` groups checkboxes. */
+export function ChoiceGroup({ label, children, multiple = false }: { label: string; children: ReactNode; multiple?: boolean }) {
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={{ gap: question.choiceGap }}>
+    <View accessibilityRole={multiple ? "none" : "radiogroup"}accessibilityLabel={label} style={{ gap: question.choiceGap }}>
       {children}
     </View>
   );
