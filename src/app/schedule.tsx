@@ -1,4 +1,4 @@
-import { SchedulePlaceholder } from "@/onboarding/SchedulePlaceholder";
+import { ScheduleScreen } from "@/onboarding/ScheduleScreen";
 
-/** Schedule: question 3 of 5, outside the tabs. A placeholder until ticket 03 builds the real screen. */
-export default SchedulePlaceholder;
+/** Schedule: question 3 of 5, outside the tabs. */
+export default ScheduleScreen;

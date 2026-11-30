@@ -373,6 +373,15 @@ export const question = {
   noteGap: 10,
   noteGlyph: 17,
   noteLine: 19,
+  /** Schedule: the day-count grid (height, corner, gap), the week picker (height, gap) and the space above "Which days?". */
+  countHeight: 64,
+  countCorner: 22,
+  countGap: 8,
+  dayHeight: 48,
+  dayGap: 6,
+  daysPadTop: 10,
+  daysLabelGap: 8,
+  daysLabelInset: 2,
   /** Height of the fade under the pinned Continue, and the room left under the content for it. */
   fadeHeight: 130,
   footerSpace: 130,

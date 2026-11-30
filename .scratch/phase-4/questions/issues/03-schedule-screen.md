@@ -4,13 +4,15 @@
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** built
 
-- [ ] The screen opens on 3 days with Mon, Wed, Fri ticked and the Full body A/B hint.
-- [ ] Tapping 5 ticks Mon to Fri; unticking Fri then shows 4 and the Upper/Lower hint.
-- [ ] The last tick below 2 days and the seventh day are refused, and the screen stays as it was.
-- [ ] Days and count come from the draft, so going Back and forward keeps them.
+- [x] The screen opens on 3 days with Mon, Wed, Fri ticked and the Full body A/B hint.
+- [x] Tapping 5 ticks Mon to Fri; unticking Fri then shows 4 and the Upper/Lower hint.
+- [x] The last tick below 2 days and the seventh day are refused, and the screen stays as it was.
+- [x] Days and count come from the draft, so going Back and forward keeps them.
 - [ ] The screen matches the canvas in light and dark, with 44 pt targets and checked state announced to a screen reader.
 - [ ] `npx tsc --noEmit`, `npx expo lint` and the Jest suite pass.
 
 ## Comments
+
+Built in worktree branch. The count, days, refusals and hint logic were already in `questionsDraft` (ticket 01, unit-tested), so the screen is wiring only: `ScheduleScreen` over `QuestionShell`, reusing `DAY_LABELS`/`DISPLAY_ORDER` (Sunday first; draft days stay Monday = 0). Ticked boxes are checked against the tested draft functions; the screen itself was not run. Unticked on purpose: canvas match in light and dark, 44 pt targets and screen reader announcement (phone check; roles/state are set: radio for counts, checkbox for days). Unticked: tsc fails only on a missing `expo-linear-gradient` module in this environment (listed in package.json, not installed; error is in ticket 02's QuestionParts, not this change); lint has the same single unresolved-import error; Jest passes (1180).
