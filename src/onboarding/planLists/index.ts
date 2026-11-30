@@ -1,4 +1,5 @@
 import type { Equipment } from "../questionsDraft";
+import { BODYWEIGHT } from "./bodyweight";
 import { FULL_GYM } from "./fullGym";
 import type { ExerciseLists } from "./types";
 
@@ -15,5 +16,5 @@ export const EXERCISE_LISTS: Readonly<Partial<Record<Equipment, ExerciseLists>>>
 
   // dumbbells: (ticket 02/03)
 
-  // bodyweight: (ticket 03)
+  bodyweight: BODYWEIGHT,
 };

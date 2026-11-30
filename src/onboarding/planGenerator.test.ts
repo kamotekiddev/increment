@@ -87,8 +87,18 @@ describe("generatePlan", () => {
     const full = generatePlan(draft({ equipment: ["full-gym"] }));
     expect(generatePlan(draft({ equipment: [] }))).toEqual(full);
     // Levels without lists fall back to Full gym until their lists exist.
-    const levels: Equipment[][] = [["bodyweight", "full-gym"], ["dumbbells", "full-gym", "home-barbell"]];
+    const levels: Equipment[][] = [["dumbbells", "full-gym", "home-barbell"]];
     for (const equipment of levels) expect(generatePlan(draft({ equipment }))).toEqual(full);
+    // Full gym is richer than Bodyweight, so it still wins.
+    expect(generatePlan(draft({ equipment: ["bodyweight", "full-gym"] }))).toEqual(full);
+  });
+
+  it("gives bodyweight lists when only Bodyweight only is ticked", () => {
+    const plan = generatePlan(draft({ equipment: ["bodyweight"], days: [0, 2, 4] }));
+    expect(plan.length).toBeGreaterThan(0);
+    const lists = EXERCISE_LISTS.bodyweight!;
+    for (const r of plan) expect(r.exercises).toEqual(lists[r.name as keyof typeof lists].slice(0, r.exercises.length));
+    expect(plan).not.toEqual(generatePlan(draft({ equipment: ["full-gym"], days: [0, 2, 4] })));
   });
 });
 
