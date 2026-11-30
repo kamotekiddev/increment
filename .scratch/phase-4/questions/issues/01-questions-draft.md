@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** built
+**Status:** resolved
 
 - [x] `defaultDraft` equals the Quick start defaults, and Quick start reads them from it.
 - [x] Changing one answer changes only that answer; Equipment can end empty.

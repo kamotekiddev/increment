@@ -4,7 +4,7 @@
 
 **Blocked by:** 02
 
-**Status:** built
+**Status:** resolved
 
 - [ ] The screen opens with only Full gym ticked, and any combination of options can be ticked.
 - [x] With nothing ticked, Continue still works and the draft keeps the empty set.

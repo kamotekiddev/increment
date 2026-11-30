@@ -4,7 +4,7 @@
 
 **Blocked by:** 01
 
-**Status:** built
+**Status:** resolved
 
 - [ ] Get started opens Goal with Stay fit and healthy selected, and Continue opens Experience with Just starting selected.
 - [ ] Only one Goal and one Experience can be selected, and the choice is kept when going Back and forward.

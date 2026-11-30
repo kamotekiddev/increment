@@ -4,7 +4,7 @@
 
 **Blocked by:** 01, 03, 04
 
-**Status:** built
+**Status:** resolved
 
 - [ ] Units opens on Kilograms; picking Pounds and continuing opens Quick start with Pounds selected.
 - [x] Start training saves lb when Pounds was picked on Units, and kg otherwise; the plan is the same as before.

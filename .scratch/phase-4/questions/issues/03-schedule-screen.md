@@ -4,7 +4,7 @@
 
 **Blocked by:** 02
 
-**Status:** built
+**Status:** resolved
 
 - [x] The screen opens on 3 days with Mon, Wed, Fri ticked and the Full body A/B hint.
 - [x] Tapping 5 ticks Mon to Fri; unticking Fri then shows 4 and the Upper/Lower hint.
