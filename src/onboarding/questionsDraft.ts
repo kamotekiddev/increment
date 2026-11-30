@@ -75,6 +75,7 @@ export function toggleEquipment(d: QuestionsDraft, option: Equipment): Questions
 
 /** Replaces the days with the default days for `n` (clamped to 2 to 6). */
 export function setScheduleCount(d: QuestionsDraft, n: number): QuestionsDraft {
+  if (!Number.isFinite(n)) return d;
   const count = Math.min(MAX_DAYS, Math.max(MIN_DAYS, Math.round(n)));
   return { ...d, days: DEFAULT_DAYS[count] };
 }

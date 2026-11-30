@@ -86,7 +86,7 @@ export function QuickStartScreen() {
           </View>
           <OnboardingTitle look="quickStart">You’re all set</OnboardingTitle>
           <Text tone="muted" style={{ fontSize: fontSize.body, lineHeight: lineHeight.action }}>
-            We filled in simple defaults. Tap any of them to change it.
+            {answered ? "Here’s what you picked. Tap any of them to change it." : "We filled in simple defaults. Tap any of them to change it."}
           </Text>
         </View>
 
@@ -128,7 +128,7 @@ export function QuickStartScreen() {
 
         <View style={{ gap: spacing.sm }}>
           <Text tone="muted" style={{ fontSize: fontSize.small, fontFamily: fontFamily.medium, paddingHorizontal: spacing.xs }}>
-            Which weights does your gym use?
+            Which weights do you usually use?
           </Text>
           <Segmented options={UNIT_OPTIONS} value={unit} onChange={setUnit} size="wide" track="sunk" accessibilityLabel="Weight unit" />
         </View>

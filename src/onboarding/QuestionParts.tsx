@@ -177,7 +177,7 @@ export function ChoiceCard({
 /** The choices of one question. Single-choice by default; `multiple` groups checkboxes. */
 export function ChoiceGroup({ label, children, multiple = false }: { label: string; children: ReactNode; multiple?: boolean }) {
   return (
-    <View accessibilityRole={multiple ? "none" : "radiogroup"}accessibilityLabel={label} style={{ gap: question.choiceGap }}>
+    <View accessibilityRole={multiple ? "none" : "radiogroup"} accessibilityLabel={label} style={{ gap: question.choiceGap }}>
       {children}
     </View>
   );

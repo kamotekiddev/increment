@@ -39,6 +39,12 @@ describe("quick start text", () => {
     expect(quickStartDefaultRows(d, true).find((r) => r.label === "Equipment")?.value).toBe("Full gym");
   });
 
+  it("tags only the rows the lifter has not changed, until they answer", () => {
+    const d = setGoal(defaultDraft(), "build-muscle");
+    const tags = Object.fromEntries(quickStartDefaultRows(d, false).map((r) => [r.label, r.isDefault]));
+    expect(tags).toEqual({ Goal: false, Experience: true, Schedule: true, Equipment: true });
+  });
+
   it("keeps the Default tags when the draft is not answered", () => {
     expect(quickStartDefaultRows(defaultDraft(), false).every((r) => r.isDefault)).toBe(true);
   });

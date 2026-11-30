@@ -10,11 +10,11 @@ import { ChoiceGroup, InfoNote, QuestionShell } from "./QuestionParts";
 import { questionsStore, useQuestions } from "./useQuestions";
 
 const OPTIONS: { value: Unit; title: string; plate: string }[] = [
-  { value: "kg", title: "Kilograms", plate: "20 kg plates" },
-  { value: "lb", title: "Pounds", plate: "45 lb plates" },
+  { value: "kg", title: "Kilograms", plate: "Metric" },
+  { value: "lb", title: "Pounds", plate: "Imperial" },
 ];
 
-/** One big square: the unit in large type, its name, a plate size and a radio top right. Announced as a radio. */
+/** One big square: the unit in large type, its name, a short label and a radio top right. Announced as a radio. */
 function UnitSquare({ unit, title, plate, selected, onPress }: { unit: Unit; title: string; plate: string; selected: boolean; onPress: () => void }) {
   const colors = useColors();
   return (
@@ -65,7 +65,7 @@ function UnitSquare({ unit, title, plate, selected, onPress }: { unit: Unit; tit
 export function UnitsScreen() {
   const { draft, update } = useQuestions();
   return (
-    <QuestionShell step="units" onContinue={() => questionsStore.getState().markAnswered()} title="Which weights does your gym use?" lead="Look at the plates or the dumbbell rack.">
+    <QuestionShell step="units" onContinue={() => questionsStore.getState().markAnswered()} title="Which weights do you usually use?" lead="Pick the unit you read weights in.">
       <ChoiceGroup label="Weight unit">
         <View style={{ flexDirection: "row", gap: question.unitGap }}>
           {OPTIONS.map((o) => (
@@ -73,7 +73,7 @@ export function UnitsScreen() {
           ))}
         </View>
       </ChoiceGroup>
-      <InfoNote>Gym changes? Switch anytime in Settings. Your history converts automatically.</InfoNote>
+      <InfoNote>Changed your mind? Switch anytime in Settings. Your history converts automatically.</InfoNote>
     </QuestionShell>
   );
 }

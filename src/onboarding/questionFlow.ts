@@ -46,8 +46,11 @@ export function quickStartNav(store: Pick<StoreApi<QuestionsState>, "getState">)
   return store.getState().quickStartOpen ? "dismissTo" : "push";
 }
 
-/** Skip: drops the answers given so far (the draft returns to the defaults) and returns where to go. */
+/**
+ * Skip: drops the answers given so far (the draft returns to the defaults) and returns where to go. Opened from a Quick
+ * start row, Skip just returns to that Quick start and keeps the draft, so a unit or answer picked there is not lost.
+ */
 export function skipQuestions(store: Pick<StoreApi<QuestionsState>, "getState">): typeof QUICK_START {
-  store.getState().reset();
+  if (!store.getState().quickStartOpen) store.getState().reset();
   return QUICK_START;
 }

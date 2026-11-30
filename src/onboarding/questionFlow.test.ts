@@ -32,6 +32,15 @@ describe("question flow", () => {
     expect(store.getState().draft.units).toBe("kg");
   });
 
+  it("Skip from a question opened on Quick start returns there and keeps the draft", () => {
+    const store = createQuestionsStore();
+    store.getState().setQuickStartOpen(true);
+    store.getState().update((d) => setUnits(setGoal(d, "lose-fat"), "lb"));
+    expect(skipQuestions(store)).toBe("/quick-start");
+    expect(store.getState().draft.goal).toBe("lose-fat");
+    expect(store.getState().draft.units).toBe("lb");
+  });
+
   it("Skip also clears the answered state", () => {
     const store = createQuestionsStore();
     store.getState().markAnswered();

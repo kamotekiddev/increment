@@ -1,4 +1,5 @@
-import { Pressable, View } from "react-native";
+import { useState } from "react";
+import { AccessibilityInfo, Pressable, View } from "react-native";
 
 import { Text } from "@/components";
 import { DAY_LABELS, DISPLAY_ORDER } from "@/routines/routineDays";
@@ -15,6 +16,19 @@ export function ScheduleScreen() {
   const colors = useColors();
   const { draft, update } = useQuestions();
   const count = scheduleCount(draft);
+  // A refused tick (below 2 or above 6 days) says why, on screen and to a screen reader, instead of doing nothing.
+  const [notice, setNotice] = useState<string | null>(null);
+  const toggleDay = (day: number) => {
+    const next = toggleScheduleDay(draft, day);
+    if (next === draft) {
+      const message = draft.days.length <= MIN_DAYS ? `Keep at least ${MIN_DAYS} days.` : `${MAX_DAYS} days is the most.`;
+      setNotice(message);
+      AccessibilityInfo.announceForAccessibility(message);
+      return;
+    }
+    setNotice(null);
+    update(() => next);
+  };
   return (
     <QuestionShell step="schedule" title="How many days a week can you train?" lead="Pick what you can keep up, not your best week.">
       <View accessibilityRole="radiogroup" accessibilityLabel="Days per week" style={{ flexDirection: "row", gap: question.countGap }}>
@@ -26,7 +40,10 @@ export function ScheduleScreen() {
               accessibilityRole="radio"
               accessibilityState={{ selected, checked: selected }}
               accessibilityLabel={`${n} days`}
-              onPress={() => update((d) => setScheduleCount(d, n))}
+              onPress={() => {
+                setNotice(null);
+                update((d) => setScheduleCount(d, n));
+              }}
               style={({ pressed }) => ({
                 flex: 1,
                 height: question.countHeight,
@@ -55,7 +72,7 @@ export function ScheduleScreen() {
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked }}
                 accessibilityLabel={DAY_LABELS[day]}
-                onPress={() => update((d) => toggleScheduleDay(d, day))}
+                onPress={() => toggleDay(day)}
                 style={({ pressed }) => ({
                   flex: 1,
                   height: question.dayHeight,
@@ -78,6 +95,11 @@ export function ScheduleScreen() {
             );
           })}
         </View>
+        {notice ? (
+          <Text tone="muted" accessibilityLiveRegion="polite" style={{ fontSize: fontSize.small, paddingHorizontal: question.daysLabelInset }}>
+            {notice}
+          </Text>
+        ) : null}
       </View>
       <InfoNote>{`${scheduleHint(count)} You can move days around anytime.`}</InfoNote>
     </QuestionShell>

@@ -55,6 +55,11 @@ describe("questions draft", () => {
     expect(d.equipment).toEqual([]);
   });
 
+  it("setScheduleCount ignores a count that is not a number", () => {
+    const d = defaultDraft();
+    expect(setScheduleCount(d, Number.NaN)).toBe(d);
+  });
+
   it("setScheduleCount ticks the default days and the count reads back", () => {
     const expected: Record<number, number[]> = {
       2: [0, 3],
