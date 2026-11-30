@@ -4,14 +4,14 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] The step shows after Start training from Your plan and from Quick start when the plan has at least one routine with days
-- [ ] The step is not shown for "I'll build my own routines"
-- [ ] The plan, unit and flag are saved before the step shows; killing the app on the step reopens on Today
-- [ ] Turn on reminders with permission granted: reminders on, time 6:00 PM, reminders scheduled once
-- [ ] Turn on reminders with permission denied: reminders stay off, Today opens, nothing asks again
-- [ ] Not now writes nothing and opens Today
-- [ ] Back cannot create the plan twice
-- [ ] The step lists the plan's reminder days
-- [ ] Seam A tests pass; lint and typecheck pass
+- [x] The step shows after Start training from Your plan and from Quick start when the plan has at least one routine with days
+- [x] The step is not shown for "I'll build my own routines"
+- [x] The plan, unit and flag are saved before the step shows; killing the app on the step reopens on Today
+- [x] Turn on reminders with permission granted: reminders on, time 6:00 PM, reminders scheduled once
+- [x] Turn on reminders with permission denied: reminders stay off, Today opens, nothing asks again
+- [x] Not now writes nothing and opens Today
+- [x] Back cannot create the plan twice
+- [x] The step lists the plan's reminder days
+- [x] Seam A tests pass; lint and typecheck pass

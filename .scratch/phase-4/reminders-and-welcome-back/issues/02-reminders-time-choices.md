@@ -4,11 +4,11 @@
 
 **Blocked by:** 01 (Reminders step: Turn on and Not now)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] 6:00 PM is preselected on first open
-- [ ] Picking 7:00 AM or 12:00 PM and tapping Turn on reminders saves that time
-- [ ] Other opens the time picker; the picked time shows selected and is what Turn on reminders saves
-- [ ] Not now saves no time
-- [ ] The choices are announced as one single-choice group
-- [ ] Seam A tests cover each time; lint and typecheck pass
+- [x] 6:00 PM is preselected on first open
+- [x] Picking 7:00 AM or 12:00 PM and tapping Turn on reminders saves that time
+- [x] Other opens the time picker; the picked time shows selected and is what Turn on reminders saves
+- [x] Not now saves no time
+- [x] The choices are announced as one single-choice group
+- [x] Seam A tests cover each time; lint and typecheck pass

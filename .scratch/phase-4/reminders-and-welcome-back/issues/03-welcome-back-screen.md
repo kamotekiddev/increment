@@ -4,12 +4,12 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] "I already have Increment" opens Welcome back
-- [ ] Back returns to Welcome; Android back does the same
-- [ ] The Restore row opens the existing picker and preview
-- [ ] A successful restore marks onboarding done and opens Today with no Reminders step
-- [ ] Cancelling the picker or preview returns to Welcome back with nothing saved
-- [ ] Done sets the flag only and opens Today
-- [ ] Tests for Done at seam A; lint and typecheck pass
+- [x] "I already have Increment" opens Welcome back
+- [x] Back returns to Welcome; Android back does the same
+- [x] The Restore row opens the existing picker and preview
+- [x] A successful restore marks onboarding done and opens Today with no Reminders step
+- [x] Cancelling the picker or preview returns to Welcome back with nothing saved
+- [x] Done sets the flag only and opens Today
+- [x] Tests for Done at seam A; lint and typecheck pass

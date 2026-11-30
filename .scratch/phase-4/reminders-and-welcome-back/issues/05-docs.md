@@ -4,8 +4,8 @@
 
 **Blocked by:** 01, 02, 03, 04
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] screens.md, decisions.md and map.md match what was built
-- [ ] Stand-in notes about Reminders and Welcome back are gone
-- [ ] Owner decisions still open are listed, with the canvas conflicts
+- [x] screens.md, decisions.md and map.md match what was built
+- [x] Stand-in notes about Reminders and Welcome back are gone
+- [x] Owner decisions still open are listed, with the canvas conflicts

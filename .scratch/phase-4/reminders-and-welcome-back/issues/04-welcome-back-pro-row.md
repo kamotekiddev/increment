@@ -4,11 +4,11 @@
 
 **Blocked by:** 03 (Welcome back screen and Restore row)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] The row says checking until the check has an answer, never "not found" early
-- [ ] Pro found shows an unlocked state and no Restore purchase
-- [ ] Not found shows Restore purchase
-- [ ] Could not check (offline or store error) says so and shows Restore purchase
-- [ ] A successful Restore purchase turns the row to found
-- [ ] The pure decision has seam B tests for all four states; lint and typecheck pass
+- [x] The row says checking until the check has an answer, never "not found" early
+- [x] Pro found shows an unlocked state and no Restore purchase
+- [x] Not found shows Restore purchase
+- [x] Could not check (offline or store error) says so and shows Restore purchase
+- [x] A successful Restore purchase turns the row to found
+- [x] The pure decision has seam B tests for all four states; lint and typecheck pass
