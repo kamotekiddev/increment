@@ -72,24 +72,42 @@ export interface ReminderEffects {
   /** Asks the phone's notification permission (once; a denial is never asked again). Resolves to whether reminders may switch on. */
   requestPermission: () => Promise<boolean>;
   /** The shared Settings reminder store, so Settings shows the same setting at once. */
-  reminderStore: { getState: () => { setRemindersOn: (on: boolean) => void; setReminderTime: (minutes: number) => void } };
+  reminderStore: { getState: () => {
+      remindersOn: boolean;
+      reminderTimeMin: number;
+      setRemindersOn: (on: boolean) => void;
+      setReminderTime: (minutes: number) => void;
+    };
+  };
   /** Reschedules the reminders. Fire and forget. */
   refreshReminders: () => void;
 }
 
 /**
  * Turn on reminders: asks the permission, and only when it is granted switches the Settings reminder on at `minutes` and schedules
- * once. A denial (or any failure) writes nothing and resolves false; it never throws.
+ * once. A denial (or any failure) writes nothing and resolves false; it never throws. The two settings are separate writes, so a
+ * failure after the first puts the old values back.
  */
 export async function turnOnReminders(effects: ReminderEffects, minutes: number): Promise<boolean> {
+  let undo: (() => void) | null = null;
   try {
     if (!(await effects.requestPermission())) return false;
     const settings = effects.reminderStore.getState();
+    const { remindersOn, reminderTimeMin } = settings;
+    undo = () => {
+      settings.setRemindersOn(remindersOn);
+      settings.setReminderTime(reminderTimeMin);
+    };
     settings.setReminderTime(minutes);
     settings.setRemindersOn(true);
     effects.refreshReminders();
     return true;
   } catch {
+    try {
+      undo?.();
+    } catch {
+      // Nothing more can be done; the lifter can set reminders in Settings.
+    }
     return false;
   }
 }

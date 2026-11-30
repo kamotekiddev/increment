@@ -6,7 +6,7 @@ import { findInProgressWorkout } from "@/workout/inProgressQueries";
 import { lastActivity, shouldAutoOpen } from "@/workout/resume";
 
 import { readUnlockScreenOwed, writeUnlockScreenOwed } from "./entitlementRow";
-import { inWorkoutFlow, PAYWALL_PATH, PRO_UNLOCKED_PATH } from "./proRoutes";
+import { inWorkoutFlow, onWelcomeBack, PAYWALL_PATH, PRO_UNLOCKED_PATH } from "./proRoutes";
 import { unlockScreen, type UnlockScreenAction } from "./unlockScreen";
 import { proStore } from "./usePro";
 
@@ -49,6 +49,8 @@ export function useProUnlockedScreen(ready: boolean): void {
   useEffect(
     () =>
       proStore.getState().onSwitchedOn(({ fromDevSource }) => {
+        // Welcome back's own check (and its Restore purchase) answers in its Pro row: no modal over it, and nothing owed.
+        if (onWelcomeBack(pathRef.current)) return;
         let owed = false;
         try {
           owed = readUnlockScreenOwed(db);
