@@ -4,15 +4,15 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] `generatePlan(defaultDraft())` equals the current Starter plan exactly (names, order, days Mon+Fri and Wed, 3 sets, 10 to 15 reps, 60 s).
-- [ ] 2, 3, 4, 5 and 6 days give the split, routine names and routine count in the spec; routines land on the ticked days by position, including Tue, Thu, Sat (A on Tue and Sat, B on Thu) and 5 days Mon to Fri (Push Mon and Thu, Pull Tue and Fri, Legs Wed).
-- [ ] Each Goal gives its sets, rep range and rest, Experienced adds 1 set, Just starting gets 4 exercises per routine and the others 5 (the first 4 are the same list).
-- [ ] No plan has more routines than the free routine limit constant (the test reads the constant, no typed 3).
-- [ ] The Full gym lists: every name is a seeded, non-custom library exercise, 5 entries, no repeats.
-- [ ] The finish call with a plan creates exactly those routines, exercises, days and setup, saves the unit and sets `isOnboarded` in one transaction; a missing library exercise rolls everything back and rethrows; a second call creates nothing.
-- [ ] Quick start's plan rows and Start training use the generated plan; after Skip they show the Starter plan, and changing Goal, Experience or Schedule on a row changes them.
-- [ ] `npx tsc --noEmit`, `npx expo lint` and the Jest suite pass.
+- [x] `generatePlan(defaultDraft())` equals the current Starter plan exactly (names, order, days Mon+Fri and Wed, 3 sets, 10 to 15 reps, 60 s).
+- [x] 2, 3, 4, 5 and 6 days give the split, routine names and routine count in the spec; routines land on the ticked days by position, including Tue, Thu, Sat (A on Tue and Sat, B on Thu) and 5 days Mon to Fri (Push Mon and Thu, Pull Tue and Fri, Legs Wed).
+- [x] Each Goal gives its sets, rep range and rest, Experienced adds 1 set, Just starting gets 4 exercises per routine and the others 5 (the first 4 are the same list).
+- [x] No plan has more routines than the free routine limit constant (the test reads the constant, no typed 3).
+- [x] The Full gym lists: every name is a seeded, non-custom library exercise, 5 entries, no repeats.
+- [x] The finish call with a plan creates exactly those routines, exercises, days and setup, saves the unit and sets `isOnboarded` in one transaction; a missing library exercise rolls everything back and rethrows; a second call creates nothing.
+- [x] Quick start's plan rows and Start training use the generated plan; after Skip they show the Starter plan, and changing Goal, Experience or Schedule on a row changes them.
+- [x] `npx tsc --noEmit`, `npx expo lint` and the Jest suite pass.
 
 ## Comments

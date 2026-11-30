@@ -2,7 +2,7 @@ import { DAY_LABELS, isDaySet } from "@/routines/routineDays";
 
 import type { QuestionRoute } from "./questionFlow";
 import { defaultDraft, EQUIPMENT_LABELS, EXPERIENCE_LABELS, GOAL_LABELS, scheduleCount, type QuestionsDraft } from "./questionsDraft";
-import { QUICK_START_PLAN } from "./quickStartPlan";
+import type { Plan } from "./planGenerator";
 
 export interface QuickStartDefaultRow {
   label: string;
@@ -42,9 +42,9 @@ function badge(mask: number): string {
   return DAY_LABELS.filter((_, i) => isDaySet(mask, i)).join(", ");
 }
 
-/** Pure: one row per routine of the hard-coded Starter plan, so the screen never repeats the plan's text. */
-export function quickStartPlanRows(): QuickStartPlanRow[] {
-  return QUICK_START_PLAN.map((r) => ({
+/** Pure: one row per routine of the generated plan, so the screen never repeats the plan's text. */
+export function quickStartPlanRows(plan: Plan): QuickStartPlanRow[] {
+  return plan.map((r) => ({
     days: badge(r.days),
     name: r.name,
     subtitle: `${r.exercises.join(", ")} · ${r.exercises.length} exercises`,

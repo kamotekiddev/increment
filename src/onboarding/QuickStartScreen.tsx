@@ -12,6 +12,7 @@ import type { Unit } from "@/units";
 import { OnboardingFooter, OnboardingTitle } from "./OnboardingParts";
 import { answerInstead } from "./questionFlow";
 import { setUnits } from "./questionsDraft";
+import { generatePlan } from "./planGenerator";
 import { quickStartDefaultRows, quickStartPlanRows } from "./quickStartText";
 import { onboardingStore } from "./useOnboarded";
 import { questionsStore, useQuestions } from "./useQuestions";
@@ -35,7 +36,8 @@ export function QuickStartScreen() {
   const setUnit = (u: Unit) => update((d) => setUnits(d, u));
   const [error, setError] = useState<string | null>(null);
   const defaults = quickStartDefaultRows(draft, answered);
-  const plan = quickStartPlanRows();
+  const plan = generatePlan(draft);
+  const planRows = quickStartPlanRows(plan);
 
   const starting = useRef(false);
 
@@ -55,7 +57,7 @@ export function QuickStartScreen() {
     starting.current = true;
     try {
       setError(null);
-      onboardingStore.getState().finishQuickStart(unit);
+      onboardingStore.getState().finishWithPlan(plan, unit);
     } catch {
       starting.current = false;
       setError("Couldn't set up your plan. Try again.");
@@ -141,7 +143,7 @@ export function QuickStartScreen() {
         </View>
 
         <View style={{ backgroundColor: colors.card, borderRadius: radius.lg, paddingVertical: quickStart.planPadV, paddingHorizontal: spacing.lg }}>
-          {plan.map((row, i) => (
+          {planRows.map((row, i) => (
             <View
               key={row.name}
               accessible
