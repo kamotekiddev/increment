@@ -119,6 +119,7 @@ function RootStack() {
       </Stack.Protected>
       <Stack.Protected guard={!onboarded}>
         <Stack.Screen name="welcome" />
+        <Stack.Screen name="welcome-back" />
         <Stack.Screen name="goal" />
         <Stack.Screen name="experience" />
         <Stack.Screen name="schedule" />
