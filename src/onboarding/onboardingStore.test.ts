@@ -46,6 +46,30 @@ describe("onboarding store", () => {
     expect(reopened.getState().onboarded).toBe(true);
   });
 
+  it("finish (Welcome back's Done) sets the flag only: no routines, no unit change, no reminders refresh", () => {
+    const db = createTestDb();
+    seedLibrary(db);
+    const { store, unitStore, refreshReminders } = build(db);
+    unitStore.getState().load();
+    store.getState().load();
+    store.getState().finish();
+    expect(isOnboarded(db)).toBe(true);
+    expect(db.select().from(routines).all()).toHaveLength(0);
+    expect(readUnit(db)).toBe("kg");
+    expect(refreshReminders).not.toHaveBeenCalled();
+  });
+
+  it("finish after a finishWithPlan does not duplicate or remove the plan", () => {
+    const db = createTestDb();
+    seedLibrary(db);
+    const { store } = build(db);
+    store.getState().load();
+    store.getState().finishWithPlan(STARTER, "lb");
+    store.getState().finish();
+    expect(db.select().from(routines).all()).toHaveLength(2);
+    expect(readUnit(db)).toBe("lb");
+  });
+
   it("load alone writes nothing", () => {
     const db = createTestDb();
     build(db).store.getState().load();
