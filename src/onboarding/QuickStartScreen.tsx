@@ -9,7 +9,7 @@ import { fontFamily, fontSize, lineHeight, onboardingGutter, quickStart, radius,
 import type { Unit } from "@/units";
 
 import { OnboardingFooter, OnboardingTitle } from "./OnboardingParts";
-import { QUICK_START_DEFAULT_UNIT } from "./quickStartPlan";
+import { defaultDraft } from "./questionsDraft";
 import { quickStartDefaultRows, quickStartPlanRows } from "./quickStartText";
 import { onboardingStore } from "./useOnboarded";
 
@@ -26,7 +26,7 @@ const UNIT_OPTIONS = [
 export function QuickStartScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const [unit, setUnit] = useState<Unit>(QUICK_START_DEFAULT_UNIT);
+  const [unit, setUnit] = useState<Unit>(defaultDraft().units);
   const [error, setError] = useState<string | null>(null);
   const defaults = quickStartDefaultRows();
   const plan = quickStartPlanRows();

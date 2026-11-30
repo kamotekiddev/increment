@@ -4,15 +4,15 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** built
 
-- [ ] `defaultDraft` equals the Quick start defaults, and Quick start reads them from it.
-- [ ] Changing one answer changes only that answer; Equipment can end empty.
-- [ ] `setScheduleCount` gives 2: Mon, Thu; 3: Mon, Wed, Fri; 4: Mon, Tue, Thu, Fri; 5: Mon to Fri; 6: Mon to Sat, and the count reads back the same.
-- [ ] `toggleScheduleDay` ticks and unticks with the count following, and leaves the draft unchanged when it would go below 2 or above 6.
-- [ ] `splitFor` gives Upper/Lower for 2 and 4, Full body A/B for 3, Push/Pull/Legs for 5 and 6, and the hint text matches.
-- [ ] Reset returns the default draft whatever was answered; the draft writes nothing (the database and `isOnboarded` are unchanged).
-- [ ] Tests go through the onboarding module against `createTestDb()` where the database is involved, never a screen.
-- [ ] `npx tsc --noEmit`, `npx expo lint` and the Jest suite pass.
+- [x] `defaultDraft` equals the Quick start defaults, and Quick start reads them from it.
+- [x] Changing one answer changes only that answer; Equipment can end empty.
+- [x] `setScheduleCount` gives 2: Mon, Thu; 3: Mon, Wed, Fri; 4: Mon, Tue, Thu, Fri; 5: Mon to Fri; 6: Mon to Sat, and the count reads back the same.
+- [x] `toggleScheduleDay` ticks and unticks with the count following, and leaves the draft unchanged when it would go below 2 or above 6.
+- [x] `splitFor` gives Upper/Lower for 2 and 4, Full body A/B for 3, Push/Pull/Legs for 5 and 6, and the hint text matches.
+- [x] Reset returns the default draft whatever was answered; the draft writes nothing (the database and `isOnboarded` are unchanged).
+- [x] Tests go through the onboarding module against `createTestDb()` where the database is involved, never a screen.
+- [x] `npx tsc --noEmit`, `npx expo lint` and the Jest suite pass.
 
 ## Comments

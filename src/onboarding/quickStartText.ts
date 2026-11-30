@@ -1,5 +1,6 @@
 import { DAY_LABELS, isDaySet } from "@/routines/routineDays";
 
+import { defaultDraft, EQUIPMENT_LABELS, EXPERIENCE_LABELS, GOAL_LABELS, scheduleCount } from "./questionsDraft";
 import { QUICK_START_PLAN } from "./quickStartPlan";
 
 export interface QuickStartDefaultRow {
@@ -15,13 +16,15 @@ export interface QuickStartPlanRow {
   subtitle: string;
 }
 
-/** Pure: the four Quick start defaults as Quick start lists them (the Glossary's Quick start defaults). */
+/** Pure: the four Quick start defaults as Quick start lists them, read from the questions draft's defaults. */
 export function quickStartDefaultRows(): QuickStartDefaultRow[] {
+  const d = defaultDraft();
+  const days = d.days.map((i) => DAY_LABELS[i]).join(", ");
   return [
-    { label: "Goal", value: "Stay fit and healthy" },
-    { label: "Experience", value: "Just starting" },
-    { label: "Schedule", value: "3 days · Mon, Wed, Fri" },
-    { label: "Equipment", value: "Full gym" },
+    { label: "Goal", value: GOAL_LABELS[d.goal] },
+    { label: "Experience", value: EXPERIENCE_LABELS[d.experience] },
+    { label: "Schedule", value: `${scheduleCount(d)} days · ${days}` },
+    { label: "Equipment", value: d.equipment.map((e) => EQUIPMENT_LABELS[e]).join(", ") },
   ];
 }
 
