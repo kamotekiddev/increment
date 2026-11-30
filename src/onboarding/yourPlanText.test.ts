@@ -1,6 +1,6 @@
 import { generatePlan } from "./planGenerator";
 import { defaultDraft, setExperience, setGoal, setScheduleCount, setUnits, toggleEquipment } from "./questionsDraft";
-import { MUSCLES, yourPlanChips, yourPlanRows, yourPlanSummary } from "./yourPlanText";
+import { canStartTraining, MUSCLES, yourPlanChips, yourPlanRows, yourPlanSummary } from "./yourPlanText";
 
 describe("Your plan text", () => {
   it("names the split and the days a week", () => {
@@ -55,5 +55,14 @@ describe("Your plan text", () => {
     const d = setScheduleCount(defaultDraft(), 5);
     expect(yourPlanRows(generatePlan(d))).toEqual(yourPlanRows(generatePlan(d)));
     expect(yourPlanRows(generatePlan(d)).map((r) => r.name)).toEqual(["Push", "Pull", "Legs"]);
+  });
+});
+
+describe("canStartTraining", () => {
+  it("accepts a generated plan and refuses an empty one", () => {
+    expect(canStartTraining(generatePlan(defaultDraft()))).toBe(true);
+    const outOfRange = { ...defaultDraft(), days: [0] };
+    expect(generatePlan(outOfRange)).toEqual([]);
+    expect(canStartTraining(generatePlan(outOfRange))).toBe(false);
   });
 });

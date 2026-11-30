@@ -26,6 +26,11 @@ export interface YourPlanRow {
 /** The note under the plan. The plan holds no weights, and a first workout has no Target (blank weight), so the lifter picks them. */
 export const YOUR_PLAN_NOTE = "Pick your own starting weights. Log your first workout and Increment will tell you when to add more.";
 
+/** Pure: Start training needs routines to create. The generator returns none for a day count it has no split for. */
+export function canStartTraining(plan: Plan): boolean {
+  return plan.length > 0;
+}
+
 export const START_TRAINING_LABEL = "Start training";
 export const BUILD_OWN_LABEL = "I’ll build my own routines";
 

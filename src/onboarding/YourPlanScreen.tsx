@@ -8,11 +8,12 @@ import { Button, RoundButton, Text } from "@/components";
 import { fontFamily, fontSize, lineHeight, minTouch, onboardingGutter, opacity, question, quickStart, radius, spacing, useColors, yourPlan } from "@/theme";
 
 import { OnboardingFooter, OnboardingTitle } from "./OnboardingParts";
+import { cancelRoutinesLanding, requestRoutinesLanding } from "./landing";
 import { generatePlan } from "./planGenerator";
 import { InfoNote } from "./QuestionParts";
 import { onboardingStore } from "./useOnboarded";
 import { useQuestions } from "./useQuestions";
-import { BUILD_OWN_LABEL, START_TRAINING_LABEL, YOUR_PLAN_NOTE, yourPlanChips, yourPlanRows, yourPlanSummary } from "./yourPlanText";
+import { BUILD_OWN_LABEL, canStartTraining, START_TRAINING_LABEL, YOUR_PLAN_NOTE, yourPlanChips, yourPlanRows, yourPlanSummary } from "./yourPlanText";
 
 /**
  * Your plan (`OnbPlan`): the plan the answers built, read from the in-memory draft and the generator. Nothing is written
@@ -25,8 +26,12 @@ export function YourPlanScreen() {
   const { draft } = useQuestions();
   const [error, setError] = useState<string | null>(null);
   const plan = generatePlan(draft);
-  const rows = yourPlanRows(plan);
-  const chips = yourPlanChips(draft);
+  // Finishing resets the draft before the gate unmounts this screen, so once the lifter commits, keep showing what they saw.
+  const [frozen, setFrozen] = useState<{ rows: ReturnType<typeof yourPlanRows>; chips: string[]; summary: string } | null>(null);
+  const rows = frozen?.rows ?? yourPlanRows(plan);
+  const chips = frozen?.chips ?? yourPlanChips(draft);
+  const summary = frozen?.summary ?? yourPlanSummary(draft);
+  const freeze = () => setFrozen({ rows, chips, summary });
 
   const starting = useRef(false);
   const leaving = useRef(false);
@@ -34,10 +39,16 @@ export function YourPlanScreen() {
   function start() {
     // The gate unmounts this screen a moment after the write, so a second tap must not run it again.
     if (starting.current) return;
+    // The generator has no plan for this schedule: refuse rather than finish with nothing.
+    if (!canStartTraining(plan)) {
+      setError("Couldn't set up your plan. Try again.");
+      return;
+    }
     starting.current = true;
     try {
       setError(null);
       onboardingStore.getState().finishWithPlan(plan, draft.units);
+      freeze();
     } catch {
       starting.current = false;
       setError("Couldn't set up your plan. Try again.");
@@ -48,16 +59,17 @@ export function YourPlanScreen() {
     // Same guard as Start training: the gate unmounts this screen a moment after the write.
     if (starting.current) return;
     starting.current = true;
+    // The gate unmounts this screen when the flag flips, so the root layout opens Routines once the tabs are mounted.
+    requestRoutinesLanding();
     try {
       setError(null);
       onboardingStore.getState().finishWithPlan([], draft.units);
+      freeze();
     } catch {
+      cancelRoutinesLanding();
       starting.current = false;
       setError("Couldn't save your choice. Try again.");
-      return;
     }
-    // The gate swaps Welcome's screens for the tabs once the flag is set; the tabs are protected until then, so go after that commits.
-    setTimeout(() => router.navigate("/routines"), 0);
   }
 
   function back() {
@@ -98,7 +110,7 @@ export function YourPlanScreen() {
           </View>
           <OnboardingTitle look="quickStart">Your plan is ready</OnboardingTitle>
           <Text tone="muted" style={{ fontSize: fontSize.body, lineHeight: lineHeight.action }}>
-            {yourPlanSummary(draft)}
+            {summary}
           </Text>
         </View>
 
