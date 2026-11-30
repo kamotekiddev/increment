@@ -14,15 +14,12 @@ import { onboardingStore } from "./useOnboarded";
 import { useQuestions } from "./useQuestions";
 import { BUILD_OWN_LABEL, START_TRAINING_LABEL, YOUR_PLAN_NOTE, yourPlanChips, yourPlanRows, yourPlanSummary } from "./yourPlanText";
 
-/** "I'll build my own routines": saves the unit and the flag and creates no routines. Ticket 05 fills this in; until then the link does nothing. */
-function buildOwnRoutines() {}
-
 /**
  * Your plan (`OnbPlan`): the plan the answers built, read from the in-memory draft and the generator. Nothing is written
  * until Start training, which creates the plan, saves the unit and marks onboarding done; the root layout's gate then
- * moves to Today. Back is the stack's back (Android back too), so Units keeps the draft.
+ * moves to Today. "I'll build my own routines" does the same with no plan, then opens the Routines tab. Back is the stack's back (Android back too), so Units keeps the draft.
  */
-export function YourPlanScreen({ onBuildOwn = buildOwnRoutines }: { onBuildOwn?: () => void }) {
+export function YourPlanScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { draft } = useQuestions();
@@ -45,6 +42,22 @@ export function YourPlanScreen({ onBuildOwn = buildOwnRoutines }: { onBuildOwn?:
       starting.current = false;
       setError("Couldn't set up your plan. Try again.");
     }
+  }
+
+  function buildOwn() {
+    // Same guard as Start training: the gate unmounts this screen a moment after the write.
+    if (starting.current) return;
+    starting.current = true;
+    try {
+      setError(null);
+      onboardingStore.getState().finishWithPlan([], draft.units);
+    } catch {
+      starting.current = false;
+      setError("Couldn't save your choice. Try again.");
+      return;
+    }
+    // The gate swaps Welcome's screens for the tabs once the flag is set; the tabs are protected until then, so go after that commits.
+    setTimeout(() => router.navigate("/routines"), 0);
   }
 
   function back() {
@@ -145,7 +158,7 @@ export function YourPlanScreen({ onBuildOwn = buildOwnRoutines }: { onBuildOwn?:
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={BUILD_OWN_LABEL}
-          onPress={onBuildOwn}
+          onPress={buildOwn}
           style={({ pressed }) => ({ alignSelf: "center", minHeight: minTouch, justifyContent: "center", paddingHorizontal: spacing.lg, opacity: pressed ? opacity.pressed : 1 })}
         >
           <Text tone="muted" style={{ fontSize: fontSize.label, fontFamily: fontFamily.medium }}>

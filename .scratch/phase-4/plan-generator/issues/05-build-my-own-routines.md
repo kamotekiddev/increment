@@ -6,9 +6,9 @@
 
 **Status:** ready-for-agent
 
-- [ ] Tapping the link saves the lifter's unit (kg or lb), sets `isOnboarded` and creates no routines, in one transaction.
+- [x] Tapping the link saves the lifter's unit (kg or lb), sets `isOnboarded` and creates no routines, in one transaction.
 - [ ] The app opens on the Routines tab, empty, and Welcome never shows again.
-- [ ] A repeat call (double tap) changes nothing.
-- [ ] `npx tsc --noEmit`, `npx expo lint` and the Jest suite pass.
+- [x] A repeat call (double tap) changes nothing.
+- [x] `npx tsc --noEmit`, `npx expo lint` and the Jest suite pass.
 
 ## Comments

@@ -135,3 +135,19 @@ describe("finishWithPlan with the questions draft's unit", () => {
     expect(db.select().from(routines).all()).toHaveLength(2);
   });
 });
+
+describe("finishWithPlan with no plan (I'll build my own routines)", () => {
+  it("saves the unit, flips the flag and creates no routines; a repeat changes nothing", () => {
+    const db = createTestDb();
+    seedLibrary(db);
+    const { store, refreshReminders } = build(db);
+    store.getState().load();
+    store.getState().finishWithPlan([], "lb");
+    store.getState().finishWithPlan([], "kg");
+    expect(store.getState().onboarded).toBe(true);
+    expect(isOnboarded(db)).toBe(true);
+    expect(readUnit(db)).toBe("lb");
+    expect(db.select().from(routines).all()).toHaveLength(0);
+    expect(refreshReminders).toHaveBeenCalled();
+  });
+});

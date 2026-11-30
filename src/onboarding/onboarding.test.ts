@@ -190,6 +190,16 @@ describe("finishWithPlan with a generated plan", () => {
     expect(isOnboarded(db)).toBe(true);
   });
 
+  it("with no plan, a repeat call creates nothing and keeps the first unit", () => {
+    const db = seededDb();
+    finishWithPlan(db, [], "lb");
+    finishWithPlan(db, [], "kg");
+    expect(counts(db).routines).toBe(0);
+    expect(counts(db).routineExercises).toBe(0);
+    expect(readUnit(db)).toBe("lb");
+    expect(isOnboarded(db)).toBe(true);
+  });
+
   it("rolls everything back and rethrows when a plan exercise is missing", () => {
     const db = seededDb();
     const bad: Plan = [{ name: "Upper", days: 1, exercises: ["Barbell Squat", "No Such Lift"], setup: { sets: 3, repMin: 8, repMax: 12, restS: 60 } }];
