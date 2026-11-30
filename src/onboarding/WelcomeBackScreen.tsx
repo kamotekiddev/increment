@@ -8,6 +8,7 @@ import { Button, Card, Text } from "@/components";
 import { fontSize, lineHeight, onboardingGutter, radius, spacing, useColors } from "@/theme";
 
 import { OnboardingFooter, OnboardingTitle } from "./OnboardingParts";
+import { WelcomeBackProRow } from "./WelcomeBackProRow";
 import { onboardingStore } from "./useOnboarded";
 
 /**
@@ -30,7 +31,7 @@ export function WelcomeBackScreen() {
             Bring your data back to this phone, or go straight to Today.
           </Text>
         </View>
-        {/* The Pro row (ticket 04) goes here, above the restore row. */}
+        <WelcomeBackProRow />
         <Card style={{ borderRadius: radius.card, paddingVertical: 0 }}>
           <DataRow icon="download-outline" title="Restore from a backup file" subtitle="Your workouts, routines and settings" onPress={pick} />
         </Card>
