@@ -4,7 +4,7 @@
 
 **Blocked by:** 01, 04
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [x] Tapping the link saves the lifter's unit (kg or lb), sets `isOnboarded` and creates no routines, in one transaction.
 - [ ] The app opens on the Routines tab, empty, and Welcome never shows again.

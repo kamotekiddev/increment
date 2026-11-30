@@ -4,7 +4,7 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [x] A draft with only Bodyweight only ticked gives bodyweight lists.
 - [x] Invariants over these 7 lists: every name is a seeded, non-custom library exercise with bodyweight equipment, 5 entries, no repeats.

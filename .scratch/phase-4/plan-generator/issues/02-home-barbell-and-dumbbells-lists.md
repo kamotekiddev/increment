@@ -4,7 +4,7 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [x] A draft with Home gym with a barbell (and no richer option) gives barbell-level lists; Dumbbells only gives dumbbell-level lists; the richest ticked option still wins.
 - [x] Invariants over these 14 lists: every name is a seeded, non-custom library exercise, its equipment is allowed at its level, 5 entries, no repeats.

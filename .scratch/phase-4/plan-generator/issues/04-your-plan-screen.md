@@ -4,7 +4,7 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] Get started, five answers, Continue shows a plan matching the answers (for example 2 days gives Upper and Lower, a split line and chips that read the draft).
 - [ ] Start training creates the routines, unit and onboarded flag once (a double tap adds nothing) and opens Today.
