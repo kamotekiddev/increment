@@ -61,7 +61,7 @@ describe("quick start text", () => {
     const rows = quickStartPlanRows(plan);
     expect(rows).toHaveLength(2);
     expect(rows[0]).toEqual({
-      days: "Mon, Fri",
+      days: "Mon · Fri",
       name: "Full body A",
       subtitle: `${plan[0].exercises.join(", ")} · 4 exercises`,
     });
@@ -72,6 +72,6 @@ describe("quick start text", () => {
   it("follows the draft: 5 days shows Push, Pull, Legs", () => {
     const rows = quickStartPlanRows(generatePlan(setScheduleCount(defaultDraft(), 5)));
     expect(rows.map((r) => r.name)).toEqual(["Push", "Pull", "Legs"]);
-    expect(rows[0].days).toBe("Mon, Thu");
+    expect(rows[0].days).toBe("Mon · Thu");
   });
 });

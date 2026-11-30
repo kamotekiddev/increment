@@ -38,7 +38,7 @@ export function YourPlanScreen() {
 
   function start() {
     // The gate unmounts this screen a moment after the write, so a second tap must not run it again.
-    if (starting.current) return;
+    if (starting.current || leaving.current) return;
     // The generator has no plan for this schedule: refuse rather than finish with nothing.
     if (!canStartTraining(plan)) {
       setError("Couldn't set up your plan. Try again.");
@@ -56,8 +56,8 @@ export function YourPlanScreen() {
   }
 
   function buildOwn() {
-    // Same guard as Start training: the gate unmounts this screen a moment after the write.
-    if (starting.current) return;
+    // Same guard as Start training: the gate unmounts this screen a moment after the write, and a Back already under way wins.
+    if (starting.current || leaving.current) return;
     starting.current = true;
     // The gate unmounts this screen when the flag flips, so the root layout opens Routines once the tabs are mounted.
     requestRoutinesLanding();
@@ -73,7 +73,7 @@ export function YourPlanScreen() {
   }
 
   function back() {
-    if (leaving.current) return;
+    if (leaving.current || starting.current) return;
     leaving.current = true;
     if (router.canGoBack()) router.back();
     else router.replace("/units");
