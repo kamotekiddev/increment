@@ -9,6 +9,9 @@ export interface QuestionsState {
   /** True once the lifter reached Quick start through Units' Continue: "Default" tags give way to their answers. Kept outside the draft so the draft equals the defaults when nothing was answered. */
   answered: boolean;
   markAnswered: () => void;
+  /** True while a Quick start screen is in the navigation stack (it sets this on mount, clears it on unmount). Navigation state, not an answer: `reset` leaves it alone. */
+  quickStartOpen: boolean;
+  setQuickStartOpen: (open: boolean) => void;
   /** Replaces the draft with the result of a change function from `questionsDraft`. */
   update: (change: (d: QuestionsDraft) => QuestionsDraft) => void;
   /** Back to the defaults: on Skip and when onboarding finishes. */
@@ -21,6 +24,8 @@ export function createQuestionsStore(onboarding?: Pick<StoreApi<OnboardingState>
     draft: defaultDraft(),
     answered: false,
     markAnswered: () => set({ answered: true }),
+    quickStartOpen: false,
+    setQuickStartOpen: (quickStartOpen) => set({ quickStartOpen }),
     update: (change) => set((s) => ({ draft: change(s.draft) })),
     reset: () => set({ draft: defaultDraft(), answered: false }),
   }));

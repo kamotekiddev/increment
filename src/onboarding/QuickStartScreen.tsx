@@ -1,6 +1,6 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -10,10 +10,11 @@ import { fontFamily, fontSize, lineHeight, minTouch, onboardingGutter, opacity, 
 import type { Unit } from "@/units";
 
 import { OnboardingFooter, OnboardingTitle } from "./OnboardingParts";
+import { answerInstead } from "./questionFlow";
 import { setUnits } from "./questionsDraft";
 import { quickStartDefaultRows, quickStartPlanRows } from "./quickStartText";
 import { onboardingStore } from "./useOnboarded";
-import { useQuestions } from "./useQuestions";
+import { questionsStore, useQuestions } from "./useQuestions";
 
 const UNIT_OPTIONS = [
   { value: "kg", label: "Kilograms" },
@@ -37,6 +38,12 @@ export function QuickStartScreen() {
   const plan = quickStartPlanRows();
 
   const starting = useRef(false);
+
+  // While this screen is mounted it is in the stack: Skip and Units' Continue return to it instead of pushing another.
+  useEffect(() => {
+    questionsStore.getState().setQuickStartOpen(true);
+    return () => questionsStore.getState().setQuickStartOpen(false);
+  }, []);
 
   function start() {
     // The gate unmounts this screen a moment after the write, so a second tap must not run it again.
@@ -169,7 +176,7 @@ export function QuickStartScreen() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Answer the questions instead"
-          onPress={() => router.push("/goal")}
+          onPress={() => router.push(answerInstead(questionsStore))}
           style={({ pressed }) => ({ alignSelf: "center", minHeight: minTouch, justifyContent: "center", paddingHorizontal: spacing.lg, opacity: pressed ? opacity.pressed : 1 })}
         >
           <Text tone="muted" style={{ fontSize: fontSize.label, fontFamily: fontFamily.medium }}>

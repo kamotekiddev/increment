@@ -2,6 +2,8 @@
 
 export const lightColors = {
   bg: "#F4F4F2",
+  /** `bg` at zero alpha: the top of a fade into `bg` (a plain "transparent" greys the blend on iOS). */
+  bgClear: "#F4F4F200",
   card: "#FFFFFF",
   sunk: "#EFEFEC",
   line: "#E6E6E3",
@@ -347,7 +349,6 @@ export const question = {
   segmentGap: 5,
   segmentCorner: 3,
   /** Skip's text padding (it reaches a 44 pt target with it). */
-  skipPadV: 12,
   skipPadH: 2,
   /** The heading block's padding and the line under the title. */
   headingPadTop: 8,
@@ -398,5 +399,7 @@ export const question = {
   unitGap: 10,
   /** Height of the fade under the pinned Continue, and the room left under the content for it. */
   fadeHeight: 130,
+  /** Where the fade's three colors (clear, bg, bg) sit: it is solid from the middle down. */
+  fadeStops: [0, 0.5, 1],
   footerSpace: 130,
 } as const;

@@ -25,11 +25,12 @@ export interface QuickStartPlanRow {
 export function quickStartDefaultRows(d: QuestionsDraft = defaultDraft(), answered = false): QuickStartDefaultRow[] {
   const days = d.days.map((i) => DAY_LABELS[i]).join(", ");
   const isDefault = !answered;
+  const equipment = d.equipment.length === 0 ? EQUIPMENT_LABELS["full-gym"] : d.equipment.map((e) => EQUIPMENT_LABELS[e]).join(", ");
   return [
     { label: "Goal", value: GOAL_LABELS[d.goal], isDefault, route: "/goal" },
     { label: "Experience", value: EXPERIENCE_LABELS[d.experience], isDefault, route: "/experience" },
     { label: "Schedule", value: `${scheduleCount(d)} days · ${days}`, isDefault, route: "/schedule" },
-    { label: "Equipment", value: d.equipment.map((e) => EQUIPMENT_LABELS[e]).join(", "), isDefault, route: "/equipment" },
+    { label: "Equipment", value: equipment, isDefault, route: "/equipment" },
   ];
 }
 

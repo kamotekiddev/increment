@@ -33,6 +33,12 @@ describe("quick start text", () => {
     expect(rows.some((r) => r.isDefault)).toBe(false);
   });
 
+  it("shows Full gym when no equipment is ticked (an empty set counts as Full gym)", () => {
+    const d = toggleEquipment(defaultDraft(), "full-gym");
+    expect(d.equipment).toEqual([]);
+    expect(quickStartDefaultRows(d, true).find((r) => r.label === "Equipment")?.value).toBe("Full gym");
+  });
+
   it("keeps the Default tags when the draft is not answered", () => {
     expect(quickStartDefaultRows(defaultDraft(), false).every((r) => r.isDefault)).toBe(true);
   });

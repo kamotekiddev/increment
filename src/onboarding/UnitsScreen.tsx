@@ -1,13 +1,13 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { Pressable, View } from "react-native";
 
 import { Text } from "@/components";
-import { borderWidth, fontFamily, fontSize, opacity, question, radius, useColors } from "@/theme";
+import { borderWidth, fontFamily, fontSize, opacity, question, useColors } from "@/theme";
 import type { Unit } from "@/units";
 
+import { ChoiceIndicator } from "./ChoiceIndicator";
 import { setUnits } from "./questionsDraft";
 import { ChoiceGroup, InfoNote, QuestionShell } from "./QuestionParts";
-import { useQuestions } from "./useQuestions";
+import { questionsStore, useQuestions } from "./useQuestions";
 
 const OPTIONS: { value: Unit; title: string; plate: string }[] = [
   { value: "kg", title: "Kilograms", plate: "20 kg plates" },
@@ -36,23 +36,10 @@ function UnitSquare({ unit, title, plate, selected, onPress }: { unit: Unit; tit
         opacity: pressed ? opacity.pressed : 1,
       })}
     >
-      <View
-        style={{
-          position: "absolute",
-          top: question.unitRadioInset - borderWidth.outline,
-          right: question.unitRadioInset - borderWidth.outline,
-          width: question.radio,
-          height: question.radio,
-          borderRadius: radius.pill,
-          alignItems: "center",
-          justifyContent: "center",
-          backgroundColor: selected ? colors.accent : "transparent",
-          borderWidth: selected ? 0 : borderWidth.outline,
-          borderColor: colors.line,
-        }}
-      >
-        {selected ? <Ionicons name="checkmark" size={question.radioGlyph} color={colors.onAccent} /> : null}
-      </View>
+      <ChoiceIndicator
+        selected={selected}
+        style={{ position: "absolute", top: question.unitRadioInset - borderWidth.outline, right: question.unitRadioInset - borderWidth.outline }}
+      />
       <Text
         style={{
           fontSize: question.unitGlyph,
@@ -78,7 +65,7 @@ function UnitSquare({ unit, title, plate, selected, onPress }: { unit: Unit; tit
 export function UnitsScreen() {
   const { draft, update } = useQuestions();
   return (
-    <QuestionShell step="units" title="Which weights does your gym use?" lead="Look at the plates or the dumbbell rack.">
+    <QuestionShell step="units" onContinue={() => questionsStore.getState().markAnswered()} title="Which weights does your gym use?" lead="Look at the plates or the dumbbell rack.">
       <ChoiceGroup label="Weight unit">
         <View style={{ flexDirection: "row", gap: question.unitGap }}>
           {OPTIONS.map((o) => (

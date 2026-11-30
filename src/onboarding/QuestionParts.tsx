@@ -8,16 +8,36 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, RoundButton, Text } from "@/components";
 import { borderWidth, fontFamily, fontSize, minTouch, onboardingGutter, opacity, question, radius, spacing, useColors } from "@/theme";
 
-import { QUESTION_COUNT, backRoute, continueFrom, skipQuestions, stepLabel, stepNumber, type Question } from "./questionFlow";
+import { ChoiceIndicator } from "./ChoiceIndicator";
+import { QUESTION_COUNT, backRoute, continueRoute, quickStartNav, skipQuestions, stepLabel, stepNumber, type Question } from "./questionFlow";
 import { OnboardingFooter, OnboardingTitle } from "./OnboardingParts";
 import { questionsStore } from "./useQuestions";
+
+/** Opens where Continue or Skip points. Quick start already in the stack (a question opened from its row) is returned to, never stacked twice. */
+function goTo(route: ReturnType<typeof continueRoute>) {
+  if (route === "/quick-start") router[quickStartNav(questionsStore)](route);
+  else router.push(route);
+}
 
 /**
  * The shell every question screen shares (Goal, Experience; Schedule, Equipment and Units reuse it): Back, a 5-segment
  * progress bar, Skip, the heading, the question's content and a pinned Continue over a fade. Back is the stack's back,
  * so Android back does the same and answers stay in the draft. Skip clears the draft and opens Quick start.
  */
-export function QuestionShell({ step, title, lead, children }: { step: Question; title: string; lead: string; children?: ReactNode }) {
+export function QuestionShell({
+  step,
+  title,
+  lead,
+  onContinue,
+  children,
+}: {
+  step: Question;
+  title: string;
+  lead: string;
+  /** Runs before Continue navigates (Units marks the draft answered). */
+  onContinue?: () => void;
+  children?: ReactNode;
+}) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const label = stepLabel(step);
@@ -46,7 +66,7 @@ export function QuestionShell({ step, title, lead, children }: { step: Question;
             accessibilityRole="button"
             accessibilityLabel="Skip"
             hitSlop={{ top: spacing.sm, bottom: spacing.sm, left: spacing.sm, right: spacing.sm }}
-            onPress={() => router.push(skipQuestions(questionsStore))}
+            onPress={() => goTo(skipQuestions(questionsStore))}
             style={({ pressed }) => ({
               minHeight: minTouch,
               justifyContent: "center",
@@ -69,12 +89,19 @@ export function QuestionShell({ step, title, lead, children }: { step: Question;
       </ScrollView>
       <LinearGradient
         pointerEvents="none"
-        colors={[`${colors.bg}00`, colors.bg, colors.bg]}
-        locations={[0, 0.5, 1]}
+        colors={[colors.bgClear, colors.bg, colors.bg]}
+        locations={question.fadeStops}
         style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: question.fadeHeight }}
       />
       <OnboardingFooter gap={spacing.sm}>
-        <Button label="Continue" large onPress={() => router.push(continueFrom(step, questionsStore))} />
+        <Button
+          label="Continue"
+          large
+          onPress={() => {
+            onContinue?.();
+            goTo(continueRoute(step));
+          }}
+        />
       </OnboardingFooter>
     </View>
   );
@@ -142,20 +169,7 @@ export function ChoiceCard({
           {description}
         </Text>
       </View>
-      <View
-        style={{
-          width: question.radio,
-          height: question.radio,
-          borderRadius: multiple ? question.checkCorner : radius.pill,
-          alignItems: "center",
-          justifyContent: "center",
-          backgroundColor: selected ? colors.accent : "transparent",
-          borderWidth: selected ? 0 : borderWidth.outline,
-          borderColor: colors.line,
-        }}
-      >
-        {selected ? <Ionicons name="checkmark" size={question.radioGlyph} color={colors.onAccent} /> : null}
-      </View>
+      <ChoiceIndicator selected={selected} multiple={multiple} />
     </Pressable>
   );
 }

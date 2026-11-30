@@ -1,6 +1,6 @@
 import { createQuestionsStore } from "./questionsStore";
-import { setGoal, setUnits } from "./questionsDraft";
-import { QUESTION_COUNT, backRoute, continueFrom, continueRoute, skipQuestions, stepLabel } from "./questionFlow";
+import { defaultDraft, setGoal, setUnits } from "./questionsDraft";
+import { QUESTION_COUNT, answerInstead, backRoute, continueRoute, quickStartNav, skipQuestions, stepLabel } from "./questionFlow";
 
 describe("question flow", () => {
   it("has five questions in order, with Step N of 5 labels", () => {
@@ -39,13 +39,30 @@ describe("question flow", () => {
     expect(store.getState().answered).toBe(false);
   });
 
-  it("Continue on Units marks the draft answered and opens Quick start; the other questions do not", () => {
+  it("the route helpers are pure: continueRoute never touches the draft", () => {
     const store = createQuestionsStore();
+    continueRoute("units");
     expect(store.getState().answered).toBe(false);
-    expect(continueFrom("equipment", store)).toBe("/units");
+  });
+
+  it("Answer the questions instead resets the draft and answered, then opens Goal", () => {
+    const store = createQuestionsStore();
+    store.getState().update((d) => setUnits(setGoal(d, "lose-fat"), "lb"));
+    store.getState().markAnswered();
+    expect(answerInstead(store)).toBe("/goal");
+    expect(store.getState().draft).toEqual(defaultDraft());
     expect(store.getState().answered).toBe(false);
-    expect(continueFrom("units", store)).toBe("/quick-start");
-    expect(store.getState().answered).toBe(true);
+  });
+
+  it("reaches Quick start by push, or by returning to the one already in the stack", () => {
+    const store = createQuestionsStore();
+    expect(quickStartNav(store)).toBe("push");
+    store.getState().setQuickStartOpen(true);
+    expect(quickStartNav(store)).toBe("dismissTo");
+    skipQuestions(store);
+    expect(quickStartNav(store)).toBe("dismissTo");
+    store.getState().setQuickStartOpen(false);
+    expect(quickStartNav(store)).toBe("push");
   });
 
   it("a fresh store has the default draft and is not answered; answered survives answer changes, reset clears it", () => {

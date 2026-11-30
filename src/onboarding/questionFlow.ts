@@ -32,10 +32,18 @@ export function backRoute(q: Question): QuestionRoute | "/welcome" {
   return prev ? (`/${prev}` as QuestionRoute) : "/welcome";
 }
 
-/** Continue: where the question's Continue goes. Units' Continue also marks the draft answered, so Quick start shows the lifter's answers. */
-export function continueFrom(q: Question, store: Pick<StoreApi<QuestionsState>, "getState">): ReturnType<typeof continueRoute> {
-  if (q === "units") store.getState().markAnswered();
-  return continueRoute(q);
+/** "Answer the questions instead": drops the Quick start defaults and any answers (back to the defaults, not answered) and returns Goal. */
+export function answerInstead(store: Pick<StoreApi<QuestionsState>, "getState">): "/goal" {
+  store.getState().reset();
+  return "/goal";
+}
+
+/**
+ * How to reach Quick start: back to the one already in the stack (a question was opened from a Quick start row), else a
+ * normal push (Skip or Units' Continue in the first run). Never a second Quick start.
+ */
+export function quickStartNav(store: Pick<StoreApi<QuestionsState>, "getState">): "dismissTo" | "push" {
+  return store.getState().quickStartOpen ? "dismissTo" : "push";
 }
 
 /** Skip: drops the answers given so far (the draft returns to the defaults) and returns where to go. */
