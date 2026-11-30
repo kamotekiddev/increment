@@ -1,7 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
-import type { ComponentProps, ReactNode } from "react";
+import { useCallback, useRef, type ComponentProps, type ReactNode } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -42,6 +42,18 @@ export function QuestionShell({
   const insets = useSafeAreaInsets();
   const label = stepLabel(step);
   const filled = stepNumber(step);
+  // One navigation per visit: a second tap on Back, Skip or Continue before the screen has left would push or pop twice.
+  const navigating = useRef(false);
+  useFocusEffect(
+    useCallback(() => {
+      navigating.current = false;
+    }, []),
+  );
+  const once = (go: () => void) => () => {
+    if (navigating.current) return;
+    navigating.current = true;
+    go();
+  };
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <ScrollView
@@ -53,7 +65,7 @@ export function QuestionShell({
         }}
       >
         <View style={{ flexDirection: "row", alignItems: "center", gap: question.headerGap, height: question.headerHeight }}>
-          <RoundButton icon="chevron-back" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace(backRoute(step)))} />
+          <RoundButton icon="chevron-back" label="Back" onPress={once(() => (router.canGoBack() ? router.back() : router.replace(backRoute(step))))} />
           <View accessible accessibilityRole="progressbar" accessibilityLabel={label} style={{ flex: 1, flexDirection: "row", gap: question.segmentGap }}>
             {Array.from({ length: QUESTION_COUNT }, (_, i) => (
               <View
@@ -66,7 +78,7 @@ export function QuestionShell({
             accessibilityRole="button"
             accessibilityLabel="Skip"
             hitSlop={{ top: spacing.sm, bottom: spacing.sm, left: spacing.sm, right: spacing.sm }}
-            onPress={() => goTo(skipQuestions(questionsStore))}
+            onPress={once(() => goTo(skipQuestions(questionsStore)))}
             style={({ pressed }) => ({
               minHeight: minTouch,
               justifyContent: "center",
@@ -97,10 +109,10 @@ export function QuestionShell({
         <Button
           label="Continue"
           large
-          onPress={() => {
+          onPress={once(() => {
             onContinue?.();
             goTo(continueRoute(step));
-          }}
+          })}
         />
       </OnboardingFooter>
     </View>

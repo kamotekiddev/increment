@@ -90,7 +90,7 @@ export function QuickStartScreen() {
           </View>
           <OnboardingTitle look="quickStart">You’re all set</OnboardingTitle>
           <Text tone="muted" style={{ fontSize: fontSize.body, lineHeight: lineHeight.action }}>
-            {answered ? "Here’s what you picked. Tap any of them to change it. The plan below is a starter plan for now." : "We filled in simple defaults. Tap any of them to change it."}
+            {answered ? "Here’s what you picked. Tap any of them to change it. The plan below is a starting point you can change later." : "We filled in simple defaults. Tap any of them to change it."}
           </Text>
         </View>
 
