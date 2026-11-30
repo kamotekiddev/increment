@@ -1,5 +1,5 @@
 import { defaultDraft, setExperience, setGoal, setScheduleCount, toggleEquipment } from "./questionsDraft";
-import { QUICK_START_PLAN } from "./quickStartPlan";
+import { generatePlan } from "./planGenerator";
 import { quickStartDefaultRows, quickStartPlanRows } from "./quickStartText";
 
 describe("quick start text", () => {
@@ -57,14 +57,21 @@ describe("quick start text", () => {
   });
 
   it("builds the plan rows from the plan: days, name, real exercise names and the count", () => {
-    const rows = quickStartPlanRows();
-    expect(rows).toHaveLength(QUICK_START_PLAN.length);
+    const plan = generatePlan(defaultDraft());
+    const rows = quickStartPlanRows(plan);
+    expect(rows).toHaveLength(2);
     expect(rows[0]).toEqual({
-      days: "Mon, Fri",
+      days: "Mon · Fri",
       name: "Full body A",
-      subtitle: `${QUICK_START_PLAN[0].exercises.join(", ")} · 4 exercises`,
+      subtitle: `${plan[0].exercises.join(", ")} · 4 exercises`,
     });
     expect(rows[1].days).toBe("Wed");
     expect(rows[1].subtitle.endsWith(" · 4 exercises")).toBe(true);
+  });
+
+  it("follows the draft: 5 days shows Push, Pull, Legs", () => {
+    const rows = quickStartPlanRows(generatePlan(setScheduleCount(defaultDraft(), 5)));
+    expect(rows.map((r) => r.name)).toEqual(["Push", "Pull", "Legs"]);
+    expect(rows[0].days).toBe("Mon · Thu");
   });
 });

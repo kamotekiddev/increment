@@ -1,8 +1,8 @@
-import { DAY_LABELS, isDaySet } from "@/routines/routineDays";
+import { DAY_LABELS, daysLabel } from "@/routines/routineDays";
 
 import type { QuestionRoute } from "./questionFlow";
 import { defaultDraft, EQUIPMENT_LABELS, EXPERIENCE_LABELS, GOAL_LABELS, scheduleCount, type QuestionsDraft } from "./questionsDraft";
-import { QUICK_START_PLAN } from "./quickStartPlan";
+import type { Plan } from "./planGenerator";
 
 export interface QuickStartDefaultRow {
   label: string;
@@ -14,7 +14,7 @@ export interface QuickStartDefaultRow {
 }
 
 export interface QuickStartPlanRow {
-  /** The day badge, e.g. "Mon, Fri". */
+  /** The day badge, e.g. "Mon · Fri" (the Routines tab wording). */
   days: string;
   name: string;
   /** The real exercise names and the count, e.g. "Barbell Squat, Leg Press · 4 exercises". */
@@ -37,15 +37,10 @@ export function quickStartDefaultRows(d: QuestionsDraft = defaultDraft(), answer
   ];
 }
 
-/** Pure: "Mon, Fri", in week order starting Monday. */
-function badge(mask: number): string {
-  return DAY_LABELS.filter((_, i) => isDaySet(mask, i)).join(", ");
-}
-
-/** Pure: one row per routine of the hard-coded Starter plan, so the screen never repeats the plan's text. */
-export function quickStartPlanRows(): QuickStartPlanRow[] {
-  return QUICK_START_PLAN.map((r) => ({
-    days: badge(r.days),
+/** Pure: one row per routine of the generated plan, so the screen never repeats the plan's text. */
+export function quickStartPlanRows(plan: Plan): QuickStartPlanRow[] {
+  return plan.map((r) => ({
+    days: daysLabel(r.days),
     name: r.name,
     subtitle: `${r.exercises.join(", ")} · ${r.exercises.length} exercises`,
   }));

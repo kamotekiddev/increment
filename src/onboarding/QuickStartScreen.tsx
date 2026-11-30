@@ -12,6 +12,8 @@ import type { Unit } from "@/units";
 import { OnboardingFooter, OnboardingTitle } from "./OnboardingParts";
 import { answerInstead } from "./questionFlow";
 import { setUnits } from "./questionsDraft";
+import { generatePlan } from "./planGenerator";
+import { canStartTraining } from "./yourPlanText";
 import { quickStartDefaultRows, quickStartPlanRows } from "./quickStartText";
 import { onboardingStore } from "./useOnboarded";
 import { questionsStore, useQuestions } from "./useQuestions";
@@ -31,11 +33,15 @@ export function QuickStartScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { draft, answered, update } = useQuestions();
-  const unit = draft.units;
+  // Finishing resets the draft before the gate unmounts this screen, so once the lifter commits, keep showing what they saw.
+  const [frozen, setFrozen] = useState<{ defaults: ReturnType<typeof quickStartDefaultRows>; planRows: ReturnType<typeof quickStartPlanRows>; unit: Unit; answered: boolean } | null>(null);
+  const unit = frozen?.unit ?? draft.units;
   const setUnit = (u: Unit) => update((d) => setUnits(d, u));
   const [error, setError] = useState<string | null>(null);
-  const defaults = quickStartDefaultRows(draft, answered);
-  const plan = quickStartPlanRows();
+  const defaults = frozen?.defaults ?? quickStartDefaultRows(draft, answered);
+  const plan = generatePlan(draft);
+  const planRows = frozen?.planRows ?? quickStartPlanRows(plan);
+  const shownAnswered = frozen?.answered ?? answered;
 
   const starting = useRef(false);
 
@@ -52,10 +58,16 @@ export function QuickStartScreen() {
   function start() {
     // The gate unmounts this screen a moment after the write, so a second tap must not run it again.
     if (starting.current) return;
+    // The generator has no plan for this schedule: refuse rather than finish with nothing.
+    if (!canStartTraining(plan)) {
+      setError("Couldn't set up your plan. Try again.");
+      return;
+    }
     starting.current = true;
     try {
       setError(null);
-      onboardingStore.getState().finishQuickStart(unit);
+      onboardingStore.getState().finishWithPlan(plan, unit);
+      setFrozen({ defaults, planRows, unit, answered: shownAnswered });
     } catch {
       starting.current = false;
       setError("Couldn't set up your plan. Try again.");
@@ -90,7 +102,7 @@ export function QuickStartScreen() {
           </View>
           <OnboardingTitle look="quickStart">You’re all set</OnboardingTitle>
           <Text tone="muted" style={{ fontSize: fontSize.body, lineHeight: lineHeight.action }}>
-            {answered ? "Here’s what you picked. Tap any of them to change it. The plan below is a starting point you can change later." : "We filled in simple defaults. Tap any of them to change it."}
+            {shownAnswered ? "Here’s what you picked. Tap any of them to change it. The plan below is a starting point you can change later." : "We filled in simple defaults. Tap any of them to change it."}
           </Text>
         </View>
 
@@ -141,7 +153,7 @@ export function QuickStartScreen() {
         </View>
 
         <View style={{ backgroundColor: colors.card, borderRadius: radius.lg, paddingVertical: quickStart.planPadV, paddingHorizontal: spacing.lg }}>
-          {plan.map((row, i) => (
+          {planRows.map((row, i) => (
             <View
               key={row.name}
               accessible

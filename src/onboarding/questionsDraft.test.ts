@@ -5,6 +5,7 @@ import { createUnitStore } from "@/settings/unitStore";
 
 import { createTestDb } from "../../test-support/testDb";
 import { isOnboarded } from "./onboarding";
+import { generatePlan } from "./planGenerator";
 import { createOnboardingStore } from "./onboardingStore";
 import {
   defaultDraft,
@@ -20,6 +21,8 @@ import {
 } from "./questionsDraft";
 import { createQuestionsStore } from "./questionsStore";
 import { quickStartDefaultRows } from "./quickStartText";
+
+const STARTER = generatePlan(defaultDraft());
 
 describe("questions draft", () => {
   it("defaults to the Quick start answers", () => {
@@ -120,7 +123,7 @@ describe("questions store", () => {
     const onboarding = createOnboardingStore(db, { unitStore: createUnitStore(db), refreshReminders: jest.fn() });
     const store = createQuestionsStore(onboarding);
     store.getState().update((d) => setGoal(d, "get-stronger"));
-    onboarding.getState().finishQuickStart("kg");
+    onboarding.getState().finishWithPlan(STARTER, "kg");
     expect(store.getState().draft).toEqual(defaultDraft());
   });
 

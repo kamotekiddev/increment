@@ -6,14 +6,14 @@ import {
   Sora_800ExtraBold,
 } from "@expo-google-fonts/sora";
 import { useFonts } from "expo-font";
-import { Stack } from "expo-router";
+import { router, Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 import { AppState, View } from "react-native";
 
 import { scheduleAutoBackup } from "@/backup/autoBackupRun";
 import { Text } from "@/components";
-import { loadOnboardedOnce, useOnboarded } from "@/onboarding";
+import { loadOnboardedOnce, takeRoutinesLanding, useOnboarded } from "@/onboarding";
 import { refreshReminders } from "@/reminders";
 import { useDatabase } from "@/db/useDatabase";
 import { loadProOnce, proStore, startProStoreChecks, useProUnlockedScreen } from "@/pro";
@@ -105,6 +105,11 @@ export default function RootLayout() {
  */
 function RootStack() {
   const onboarded = useOnboarded();
+  // "I'll build my own routines" asks to land on Routines. This runs after the commit that swaps Welcome's screens for the
+  // tabs, so the protected route exists by now (Start training asks for nothing and lands on Today).
+  useEffect(() => {
+    if (onboarded && takeRoutinesLanding()) router.navigate("/routines");
+  }, [onboarded]);
   return (
     <Stack screenOptions={{ headerShown: false }}>
       {/* Welcome until onboarding is done, then the tabs. Each guard removes the other side from the history, so the
@@ -119,6 +124,7 @@ function RootStack() {
         <Stack.Screen name="schedule" />
         <Stack.Screen name="equipment" />
         <Stack.Screen name="units" />
+        <Stack.Screen name="your-plan" />
         <Stack.Screen name="quick-start" />
       </Stack.Protected>
       <Stack.Screen name="paywall" options={{ presentation: "modal" }} />

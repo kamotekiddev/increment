@@ -9,8 +9,12 @@ import { restoreBackup } from "@/backup/restoreBackup";
 import { canCreateRoutine, lockedRoutineIds } from "@/routines/routineLimit";
 import { readUnit } from "@/settings/unitSetting";
 
-import { finishOnboarding, finishQuickStart, isOnboarded, startRoute } from "./onboarding";
+import { finishOnboarding, finishWithPlan, isOnboarded, startRoute } from "./onboarding";
+import { generatePlan, type Plan } from "./planGenerator";
+import { defaultDraft } from "./questionsDraft";
 import { createTestDb } from "../../test-support/testDb";
+
+const STARTER = generatePlan(defaultDraft());
 
 function seededDb(): Db {
   const db = createTestDb();
@@ -78,7 +82,7 @@ describe("startRoute", () => {
   });
 });
 
-describe("finishQuickStart", () => {
+describe("finishWithPlan (Starter plan)", () => {
   function plan(db: Db) {
     return db
       .select()
@@ -99,7 +103,7 @@ describe("finishQuickStart", () => {
 
   it("creates the 2 routines with the right days, exercises, sets, rep range and rest", () => {
     const db = seededDb();
-    finishQuickStart(db, "kg");
+    finishWithPlan(db, STARTER, "kg");
     const result = plan(db);
     expect(result.map((r) => [r.name, r.days])).toEqual([
       ["Full body A", 0b0010001], // Mon + Fri
@@ -120,8 +124,8 @@ describe("finishQuickStart", () => {
   it("saves lb when asked and changes nothing else", () => {
     const kg = seededDb();
     const lb = seededDb();
-    finishQuickStart(kg, "kg");
-    finishQuickStart(lb, "lb");
+    finishWithPlan(kg, STARTER, "kg");
+    finishWithPlan(lb, STARTER, "lb");
     expect(readUnit(lb)).toBe("lb");
     expect(plan(lb)).toEqual(plan(kg));
     expect(isOnboarded(lb)).toBe(true);
@@ -129,7 +133,7 @@ describe("finishQuickStart", () => {
 
   it("fits the free routine limit", () => {
     const db = seededDb();
-    finishQuickStart(db, "kg");
+    finishWithPlan(db, STARTER, "kg");
     const ids = db.select({ id: routines.id }).from(routines).all().map((r) => r.id);
     expect(lockedRoutineIds(ids, false)).toEqual([]);
     expect(canCreateRoutine(ids.length, false)).toBe(true);
@@ -139,19 +143,68 @@ describe("finishQuickStart", () => {
     const db = seededDb();
     // Routine A is built first; Leg Press (last exercise of B) is missing, so the failure comes late.
     db.delete(exercises).where(eq(exercises.name, "Leg Press")).run();
-    expect(() => finishQuickStart(db, "lb")).toThrow(/Leg Press/);
+    expect(() => finishWithPlan(db, STARTER, "lb")).toThrow(/Leg Press/);
     expect(counts(db)).toEqual({ routines: 0, routineExercises: 0, settingsRows: 0 });
     expect(isOnboarded(db)).toBe(false);
     expect(readUnit(db)).toBe("kg");
   });
 });
 
-describe("finishQuickStart runs once", () => {
+describe("finishWithPlan (Starter plan) runs once", () => {
   it("does nothing when onboarding is already done, so a retry never doubles the plan", () => {
     const db = seededDb();
-    finishQuickStart(db, "kg");
-    finishQuickStart(db, "lb");
+    finishWithPlan(db, STARTER, "kg");
+    finishWithPlan(db, STARTER, "lb");
     expect(counts(db).routines).toBe(2);
+    expect(readUnit(db)).toBe("kg");
+  });
+});
+
+describe("finishWithPlan with a generated plan", () => {
+  it("creates exactly the plan's routines, days, exercises and setup, with the unit", () => {
+    const db = seededDb();
+    const generated = generatePlan({ ...defaultDraft(), goal: "get-stronger", experience: "experienced", days: [0, 1, 2, 3, 4] });
+    finishWithPlan(db, generated, "lb");
+    const rows = db.select().from(routines).all();
+    expect(rows.map((r) => [r.name, r.days])).toEqual(generated.map((r) => [r.name, r.days]));
+    rows.forEach((r, i) => {
+      const res = db
+        .select({ name: exercises.name, re: routineExercises })
+        .from(routineExercises)
+        .innerJoin(exercises, eq(exercises.id, routineExercises.exerciseId))
+        .where(eq(routineExercises.routineId, r.id))
+        .orderBy(routineExercises.position)
+        .all();
+      expect(res.map((x) => x.name)).toEqual(generated[i].exercises);
+      for (const x of res) expect(x.re).toMatchObject({ sets: 5, repMin: 3, repMax: 6, restS: 150 });
+    });
+    expect(readUnit(db)).toBe("lb");
+    expect(isOnboarded(db)).toBe(true);
+  });
+
+  it("with no routines in the plan saves the unit and the flag only", () => {
+    const db = seededDb();
+    finishWithPlan(db, [], "lb");
+    expect(counts(db).routines).toBe(0);
+    expect(readUnit(db)).toBe("lb");
+    expect(isOnboarded(db)).toBe(true);
+  });
+
+  it("with no plan, a repeat call creates nothing and keeps the first unit", () => {
+    const db = seededDb();
+    finishWithPlan(db, [], "lb");
+    finishWithPlan(db, [], "kg");
+    expect(counts(db).routines).toBe(0);
+    expect(counts(db).routineExercises).toBe(0);
+    expect(readUnit(db)).toBe("lb");
+    expect(isOnboarded(db)).toBe(true);
+  });
+
+  it("rolls everything back and rethrows when a plan exercise is missing", () => {
+    const db = seededDb();
+    const bad: Plan = [{ name: "Upper", days: 1, exercises: ["Barbell Squat", "No Such Lift"], setup: { sets: 3, repMin: 8, repMax: 12, restS: 60 } }];
+    expect(() => finishWithPlan(db, bad, "lb")).toThrow(/No Such Lift/);
+    expect(counts(db)).toEqual({ routines: 0, routineExercises: 0, settingsRows: 0 });
     expect(readUnit(db)).toBe("kg");
   });
 });
@@ -159,7 +212,7 @@ describe("finishQuickStart runs once", () => {
 describe("restore and Delete all data keep onboarded", () => {
   it("restoreBackup leaves onboarded true, even when the backup has no settings row", () => {
     const db = seededDb();
-    finishQuickStart(db, "lb");
+    finishWithPlan(db, STARTER, "lb");
     const text = backupOf(db);
     const parsed = parseBackup(text);
     if (!parsed.ok) throw new Error("backup should parse");
@@ -169,7 +222,7 @@ describe("restore and Delete all data keep onboarded", () => {
 
   it("a fresh database that is restored then marked done stays onboarded, and so after Delete all data", () => {
     const source = seededDb();
-    finishQuickStart(source, "lb");
+    finishWithPlan(source, STARTER, "lb");
     const text = backupOf(source);
     const parsed = parseBackup(text);
     if (!parsed.ok) throw new Error("backup should parse");

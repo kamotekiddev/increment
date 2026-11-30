@@ -4,7 +4,8 @@ import type { Db } from "@/db/client";
 
 import type { Unit } from "@/units";
 
-import { finishOnboarding, finishQuickStart, isOnboarded } from "./onboarding";
+import type { Plan } from "./planGenerator";
+import { finishOnboarding, finishWithPlan, isOnboarded } from "./onboarding";
 
 export interface OnboardingState {
   onboarded: boolean;
@@ -12,8 +13,8 @@ export interface OnboardingState {
   load: () => void;
   /** Sets the flag only (Restore from Welcome) and updates every screen that reads it. */
   finish: () => void;
-  /** Quick start's Start training: creates the Starter plan, saves the unit and the flag in one transaction, then reloads the unit store, refreshes reminders and updates every screen. Rethrows on failure and changes nothing. */
-  finishQuickStart: (unit: Unit) => void;
+  /** Start training: creates the plan, saves the unit and the flag in one transaction, then reloads the unit store, refreshes reminders and updates every screen. Rethrows on failure and changes nothing. */
+  finishWithPlan: (plan: Plan, unit: Unit) => void;
 }
 
 /** What finishing Quick start must update beyond the flag: the cached unit and the notification schedule. */
@@ -33,8 +34,8 @@ export function createOnboardingStore(db: Db, effects: OnboardingEffects) {
       finishOnboarding(db);
       set({ onboarded: true });
     },
-    finishQuickStart: (unit) => {
-      finishQuickStart(db, unit);
+    finishWithPlan: (plan, unit) => {
+      finishWithPlan(db, plan, unit);
       // The plan is committed. Nothing after this may report a failure, or a retry would look like a fresh start.
       try {
         // The unit store cached kg at startup; reload it so the first workout shows the chosen unit.

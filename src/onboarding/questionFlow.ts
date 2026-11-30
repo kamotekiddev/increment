@@ -8,7 +8,7 @@ export type Question = (typeof QUESTIONS)[number];
 
 export const QUESTION_COUNT = QUESTIONS.length;
 
-/** Quick start, where Skip lands and (temporarily, until Your plan exists) Units' Continue lands. */
+/** Quick start, where Skip lands. */
 const QUICK_START = "/quick-start";
 
 export type QuestionRoute = "/goal" | "/experience" | "/schedule" | "/equipment" | "/units";
@@ -22,9 +22,24 @@ export function stepLabel(q: Question): string {
   return `Step ${stepNumber(q)} of ${QUESTION_COUNT}`;
 }
 
-export function continueRoute(q: Question): QuestionRoute | typeof QUICK_START {
+/** Your plan, where Units' Continue lands in the first run. */
+const YOUR_PLAN = "/your-plan";
+
+export function continueRoute(q: Question): QuestionRoute | typeof YOUR_PLAN {
   const next = QUESTIONS[QUESTIONS.indexOf(q) + 1];
-  return next ? (`/${next}` as QuestionRoute) : QUICK_START;
+  return next ? (`/${next}` as QuestionRoute) : YOUR_PLAN;
+}
+
+/**
+ * Where Continue goes and how. Units' Continue opens Your plan, except when a Quick start is already in the stack (a
+ * question was opened from its row): then it returns to that Quick start, never a second plan screen.
+ */
+export function continueNav(
+  q: Question,
+  store: Pick<StoreApi<QuestionsState>, "getState">,
+): { route: ReturnType<typeof continueRoute> | typeof QUICK_START; method: "push" | "dismissTo" } {
+  if (q === "units" && store.getState().quickStartOpen) return { route: QUICK_START, method: "dismissTo" };
+  return { route: continueRoute(q), method: "push" };
 }
 
 export function backRoute(q: Question): QuestionRoute | "/welcome" {

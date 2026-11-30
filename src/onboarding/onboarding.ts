@@ -7,7 +7,7 @@ import { insertRoutine, insertRoutineExercise } from "@/routines/routineInsert";
 import { writeUnit } from "@/settings/unitSetting";
 import type { Unit } from "@/units";
 
-import { QUICK_START_PLAN, QUICK_START_SETUP } from "./quickStartPlan";
+import type { Plan } from "./planGenerator";
 
 /** The one onboarding module: whether onboarding is done and how it finishes. Nothing is written before a finish call. */
 
@@ -38,14 +38,14 @@ export function finishOnboarding(db: Db): void {
 }
 
 /**
- * Creates the Starter plan, saves the unit and sets the flag in one all-or-nothing transaction. Any failure
+ * Creates the plan's routines (none for an empty plan), saves the unit and sets the flag in one all-or-nothing transaction. Any failure
  * (a library exercise missing, a write error) rolls everything back and rethrows. Does nothing once onboarded.
  */
-export function finishQuickStart(db: Db, unit: Unit): void {
+export function finishWithPlan(db: Db, plan: Plan, unit: Unit): void {
   db.transaction((tx) => {
-    // Quick start runs once: a repeat (a double tap, a retry after a later step failed) must never add the plan again.
+    // Onboarding finishes once: a repeat (a double tap, a retry after a later step failed) must never add the plan again.
     if (isOnboarded(tx)) return;
-    for (const routine of QUICK_START_PLAN) {
+    for (const routine of plan) {
       const routineId = insertRoutine(tx, routine.name, routine.days);
       for (const name of routine.exercises) {
         const found = tx
@@ -53,8 +53,8 @@ export function finishQuickStart(db: Db, unit: Unit): void {
           .from(exercises)
           .where(and(eq(exercises.name, name), eq(exercises.isCustom, false), isNotNull(exercises.slug)))
           .get();
-        if (!found) throw new Error(`Quick start exercise "${name}" is not in the library.`);
-        insertRoutineExercise(tx, routineId, found.id, { ...QUICK_START_SETUP }, {}, defaultRule(found.loadType));
+        if (!found) throw new Error(`Plan exercise "${name}" is not in the library.`);
+        insertRoutineExercise(tx, routineId, found.id, { ...routine.setup }, {}, defaultRule(found.loadType));
       }
     }
     writeUnit(tx, unit);

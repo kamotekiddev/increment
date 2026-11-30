@@ -24,7 +24,7 @@ Welcome, with Get started and "I already have Increment", and the Quick start pa
 ### 2 · Questions
 Goal (Build muscle, Get stronger, Stay fit and healthy, Lose fat), Experience (Just starting, Some experience, Experienced), Schedule (2 to 6 days a week plus a day picker; hint "3 days a week suits a Full body A/B split."), Equipment (multi-select: Full gym, Home gym with a barbell, Dumbbells only, Bodyweight only) and Units (kg or lb). Every question has Skip, which goes to Quick start. Screens are drawn on the design canvas (`OnbGoal` to `OnbUnits`, `OnbQuick`).
 
-**Status:** built on `feature/questions` (tickets 01 to 05, spec `.scratch/phase-4/questions/spec.md`); docs updated; owner phone check pending (ticket 06). Until feature 3, Units' Continue opens Quick start and the plan is the hard-coded Starter plan.
+**Status:** built on `feature/questions` (tickets 01 to 05, spec `.scratch/phase-4/questions/spec.md`); docs updated; owner phone check pending (ticket 06). Feature 3 then replaced the stand-ins: Units' Continue opens Your plan and the plan follows the answers.
 
 ### 3 · Plan generator and Your plan
 The Schedule answer picks the split, and every split fits the 3-routine free limit:
@@ -37,6 +37,16 @@ The Schedule answer picks the split, and every split fits the 3-routine free lim
 | 5 to 6 | Push/Pull/Legs, repeated | 3 |
 
 A skipped Schedule is 3 days, Mon, Wed, Fri. Exercises come from 28 hand-written lists (7 routine types × 4 equipment levels, 4 to 5 library exercises each); the richest ticked equipment option wins (Full gym, Home barbell, Dumbbells, Bodyweight), and no equipment ticked is Full gym. Goal sets sets, rep range and rest (Get stronger 4 × 3–6, 2:30; Build muscle 3 × 8–12, 1:30; Stay fit 3 × 10–15, 1:00; Lose fat 3 × 8–12, 1:00); Experience sets exercises per routine (Just starting 4, others 5) and sets (advanced +1). The Overload rule and Jump stay at the app defaults. Your plan lists the routines with Start training and "I'll build my own routines".
+
+**Status:** built on `feature/plan-generator` (tickets 01 to 05, spec `.scratch/phase-4/plan-generator/spec.md`); docs updated; owner phone check pending (ticket 06). Units' Continue opens Your plan, Quick start's plan rows follow the answers, and "I'll build my own routines" saves the unit and flag with no routines and opens Routines. Start training opens Today until feature 4 adds the Reminders step. Owner review pending on the 28 exercise lists (tickets 02 and 03) and the Bodyweight Pull and Legs gaps.
+
+**Canvas conflicts for the owner (the map wins; the canvas is not edited here):**
+- `OnbPlan` shows 6 and 5 exercises per routine; the build gives 4 (Just starting) or 5.
+- `OnbPlan` writes "Upper, Lower" with a comma; the build says Upper/Lower ("An Upper/Lower split, 2 days a week.").
+- `OnbPlan`'s Equipment chip "Full gym + dumbbells": the plan uses the richest level only, so the chip names one level.
+- `OnbPlan`'s info note ("Starting weights are light on purpose. Log your first week and Increment will tell you when to add more.") is wrong, because the plan stores no weights; the build says "Pick your own starting weights. Log your first workout and Increment will tell you when to add more."
+- `OnbQuick` shows 5 exercises per routine and different row text; the build lists the real exercises and 4 (or the generated count).
+- Not on the canvas: the rows have no chevron (the routines do not exist yet), and "I'll build my own routines" opens the empty Routines tab.
 
 ### 4 · Reminders step and Welcome back
 The Reminders step comes after Start training when the plan has routine days: Turn on reminders asks the phone's permission once and turns the existing Settings switch on at the chosen time (7:00 AM, 12:00 PM, 6:00 PM preselected, or Other with the phone's time picker); Not now leaves it off. No days (own routines) skips the step. Welcome back, from "I already have Increment", is a new screen (to be drawn on the canvas): a Pro row (checking, unlocked or not found, with Restore purchase for another account), a Restore from a backup file row that reuses the existing restore flow, and Done, which marks onboarding done and opens Today.

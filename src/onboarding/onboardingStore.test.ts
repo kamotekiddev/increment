@@ -5,9 +5,12 @@ import { readUnit } from "@/settings/unitSetting";
 
 import { createTestDb } from "../../test-support/testDb";
 import { isOnboarded } from "./onboarding";
+import { generatePlan } from "./planGenerator";
 import { createOnboardingStore } from "./onboardingStore";
-import { setUnits } from "./questionsDraft";
+import { defaultDraft, setUnits } from "./questionsDraft";
 import { createQuestionsStore } from "./questionsStore";
+
+const STARTER = generatePlan(defaultDraft());
 
 function build(db: ReturnType<typeof createTestDb>) {
   const unitStore = createUnitStore(db);
@@ -46,7 +49,7 @@ describe("onboarding store", () => {
   });
 });
 
-describe("onboarding store finishQuickStart", () => {
+describe("onboarding store finishWithPlan", () => {
   it("creates the plan, saves the unit, flips the flag for subscribers and writes it to the database", () => {
     const db = createTestDb();
     seedLibrary(db);
@@ -54,7 +57,7 @@ describe("onboarding store finishQuickStart", () => {
     store.getState().load();
     const seen: boolean[] = [];
     store.subscribe((s) => seen.push(s.onboarded));
-    store.getState().finishQuickStart("lb");
+    store.getState().finishWithPlan(STARTER, "lb");
     expect(seen).toEqual([true]);
     expect(isOnboarded(db)).toBe(true);
     expect(readUnit(db)).toBe("lb");
@@ -65,7 +68,7 @@ describe("onboarding store finishQuickStart", () => {
     const db = createTestDb();
     const { store } = build(db);
     store.getState().load();
-    expect(() => store.getState().finishQuickStart("lb")).toThrow();
+    expect(() => store.getState().finishWithPlan(STARTER, "lb")).toThrow();
     expect(store.getState().onboarded).toBe(false);
     expect(isOnboarded(db)).toBe(false);
     expect(readUnit(db)).toBe("kg");
@@ -78,7 +81,7 @@ describe("onboarding store finishQuickStart", () => {
     const { store, unitStore, refreshReminders } = build(db);
     unitStore.getState().load();
     expect(unitStore.getState().unit).toBe("kg");
-    store.getState().finishQuickStart("lb");
+    store.getState().finishWithPlan(STARTER, "lb");
     expect(unitStore.getState().unit).toBe("lb");
     expect(refreshReminders).toHaveBeenCalledTimes(1);
   });
@@ -87,7 +90,7 @@ describe("onboarding store finishQuickStart", () => {
     const db = createTestDb();
     const { store, unitStore, refreshReminders } = build(db);
     unitStore.getState().load();
-    expect(() => store.getState().finishQuickStart("lb")).toThrow();
+    expect(() => store.getState().finishWithPlan(STARTER, "lb")).toThrow();
     expect(unitStore.getState().unit).toBe("kg");
     expect(refreshReminders).not.toHaveBeenCalled();
   });
@@ -100,15 +103,15 @@ describe("onboarding store finishQuickStart", () => {
       throw new Error("scheduling failed");
     });
     store.getState().load();
-    expect(() => store.getState().finishQuickStart("lb")).not.toThrow();
+    expect(() => store.getState().finishWithPlan(STARTER, "lb")).not.toThrow();
     expect(store.getState().onboarded).toBe(true);
     expect(isOnboarded(db)).toBe(true);
-    store.getState().finishQuickStart("lb");
+    store.getState().finishWithPlan(STARTER, "lb");
     expect(db.select().from(routines).all()).toHaveLength(2);
   });
 });
 
-describe("finishQuickStart with the questions draft's unit", () => {
+describe("finishWithPlan with the questions draft's unit", () => {
   function startWith(unit: "kg" | "lb") {
     const db = createTestDb();
     seedLibrary(db);
@@ -116,7 +119,7 @@ describe("finishQuickStart with the questions draft's unit", () => {
     store.getState().load();
     const questions = createQuestionsStore();
     if (unit === "lb") questions.getState().update((d) => setUnits(d, "lb"));
-    store.getState().finishQuickStart(questions.getState().draft.units);
+    store.getState().finishWithPlan(STARTER, questions.getState().draft.units);
     return db;
   }
 
@@ -130,5 +133,21 @@ describe("finishQuickStart with the questions draft's unit", () => {
     const db = startWith("lb");
     expect(readUnit(db)).toBe("lb");
     expect(db.select().from(routines).all()).toHaveLength(2);
+  });
+});
+
+describe("finishWithPlan with no plan (I'll build my own routines)", () => {
+  it("saves the unit, flips the flag and creates no routines; a repeat changes nothing", () => {
+    const db = createTestDb();
+    seedLibrary(db);
+    const { store, refreshReminders } = build(db);
+    store.getState().load();
+    store.getState().finishWithPlan([], "lb");
+    store.getState().finishWithPlan([], "kg");
+    expect(store.getState().onboarded).toBe(true);
+    expect(isOnboarded(db)).toBe(true);
+    expect(readUnit(db)).toBe("lb");
+    expect(db.select().from(routines).all()).toHaveLength(0);
+    expect(refreshReminders).toHaveBeenCalled();
   });
 });

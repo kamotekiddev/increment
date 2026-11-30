@@ -1,6 +1,6 @@
 import { createQuestionsStore } from "./questionsStore";
 import { defaultDraft, setGoal, setUnits } from "./questionsDraft";
-import { QUESTION_COUNT, answerInstead, backRoute, continueRoute, quickStartNav, skipQuestions, stepLabel } from "./questionFlow";
+import { QUESTION_COUNT, answerInstead, backRoute, continueNav, continueRoute, quickStartNav, skipQuestions, stepLabel } from "./questionFlow";
 
 describe("question flow", () => {
   it("has five questions in order, with Step N of 5 labels", () => {
@@ -10,12 +10,25 @@ describe("question flow", () => {
     expect(stepLabel("units")).toBe("Step 5 of 5");
   });
 
-  it("Continue goes to the next question; Units goes to Quick start (temporary)", () => {
+  it("Continue pushes the next question; on Units it opens Your plan", () => {
+    const store = createQuestionsStore();
+    expect(continueNav("goal", store)).toEqual({ route: "/experience", method: "push" });
+    expect(continueNav("units", store)).toEqual({ route: "/your-plan", method: "push" });
+  });
+
+  it("Continue on Units returns to the Quick start already in the stack, never a second plan screen", () => {
+    const store = createQuestionsStore();
+    store.getState().setQuickStartOpen(true);
+    expect(continueNav("units", store)).toEqual({ route: "/quick-start", method: "dismissTo" });
+    expect(continueNav("goal", store)).toEqual({ route: "/experience", method: "push" });
+  });
+
+  it("Continue goes to the next question; Units goes to Your plan", () => {
     expect(continueRoute("goal")).toBe("/experience");
     expect(continueRoute("experience")).toBe("/schedule");
     expect(continueRoute("schedule")).toBe("/equipment");
     expect(continueRoute("equipment")).toBe("/units");
-    expect(continueRoute("units")).toBe("/quick-start");
+    expect(continueRoute("units")).toBe("/your-plan");
   });
 
   it("Back goes to the previous question; Goal goes back to Welcome", () => {
