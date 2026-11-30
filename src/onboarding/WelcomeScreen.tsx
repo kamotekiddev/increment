@@ -10,8 +10,7 @@ import { OnboardingFooter, OnboardingTitle } from "./OnboardingParts";
 import { fontFamily, fontSize, letterSpacing, lineHeight, onboardingGutter, radius, size, spacing, useColors, welcomeHero } from "@/theme";
 
 /**
- * Welcome (`OnbWelcome`): the first screen of a fresh install, outside the tabs. Get started opens Quick start (temporary,
- * until the questions exist). "I already have Increment" runs the existing Restore from a backup flow (temporary, until
+ * Welcome (`OnbWelcome`): the first screen of a fresh install, outside the tabs. Get started opens Goal, the first question. "I already have Increment" runs the existing Restore from a backup flow (temporary, until
  * Welcome back); the preview marks onboarding done after a restore, and backing out lands here with nothing saved.
  */
 export function WelcomeScreen() {
@@ -110,8 +109,7 @@ export function WelcomeScreen() {
         </View>
       </View>
       <OnboardingFooter gap={spacing.snug}>
-        {/* Temporary: feature 2 points Get started at Goal. */}
-        <Button label="Get started" large onPress={() => router.push("/quick-start")} />
+        <Button label="Get started" large onPress={() => router.push("/goal")} />
         <Button label="I already have Increment" variant="secondary" large onPress={pick} />
       </OnboardingFooter>
       {sheet}

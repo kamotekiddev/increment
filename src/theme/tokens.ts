@@ -2,6 +2,8 @@
 
 export const lightColors = {
   bg: "#F4F4F2",
+  /** `bg` at zero alpha: the top of a fade into `bg` (a plain "transparent" greys the blend on iOS). */
+  bgClear: "#F4F4F200",
   card: "#FFFFFF",
   sunk: "#EFEFEC",
   line: "#E6E6E3",
@@ -312,6 +314,8 @@ export const quickStart = {
   badgeText: 12,
   /** Room kept under the content for the pinned Start training button. */
   footerSpace: 120,
+  /** Room for the "Answer the questions instead" link under Start training (it reaches a 44 pt target). */
+  alternativeHeight: 44,
   /** Extra room under the plan rows for the error line that grows the pinned footer upward. */
   errorSpace: 28,
   titleTracking: -0.9,
@@ -333,3 +337,69 @@ export const quickStart = {
 
 /** Side margin of an onboarding screen and the pinned footer under it (`OnboardingFooter`). */
 export const onboardingGutter = 20;
+
+/** The question screens (`OnbGoal`, `OnbExperience` and the rest): header, progress bar, choice cards and the fade, in points. */
+export const question = {
+  /** Space between the header row, the heading block and the choices. */
+  sectionGap: 12,
+  headerGap: 14,
+  headerHeight: 48,
+  /** The progress bar: segment height, gap and corner. */
+  segmentHeight: 5,
+  segmentGap: 5,
+  segmentCorner: 3,
+  /** Skip's text padding (it reaches a 44 pt target with it). */
+  skipPadH: 2,
+  /** The heading block's padding and the line under the title. */
+  headingPadTop: 8,
+  headingPadBottom: 4,
+  headingInset: 2,
+  leadLine: 22,
+  /** The choice list gap and a choice card: least height, padding, gap, icon tile, radio and their glyphs. */
+  choiceGap: 10,
+  cardMinHeight: 76,
+  cardPadV: 12,
+  cardPadRight: 16,
+  cardPadLeft: 12,
+  cardGap: 14,
+  tile: 48,
+  tileGlyph: 24,
+  radio: 24,
+  radioGlyph: 15,
+  /** The square checkbox of a multi-select card (Equipment) takes the radio's size and glyph; only its corner differs. */
+  checkCorner: 7,
+  cardTitleLine: 21,
+  cardDescLine: 18,
+  cardTextGap: 2,
+  /** The info note: corner, padding, glyph and text line. */
+  noteCorner: 18,
+  notePadV: 12,
+  notePadH: 14,
+  noteGap: 10,
+  noteGlyph: 17,
+  noteLine: 19,
+  /** Schedule: the day-count grid (height, corner, gap), the week picker (height, gap) and the space above "Which days?". */
+  countHeight: 64,
+  countCorner: 22,
+  countGap: 8,
+  dayHeight: 48,
+  dayGap: 6,
+  daysPadTop: 10,
+  daysLabelGap: 8,
+  daysLabelInset: 2,
+  /** Units: a kg / lb square (height, corner, padding, text gap, the radio's inset from the corner), the big "kg" / "lb" and the grid gap. */
+  unitHeight: 170,
+  unitCorner: 28,
+  unitPad: 18,
+  unitTextGap: 4,
+  unitRadioInset: 16,
+  unitGlyph: 44,
+  unitGlyphLine: 46,
+  unitGlyphTracking: -1.8,
+  unitGap: 10,
+  /** Height of the fade under the pinned Continue, and the room left under the content for it. */
+  fadeHeight: 130,
+  /** Where the fade's three colors (clear, bg, bg) sit: it is solid from the middle down. */
+  fadeStops: [0, 0.5, 1],
+  footerSpace: 130,
+} as const;

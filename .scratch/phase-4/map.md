@@ -24,6 +24,8 @@ Welcome, with Get started and "I already have Increment", and the Quick start pa
 ### 2 · Questions
 Goal (Build muscle, Get stronger, Stay fit and healthy, Lose fat), Experience (Just starting, Some experience, Experienced), Schedule (2 to 6 days a week plus a day picker; hint "3 days a week suits a Full body A/B split."), Equipment (multi-select: Full gym, Home gym with a barbell, Dumbbells only, Bodyweight only) and Units (kg or lb). Every question has Skip, which goes to Quick start. Screens are drawn on the design canvas (`OnbGoal` to `OnbUnits`, `OnbQuick`).
 
+**Status:** built on `feature/questions` (tickets 01 to 05, spec `.scratch/phase-4/questions/spec.md`); docs updated; owner phone check pending (ticket 06). Until feature 3, Units' Continue opens Quick start and the plan is the hard-coded Starter plan.
+
 ### 3 · Plan generator and Your plan
 The Schedule answer picks the split, and every split fits the 3-routine free limit:
 

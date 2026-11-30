@@ -1,5 +1,3 @@
-import type { Unit } from "@/units";
-
 /**
  * TEMPORARY (Phase 4 feature 1): the hard-coded Starter plan. It is replaced by the plan generator in feature 3,
  * which must return exactly this plan for the Quick start defaults (Stay fit and healthy, Just starting, 3 days
@@ -35,6 +33,3 @@ export const QUICK_START_PLAN: readonly QuickStartRoutine[] = [
     exercises: ["Romanian Deadlift", "Dumbbell Bench Press", "Wide-Grip Lat Pulldown", "Leg Press"],
   },
 ];
-
-/** The kg / lb choice Quick start starts on. */
-export const QUICK_START_DEFAULT_UNIT: Unit = "kg";
