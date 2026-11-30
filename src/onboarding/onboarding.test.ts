@@ -9,7 +9,7 @@ import { restoreBackup } from "@/backup/restoreBackup";
 import { canCreateRoutine, lockedRoutineIds } from "@/routines/routineLimit";
 import { readUnit } from "@/settings/unitSetting";
 
-import { finishOnboarding, finishWithPlan, isOnboarded, startRoute } from "./onboarding";
+import { finishOnboarding, finishWithPlan, isOnboarded, startRoute, turnOnReminders, type ReminderEffects } from "./onboarding";
 import { generatePlan, type Plan } from "./planGenerator";
 import { defaultDraft } from "./questionsDraft";
 import { createTestDb } from "../../test-support/testDb";
@@ -243,5 +243,40 @@ describe("restore and Delete all data keep onboarded", () => {
     const db = seededDb();
     expect(deleteAllData(db)).toBe("deleted");
     expect(isOnboarded(db)).toBe(false);
+  });
+});
+
+describe("turnOnReminders failure leaves nothing half-written", () => {
+  function fake(failOn: "setRemindersOn" | "refresh") {
+    const state = { remindersOn: false, reminderTimeMin: 1080 };
+    const setters = {
+      setReminderTime: (m: number) => {
+        state.reminderTimeMin = m;
+      },
+      setRemindersOn: (on: boolean) => {
+        if (failOn === "setRemindersOn" && on) throw new Error("write failed");
+        state.remindersOn = on;
+      },
+    };
+    const effects: ReminderEffects = {
+      requestPermission: async () => true,
+      reminderStore: { getState: () => ({ ...state, ...setters }) },
+      refreshReminders: () => {
+        if (failOn === "refresh") throw new Error("schedule failed");
+      },
+    };
+    return { state, effects };
+  }
+
+  it("restores the old time when switching on fails", async () => {
+    const { state, effects } = fake("setRemindersOn");
+    await expect(turnOnReminders(effects, 420)).resolves.toBe(false);
+    expect(state).toEqual({ remindersOn: false, reminderTimeMin: 1080 });
+  });
+
+  it("restores both settings when the reschedule fails", async () => {
+    const { state, effects } = fake("refresh");
+    await expect(turnOnReminders(effects, 420)).resolves.toBe(false);
+    expect(state).toEqual({ remindersOn: false, reminderTimeMin: 1080 });
   });
 });

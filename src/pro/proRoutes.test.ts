@@ -1,4 +1,4 @@
-import { inWorkoutFlow, proScreensOnTop } from "./proRoutes";
+import { inWorkoutFlow, onWelcomeBack, proScreensOnTop } from "./proRoutes";
 
 describe("the workout screens", () => {
   it("covers the live workout, its Offer and its summary", () => {
@@ -26,5 +26,12 @@ describe("Pro screens on top of the stack", () => {
   it("stops at the first screen that isn't a Pro screen", () => {
     expect(proScreensOnTop(["paywall", "(tabs)", "pro-unlocked"])).toBe(1);
     expect(proScreensOnTop(["(tabs)", "settings"])).toBe(0);
+  });
+});
+
+describe("Welcome back", () => {
+  it("is only the Welcome back screen", () => {
+    expect(onWelcomeBack("/welcome-back")).toBe(true);
+    for (const path of ["/", "/welcome", "/paywall", "/pro-unlocked"]) expect(onWelcomeBack(path)).toBe(false);
   });
 });

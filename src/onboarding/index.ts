@@ -1,2 +1,2 @@
 export { takeRoutinesLanding } from "./landing";
-export { loadOnboardedOnce, onboardingStore, useOnboarded } from "./useOnboarded";
+export { loadOnboardedOnce, onboardingStore, useOnboarded, useRemindersStepOpen } from "./useOnboarded";

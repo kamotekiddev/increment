@@ -4,19 +4,16 @@ import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button, Text } from "@/components";
-import { useRestorePicker } from "@/backup/RestoreCard";
 
 import { OnboardingFooter, OnboardingTitle } from "./OnboardingParts";
 import { fontFamily, fontSize, letterSpacing, lineHeight, onboardingGutter, radius, size, spacing, useColors, welcomeHero } from "@/theme";
 
 /**
- * Welcome (`OnbWelcome`): the first screen of a fresh install, outside the tabs. Get started opens Goal, the first question. "I already have Increment" runs the existing Restore from a backup flow (temporary, until
- * Welcome back); the preview marks onboarding done after a restore, and backing out lands here with nothing saved.
+ * Welcome (`OnbWelcome`): the first screen of a fresh install, outside the tabs. Get started opens Goal, the first question. "I already have Increment" opens Welcome back.
  */
 export function WelcomeScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { pick, sheet } = useRestorePicker();
   const shadow = { shadowColor: colors.ink, shadowOpacity: welcomeHero.shadowOpacity, shadowRadius: welcomeHero.shadowRadius, shadowOffset: { width: 0, height: welcomeHero.shadowOffsetY }, elevation: welcomeHero.shadowElevation } as const;
 
   return (
@@ -110,9 +107,8 @@ export function WelcomeScreen() {
       </View>
       <OnboardingFooter gap={spacing.snug}>
         <Button label="Get started" large onPress={() => router.push("/goal")} />
-        <Button label="I already have Increment" variant="secondary" large onPress={pick} />
+        <Button label="I already have Increment" variant="secondary" large onPress={() => router.push("/welcome-back")} />
       </OnboardingFooter>
-      {sheet}
     </View>
   );
 }

@@ -13,7 +13,7 @@ import { AppState, View } from "react-native";
 
 import { scheduleAutoBackup } from "@/backup/autoBackupRun";
 import { Text } from "@/components";
-import { loadOnboardedOnce, takeRoutinesLanding, useOnboarded } from "@/onboarding";
+import { loadOnboardedOnce, takeRoutinesLanding, useOnboarded, useRemindersStepOpen } from "@/onboarding";
 import { refreshReminders } from "@/reminders";
 import { useDatabase } from "@/db/useDatabase";
 import { loadProOnce, proStore, startProStoreChecks, useProUnlockedScreen } from "@/pro";
@@ -105,6 +105,12 @@ export default function RootLayout() {
  */
 function RootStack() {
   const onboarded = useOnboarded();
+  const remindersStepOpen = useRemindersStepOpen();
+  // Start training sets the flag first, so the Reminders step is not part of the Welcome stack: it sits next to the tabs, opens once they are mounted and
+  // closes itself (Turn on reminders or Not now).
+  useEffect(() => {
+    if (onboarded && remindersStepOpen) router.navigate("/reminders");
+  }, [onboarded, remindersStepOpen]);
   // "I'll build my own routines" asks to land on Routines. This runs after the commit that swaps Welcome's screens for the
   // tabs, so the protected route exists by now (Start training asks for nothing and lands on Today).
   useEffect(() => {
@@ -116,9 +122,12 @@ function RootStack() {
           back button never reaches an empty app. The tabs come first, so a modal declared below never becomes the first screen. */}
       <Stack.Protected guard={onboarded}>
         <Stack.Screen name="(tabs)" />
+        {/* The Reminders step only opens after Start training has set the flag, so a stale route or link to it before then cannot mount it. */}
+        <Stack.Screen name="reminders" options={{ gestureEnabled: false }} />
       </Stack.Protected>
       <Stack.Protected guard={!onboarded}>
         <Stack.Screen name="welcome" />
+        <Stack.Screen name="welcome-back" />
         <Stack.Screen name="goal" />
         <Stack.Screen name="experience" />
         <Stack.Screen name="schedule" />

@@ -1,6 +1,7 @@
 import { routines } from "@/db/schema";
 import { seedLibrary } from "@/db/seed";
 import { readUnit } from "@/settings/unitSetting";
+import { createReminderStore } from "@/settings/reminderStore";
 import { createUnitStore } from "@/settings/unitStore";
 
 import { createTestDb } from "../../test-support/testDb";
@@ -120,7 +121,12 @@ describe("questions store", () => {
   it("resets when onboarding finishes", () => {
     const db = createTestDb();
     seedLibrary(db);
-    const onboarding = createOnboardingStore(db, { unitStore: createUnitStore(db), refreshReminders: jest.fn() });
+    const onboarding = createOnboardingStore(db, {
+      unitStore: createUnitStore(db),
+      refreshReminders: jest.fn(),
+      reminderStore: createReminderStore(db),
+      requestPermission: jest.fn().mockResolvedValue(true),
+    });
     const store = createQuestionsStore(onboarding);
     store.getState().update((d) => setGoal(d, "get-stronger"));
     onboarding.getState().finishWithPlan(STARTER, "kg");

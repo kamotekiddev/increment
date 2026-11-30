@@ -1,12 +1,18 @@
 import { useStore } from "zustand";
 
 import { db } from "@/db/client";
+import { requestForReminders } from "@/notifications";
 import { refreshReminders } from "@/reminders";
-import { unitStore } from "@/settings";
+import { reminderStore, unitStore } from "@/settings";
 
 import { createOnboardingStore } from "./onboardingStore";
 
-export const onboardingStore = createOnboardingStore(db, { unitStore, refreshReminders: () => void refreshReminders() });
+export const onboardingStore = createOnboardingStore(db, {
+  unitStore,
+  refreshReminders: () => void refreshReminders(),
+  reminderStore,
+  requestPermission: requestForReminders,
+});
 
 let onboardedLoad: { error: Error | null } | null = null;
 
@@ -21,6 +27,11 @@ export function loadOnboardedOnce(): Error | null {
     }
   }
   return onboardedLoad.error;
+}
+
+/** Whether the Reminders step is open (the plan has routine days and the lifter has not answered yet). */
+export function useRemindersStepOpen(): boolean {
+  return useStore(onboardingStore, (s) => s.remindersStepDays !== 0);
 }
 
 /** Whether onboarding is done. Screens re-render when it changes. */

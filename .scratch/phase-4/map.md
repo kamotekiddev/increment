@@ -38,7 +38,7 @@ The Schedule answer picks the split, and every split fits the 3-routine free lim
 
 A skipped Schedule is 3 days, Mon, Wed, Fri. Exercises come from 28 hand-written lists (7 routine types × 4 equipment levels, 4 to 5 library exercises each); the richest ticked equipment option wins (Full gym, Home barbell, Dumbbells, Bodyweight), and no equipment ticked is Full gym. Goal sets sets, rep range and rest (Get stronger 4 × 3–6, 2:30; Build muscle 3 × 8–12, 1:30; Stay fit 3 × 10–15, 1:00; Lose fat 3 × 8–12, 1:00); Experience sets exercises per routine (Just starting 4, others 5) and sets (advanced +1). The Overload rule and Jump stay at the app defaults. Your plan lists the routines with Start training and "I'll build my own routines".
 
-**Status:** built on `feature/plan-generator` (tickets 01 to 05, spec `.scratch/phase-4/plan-generator/spec.md`); docs updated; owner phone check pending (ticket 06). Units' Continue opens Your plan, Quick start's plan rows follow the answers, and "I'll build my own routines" saves the unit and flag with no routines and opens Routines. Start training opens Today until feature 4 adds the Reminders step. Owner review pending on the 28 exercise lists (tickets 02 and 03) and the Bodyweight Pull and Legs gaps.
+**Status:** built on `feature/plan-generator` (tickets 01 to 05, spec `.scratch/phase-4/plan-generator/spec.md`); docs updated; owner phone check pending (ticket 06). Units' Continue opens Your plan, Quick start's plan rows follow the answers, and "I'll build my own routines" saves the unit and flag with no routines and opens Routines. Feature 4 then added the Reminders step after Start training. Owner review pending on the 28 exercise lists (tickets 02 and 03) and the Bodyweight Pull and Legs gaps.
 
 **Canvas conflicts for the owner (the map wins; the canvas is not edited here):**
 - `OnbPlan` shows 6 and 5 exercises per routine; the build gives 4 (Just starting) or 5.
@@ -50,6 +50,13 @@ A skipped Schedule is 3 days, Mon, Wed, Fri. Exercises come from 28 hand-written
 
 ### 4 · Reminders step and Welcome back
 The Reminders step comes after Start training when the plan has routine days: Turn on reminders asks the phone's permission once and turns the existing Settings switch on at the chosen time (7:00 AM, 12:00 PM, 6:00 PM preselected, or Other with the phone's time picker); Not now leaves it off. No days (own routines) skips the step. Welcome back, from "I already have Increment", is a new screen (to be drawn on the canvas): a Pro row (checking, unlocked or not found, with Restore purchase for another account), a Restore from a backup file row that reuses the existing restore flow, and Done, which marks onboarding done and opens Today.
+
+**Status:** built on `feature/reminders-and-welcome-back` (tickets 01 to 04, spec `.scratch/phase-4/reminders-and-welcome-back/spec.md`); docs updated (ticket 05); owner phone check pending. Start training on Your plan and Quick start opens the Reminders step when the plan has routine days; "I already have Increment" opens Welcome back. Owner decisions are listed in `docs/decisions.md` ("Open after feature 4").
+
+**Canvas conflicts for the owner (the map wins; the canvas is not edited here):**
+- Reminders and Welcome back are not on the canvas. Draw Welcome back (Pro row with four states, Restore from a backup file row, Done, Back to Welcome) and Reminders (time choices 7:00 AM, 12:00 PM, 6:00 PM, Other; Turn on reminders and Not now), and update Quick start and Your plan so Start training leads to Reminders.
+- The built layouts follow the other onboarding screens (quick-start look, pinned footer); the canvas should match them, or the build changes.
+- The copy on both screens is a first draft for the owner to approve (list in `docs/decisions.md`).
 
 ### 5 · Accessibility
 A full pass on the first-logged-set path (onboarding, Today, Routines, live workout, Offer, summary): VoiceOver and TalkBack labels, text still fitting at the largest text size, 44 pt targets and 4.5:1 text contrast, checked by hand on both phones. Every other screen gets labels and 44 pt targets only.
