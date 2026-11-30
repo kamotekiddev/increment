@@ -1,6 +1,6 @@
 import { createQuestionsStore } from "./questionsStore";
 import { setGoal, setUnits } from "./questionsDraft";
-import { QUESTION_COUNT, backRoute, continueRoute, skipQuestions, stepLabel } from "./questionFlow";
+import { QUESTION_COUNT, backRoute, continueFrom, continueRoute, skipQuestions, stepLabel } from "./questionFlow";
 
 describe("question flow", () => {
   it("has five questions in order, with Step N of 5 labels", () => {
@@ -30,5 +30,32 @@ describe("question flow", () => {
     expect(skipQuestions(store)).toBe("/quick-start");
     expect(store.getState().draft.goal).toBe("stay-fit");
     expect(store.getState().draft.units).toBe("kg");
+  });
+
+  it("Skip also clears the answered state", () => {
+    const store = createQuestionsStore();
+    store.getState().markAnswered();
+    skipQuestions(store);
+    expect(store.getState().answered).toBe(false);
+  });
+
+  it("Continue on Units marks the draft answered and opens Quick start; the other questions do not", () => {
+    const store = createQuestionsStore();
+    expect(store.getState().answered).toBe(false);
+    expect(continueFrom("equipment", store)).toBe("/units");
+    expect(store.getState().answered).toBe(false);
+    expect(continueFrom("units", store)).toBe("/quick-start");
+    expect(store.getState().answered).toBe(true);
+  });
+
+  it("a fresh store has the default draft and is not answered; answered survives answer changes, reset clears it", () => {
+    const store = createQuestionsStore();
+    store.getState().update((d) => setUnits(d, "lb"));
+    expect(store.getState().answered).toBe(false);
+    store.getState().markAnswered();
+    store.getState().update((d) => setGoal(d, "lose-fat"));
+    expect(store.getState().answered).toBe(true);
+    store.getState().reset();
+    expect(store.getState().answered).toBe(false);
   });
 });

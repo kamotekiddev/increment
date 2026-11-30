@@ -4,14 +4,16 @@
 
 **Blocked by:** 01, 03, 04
 
-**Status:** ready-for-agent
+**Status:** built
 
 - [ ] Units opens on Kilograms; picking Pounds and continuing opens Quick start with Pounds selected.
-- [ ] Start training saves lb when Pounds was picked on Units, and kg otherwise; the plan is the same as before.
+- [x] Start training saves lb when Pounds was picked on Units, and kg otherwise; the plan is the same as before.
 - [ ] Quick start shows the lifter's answers without "Default" tags after the questions, and with the tags after Skip.
 - [ ] Tapping a row opens its question; "Answer the questions instead" opens Goal with the defaults preselected.
-- [ ] Nothing is written before Start training.
+- [x] Nothing is written before Start training.
 - [ ] Units matches the canvas in light and dark, with 44 pt targets and selected state announced to a screen reader.
-- [ ] `npx tsc --noEmit`, `npx expo lint` and the Jest suite pass.
+- [x] `npx tsc --noEmit`, `npx expo lint` and the Jest suite pass.
 
 ## Comments
+Built. Ticked: the lb/kg save (Jest, `finishQuickStart` with the draft's unit), nothing written before Start training (the draft is memory only; the store is only written by `finishQuickStart`), and tsc, lint and Jest. The answered-state rules (Units' Continue marks it, Skip and finish clear it, rows untagged/tagged) are covered by Jest too, but the screen-level boxes stay unticked until a phone check: Units opening on Kilograms and carrying Pounds to Quick start, the tags on screen, row taps, "Answer the questions instead", and the canvas match in light and dark with 44 pt targets and screen reader announcements.
+Quick start's kg / lb control now writes to the draft (not screen state), so the choice survives a round trip through a row's question.

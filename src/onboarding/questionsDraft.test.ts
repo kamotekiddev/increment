@@ -33,7 +33,7 @@ describe("questions draft", () => {
   });
 
   it("Quick start lists its defaults from the draft", () => {
-    expect(quickStartDefaultRows()).toEqual([
+    expect(quickStartDefaultRows().map(({ label, value }) => ({ label, value }))).toEqual([
       { label: "Goal", value: "Stay fit and healthy" },
       { label: "Experience", value: "Just starting" },
       { label: "Schedule", value: "3 days · Mon, Wed, Fri" },

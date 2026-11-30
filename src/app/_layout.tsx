@@ -118,6 +118,7 @@ function RootStack() {
         <Stack.Screen name="experience" />
         <Stack.Screen name="schedule" />
         <Stack.Screen name="equipment" />
+        <Stack.Screen name="units" />
         <Stack.Screen name="quick-start" />
       </Stack.Protected>
       <Stack.Screen name="paywall" options={{ presentation: "modal" }} />

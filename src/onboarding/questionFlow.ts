@@ -32,6 +32,12 @@ export function backRoute(q: Question): QuestionRoute | "/welcome" {
   return prev ? (`/${prev}` as QuestionRoute) : "/welcome";
 }
 
+/** Continue: where the question's Continue goes. Units' Continue also marks the draft answered, so Quick start shows the lifter's answers. */
+export function continueFrom(q: Question, store: Pick<StoreApi<QuestionsState>, "getState">): ReturnType<typeof continueRoute> {
+  if (q === "units") store.getState().markAnswered();
+  return continueRoute(q);
+}
+
 /** Skip: drops the answers given so far (the draft returns to the defaults) and returns where to go. */
 export function skipQuestions(store: Pick<StoreApi<QuestionsState>, "getState">): typeof QUICK_START {
   store.getState().reset();

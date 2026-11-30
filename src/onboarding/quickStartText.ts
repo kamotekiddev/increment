@@ -1,11 +1,16 @@
 import { DAY_LABELS, isDaySet } from "@/routines/routineDays";
 
-import { defaultDraft, EQUIPMENT_LABELS, EXPERIENCE_LABELS, GOAL_LABELS, scheduleCount } from "./questionsDraft";
+import type { QuestionRoute } from "./questionFlow";
+import { defaultDraft, EQUIPMENT_LABELS, EXPERIENCE_LABELS, GOAL_LABELS, scheduleCount, type QuestionsDraft } from "./questionsDraft";
 import { QUICK_START_PLAN } from "./quickStartPlan";
 
 export interface QuickStartDefaultRow {
   label: string;
   value: string;
+  /** True while the row shows the Quick start default (it gets the "Default" tag). */
+  isDefault: boolean;
+  /** The question a tap on the row opens. */
+  route: QuestionRoute;
 }
 
 export interface QuickStartPlanRow {
@@ -16,15 +21,15 @@ export interface QuickStartPlanRow {
   subtitle: string;
 }
 
-/** Pure: the four Quick start defaults as Quick start lists them, read from the questions draft's defaults. */
-export function quickStartDefaultRows(): QuickStartDefaultRow[] {
-  const d = defaultDraft();
+/** Pure: the four answer rows as Quick start lists them. Not `answered` (Skip, or no questions yet): the defaults, tagged. Answered: the lifter's own answers, untagged. */
+export function quickStartDefaultRows(d: QuestionsDraft = defaultDraft(), answered = false): QuickStartDefaultRow[] {
   const days = d.days.map((i) => DAY_LABELS[i]).join(", ");
+  const isDefault = !answered;
   return [
-    { label: "Goal", value: GOAL_LABELS[d.goal] },
-    { label: "Experience", value: EXPERIENCE_LABELS[d.experience] },
-    { label: "Schedule", value: `${scheduleCount(d)} days · ${days}` },
-    { label: "Equipment", value: d.equipment.map((e) => EQUIPMENT_LABELS[e]).join(", ") },
+    { label: "Goal", value: GOAL_LABELS[d.goal], isDefault, route: "/goal" },
+    { label: "Experience", value: EXPERIENCE_LABELS[d.experience], isDefault, route: "/experience" },
+    { label: "Schedule", value: `${scheduleCount(d)} days · ${days}`, isDefault, route: "/schedule" },
+    { label: "Equipment", value: d.equipment.map((e) => EQUIPMENT_LABELS[e]).join(", "), isDefault, route: "/equipment" },
   ];
 }
 

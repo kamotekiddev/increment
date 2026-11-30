@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, RoundButton, Text } from "@/components";
 import { borderWidth, fontFamily, fontSize, minTouch, onboardingGutter, opacity, question, radius, spacing, useColors } from "@/theme";
 
-import { QUESTION_COUNT, backRoute, continueRoute, skipQuestions, stepLabel, stepNumber, type Question } from "./questionFlow";
+import { QUESTION_COUNT, backRoute, continueFrom, skipQuestions, stepLabel, stepNumber, type Question } from "./questionFlow";
 import { OnboardingFooter, OnboardingTitle } from "./OnboardingParts";
 import { questionsStore } from "./useQuestions";
 
@@ -74,7 +74,7 @@ export function QuestionShell({ step, title, lead, children }: { step: Question;
         style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: question.fadeHeight }}
       />
       <OnboardingFooter gap={spacing.sm}>
-        <Button label="Continue" large onPress={() => router.push(continueRoute(step))} />
+        <Button label="Continue" large onPress={() => router.push(continueFrom(step, questionsStore))} />
       </OnboardingFooter>
     </View>
   );

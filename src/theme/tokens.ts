@@ -312,6 +312,8 @@ export const quickStart = {
   badgeText: 12,
   /** Room kept under the content for the pinned Start training button. */
   footerSpace: 120,
+  /** Room for the "Answer the questions instead" link under Start training (it reaches a 44 pt target). */
+  alternativeHeight: 44,
   /** Extra room under the plan rows for the error line that grows the pinned footer upward. */
   errorSpace: 28,
   titleTracking: -0.9,
@@ -384,6 +386,16 @@ export const question = {
   daysPadTop: 10,
   daysLabelGap: 8,
   daysLabelInset: 2,
+  /** Units: a kg / lb square (height, corner, padding, text gap, the radio's inset from the corner), the big "kg" / "lb" and the grid gap. */
+  unitHeight: 170,
+  unitCorner: 28,
+  unitPad: 18,
+  unitTextGap: 4,
+  unitRadioInset: 16,
+  unitGlyph: 44,
+  unitGlyphLine: 46,
+  unitGlyphTracking: -1.8,
+  unitGap: 10,
   /** Height of the fade under the pinned Continue, and the room left under the content for it. */
   fadeHeight: 130,
   footerSpace: 130,

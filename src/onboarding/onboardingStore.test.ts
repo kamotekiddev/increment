@@ -6,6 +6,8 @@ import { readUnit } from "@/settings/unitSetting";
 import { createTestDb } from "../../test-support/testDb";
 import { isOnboarded } from "./onboarding";
 import { createOnboardingStore } from "./onboardingStore";
+import { setUnits } from "./questionsDraft";
+import { createQuestionsStore } from "./questionsStore";
 
 function build(db: ReturnType<typeof createTestDb>) {
   const unitStore = createUnitStore(db);
@@ -102,6 +104,31 @@ describe("onboarding store finishQuickStart", () => {
     expect(store.getState().onboarded).toBe(true);
     expect(isOnboarded(db)).toBe(true);
     store.getState().finishQuickStart("lb");
+    expect(db.select().from(routines).all()).toHaveLength(2);
+  });
+});
+
+describe("finishQuickStart with the questions draft's unit", () => {
+  function startWith(unit: "kg" | "lb") {
+    const db = createTestDb();
+    seedLibrary(db);
+    const { store } = build(db);
+    store.getState().load();
+    const questions = createQuestionsStore();
+    if (unit === "lb") questions.getState().update((d) => setUnits(d, "lb"));
+    store.getState().finishQuickStart(questions.getState().draft.units);
+    return db;
+  }
+
+  it("saves kg when Units was left on its default", () => {
+    const db = startWith("kg");
+    expect(readUnit(db)).toBe("kg");
+    expect(db.select().from(routines).all()).toHaveLength(2);
+  });
+
+  it("saves lb when Pounds was picked, with the same plan", () => {
+    const db = startWith("lb");
+    expect(readUnit(db)).toBe("lb");
     expect(db.select().from(routines).all()).toHaveLength(2);
   });
 });

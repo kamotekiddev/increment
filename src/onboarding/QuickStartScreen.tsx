@@ -1,17 +1,19 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { router } from "expo-router";
 import { useRef, useState } from "react";
-import { ScrollView, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button, Text } from "@/components";
 import { Segmented } from "@/settings/Segmented";
-import { fontFamily, fontSize, lineHeight, onboardingGutter, quickStart, radius, spacing, useColors } from "@/theme";
+import { fontFamily, fontSize, lineHeight, minTouch, onboardingGutter, opacity, quickStart, radius, size, spacing, useColors } from "@/theme";
 import type { Unit } from "@/units";
 
 import { OnboardingFooter, OnboardingTitle } from "./OnboardingParts";
-import { defaultDraft } from "./questionsDraft";
+import { setUnits } from "./questionsDraft";
 import { quickStartDefaultRows, quickStartPlanRows } from "./quickStartText";
 import { onboardingStore } from "./useOnboarded";
+import { useQuestions } from "./useQuestions";
 
 const UNIT_OPTIONS = [
   { value: "kg", label: "Kilograms" },
@@ -19,16 +21,19 @@ const UNIT_OPTIONS = [
 ] as const;
 
 /**
- * Quick start (`OnbQuick`): the four defaults, a kg / lb choice and the ready plan. The choice lives in screen state
- * only; Start training is the one write (plan, unit and the onboarded flag), and the root layout's gate then moves to
- * Today. Temporary (feature 1): the Default rows have no chevron and there is no "Answer the questions instead".
+ * Quick start (`OnbQuick`): the four answers, a kg / lb choice and the ready plan. The answers and the unit are read
+ * from the in-memory questions draft (Default tags until the lifter came through Units' Continue); a row opens its
+ * question and "Answer the questions instead" opens Goal. Start training is the one write (plan, unit and the
+ * onboarded flag), and the root layout's gate then moves to Today.
  */
 export function QuickStartScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const [unit, setUnit] = useState<Unit>(defaultDraft().units);
+  const { draft, answered, update } = useQuestions();
+  const unit = draft.units;
+  const setUnit = (u: Unit) => update((d) => setUnits(d, u));
   const [error, setError] = useState<string | null>(null);
-  const defaults = quickStartDefaultRows();
+  const defaults = quickStartDefaultRows(draft, answered);
   const plan = quickStartPlanRows();
 
   const starting = useRef(false);
@@ -52,7 +57,7 @@ export function QuickStartScreen() {
         contentContainerStyle={{
           paddingTop: Math.max(insets.top, spacing.xl),
           paddingHorizontal: onboardingGutter,
-          paddingBottom: quickStart.footerSpace + insets.bottom + (error ? quickStart.errorSpace : 0),
+          paddingBottom: quickStart.footerSpace + insets.bottom + quickStart.alternativeHeight + (error ? quickStart.errorSpace : 0),
           gap: quickStart.contentGap,
         }}
       >
@@ -74,24 +79,27 @@ export function QuickStartScreen() {
           </View>
           <OnboardingTitle look="quickStart">You’re all set</OnboardingTitle>
           <Text tone="muted" style={{ fontSize: fontSize.body, lineHeight: lineHeight.action }}>
-            We filled in simple defaults.
+            We filled in simple defaults. Tap any of them to change it.
           </Text>
         </View>
 
         <View style={{ backgroundColor: colors.card, borderRadius: radius.lg, paddingLeft: spacing.lg, paddingRight: quickStart.defaultPadRight }}>
           {defaults.map((row, i) => (
-            <View
+            <Pressable
               key={row.label}
-              accessible
-              accessibilityLabel={`${row.label}: ${row.value}, default`}
-              style={{
+              accessibilityRole="button"
+              accessibilityLabel={`${row.label}: ${row.value}${row.isDefault ? ", default" : ""}`}
+              accessibilityHint="Opens this question"
+              onPress={() => router.push(row.route)}
+              style={({ pressed }) => ({
                 flexDirection: "row",
                 alignItems: "center",
                 gap: quickStart.defaultGap,
                 minHeight: quickStart.defaultRow,
                 borderTopWidth: i === 0 ? 0 : 1,
                 borderTopColor: colors.line,
-              }}
+                opacity: pressed ? opacity.pressed : 1,
+              })}
             >
               <Text tone="muted" style={{ width: quickStart.labelWidth, fontSize: fontSize.small }}>
                 {row.label}
@@ -99,12 +107,15 @@ export function QuickStartScreen() {
               <Text variant="label" style={{ flex: 1, fontSize: quickStart.valueText }}>
                 {row.value}
               </Text>
-              <View style={{ borderWidth: 1, borderStyle: "dashed", borderColor: colors.iconFaint, borderRadius: radius.pill, paddingHorizontal: spacing.sm, paddingVertical: quickStart.tagPadV }}>
-                <Text tone="muted" style={{ fontSize: quickStart.tag, fontFamily: fontFamily.medium }}>
-                  Default
-                </Text>
-              </View>
-            </View>
+              {row.isDefault ? (
+                <View style={{ borderWidth: 1, borderStyle: "dashed", borderColor: colors.iconFaint, borderRadius: radius.pill, paddingHorizontal: spacing.sm, paddingVertical: quickStart.tagPadV }}>
+                  <Text tone="muted" style={{ fontSize: quickStart.tag, fontFamily: fontFamily.medium }}>
+                    Default
+                  </Text>
+                </View>
+              ) : null}
+              <Ionicons name="chevron-forward" size={size.check} color={colors.iconFaint} />
+            </Pressable>
           ))}
         </View>
 
@@ -155,6 +166,16 @@ export function QuickStartScreen() {
           </Text>
         ) : null}
         <Button label="Start training" large onPress={start} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Answer the questions instead"
+          onPress={() => router.push("/goal")}
+          style={({ pressed }) => ({ alignSelf: "center", minHeight: minTouch, justifyContent: "center", paddingHorizontal: spacing.lg, opacity: pressed ? opacity.pressed : 1 })}
+        >
+          <Text tone="muted" style={{ fontSize: fontSize.label, fontFamily: fontFamily.medium }}>
+            Answer the questions instead
+          </Text>
+        </Pressable>
       </OnboardingFooter>
     </View>
   );
