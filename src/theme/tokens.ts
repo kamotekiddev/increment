@@ -333,3 +333,47 @@ export const quickStart = {
 
 /** Side margin of an onboarding screen and the pinned footer under it (`OnboardingFooter`). */
 export const onboardingGutter = 20;
+
+/** The question screens (`OnbGoal`, `OnbExperience` and the rest): header, progress bar, choice cards and the fade, in points. */
+export const question = {
+  /** Space between the header row, the heading block and the choices. */
+  sectionGap: 12,
+  headerGap: 14,
+  headerHeight: 48,
+  /** The progress bar: segment height, gap and corner. */
+  segmentHeight: 5,
+  segmentGap: 5,
+  segmentCorner: 3,
+  /** Skip's text padding (it reaches a 44 pt target with it). */
+  skipPadV: 12,
+  skipPadH: 2,
+  /** The heading block's padding and the line under the title. */
+  headingPadTop: 8,
+  headingPadBottom: 4,
+  headingInset: 2,
+  leadLine: 22,
+  /** The choice list gap and a choice card: least height, padding, gap, icon tile, radio and their glyphs. */
+  choiceGap: 10,
+  cardMinHeight: 76,
+  cardPadV: 12,
+  cardPadRight: 16,
+  cardPadLeft: 12,
+  cardGap: 14,
+  tile: 48,
+  tileGlyph: 24,
+  radio: 24,
+  radioGlyph: 15,
+  cardTitleLine: 21,
+  cardDescLine: 18,
+  cardTextGap: 2,
+  /** The info note: corner, padding, glyph and text line. */
+  noteCorner: 18,
+  notePadV: 12,
+  notePadH: 14,
+  noteGap: 10,
+  noteGlyph: 17,
+  noteLine: 19,
+  /** Height of the fade under the pinned Continue, and the room left under the content for it. */
+  fadeHeight: 130,
+  footerSpace: 130,
+} as const;

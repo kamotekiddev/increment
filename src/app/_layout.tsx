@@ -114,6 +114,9 @@ function RootStack() {
       </Stack.Protected>
       <Stack.Protected guard={!onboarded}>
         <Stack.Screen name="welcome" />
+        <Stack.Screen name="goal" />
+        <Stack.Screen name="experience" />
+        <Stack.Screen name="schedule" />
         <Stack.Screen name="quick-start" />
       </Stack.Protected>
       <Stack.Screen name="paywall" options={{ presentation: "modal" }} />
