@@ -6,7 +6,7 @@
 
 **Status:** ready-for-human
 
-- [ ] Docs updated as listed above.
+- [x] Docs updated as listed above.
 - [ ] Get started walks Goal, Experience, Schedule, Equipment and Units to Quick start, and Start training opens Today with both routines.
 - [ ] Back and Android back keep answers at every step; Back on Goal returns to Welcome.
 - [ ] Skip at each step opens Quick start with the "Default" tags.
@@ -16,3 +16,5 @@
 - [ ] The screens look right in light and dark.
 
 ## Comments
+
+Docs done by the agent (architecture, decisions, screens, map). The phone checklist above is the owner's: run it on iOS and Android with a development build and record the result here.
