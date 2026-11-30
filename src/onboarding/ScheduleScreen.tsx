@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AccessibilityInfo, Pressable, View } from "react-native";
+import { AccessibilityInfo, Platform, Pressable, View } from "react-native";
 
 import { Text } from "@/components";
 import { DAY_LABELS, DISPLAY_ORDER } from "@/routines/routineDays";
@@ -7,7 +7,7 @@ import { borderWidth, fontFamily, fontSize, opacity, question, radius, useColors
 
 import { MAX_DAYS, MIN_DAYS, scheduleCount, scheduleHint, setScheduleCount, toggleScheduleDay } from "./questionsDraft";
 import { InfoNote, QuestionShell } from "./QuestionParts";
-import { useQuestions } from "./useQuestions";
+import { questionsStore, useQuestions } from "./useQuestions";
 
 const COUNTS = Array.from({ length: MAX_DAYS - MIN_DAYS + 1 }, (_, i) => MIN_DAYS + i);
 
@@ -17,17 +17,19 @@ export function ScheduleScreen() {
   const { draft, update } = useQuestions();
   const count = scheduleCount(draft);
   // A refused tick (below 2 or above 6 days) says why, on screen and to a screen reader, instead of doing nothing.
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ text: string; id: number } | null>(null);
   const toggleDay = (day: number) => {
-    const next = toggleScheduleDay(draft, day);
-    if (next === draft) {
-      const message = draft.days.length <= MIN_DAYS ? `Keep at least ${MIN_DAYS} days.` : `${MAX_DAYS} days is the most.`;
-      setNotice(message);
-      AccessibilityInfo.announceForAccessibility(message);
+    // Work from the store's latest draft (not this render's), so two quick taps never undo each other.
+    const before = questionsStore.getState().draft;
+    update((d) => toggleScheduleDay(d, day));
+    if (questionsStore.getState().draft !== before) {
+      setNotice(null);
       return;
     }
-    setNotice(null);
-    update(() => next);
+    const text = before.days.length <= MIN_DAYS ? `Keep at least ${MIN_DAYS} days.` : `${MAX_DAYS} days is the most.`;
+    setNotice((n) => ({ text, id: (n?.id ?? 0) + 1 }));
+    // iOS has no live regions: announce it. Android reads the live region below (a new key each refusal), so no second announce.
+    if (Platform.OS === "ios") AccessibilityInfo.announceForAccessibility(text);
   };
   return (
     <QuestionShell step="schedule" title="How many days a week can you train?" lead="Pick what you can keep up, not your best week.">
@@ -95,11 +97,10 @@ export function ScheduleScreen() {
             );
           })}
         </View>
-        {notice ? (
-          <Text tone="muted" accessibilityLiveRegion="polite" style={{ fontSize: fontSize.small, paddingHorizontal: question.daysLabelInset }}>
-            {notice}
-          </Text>
-        ) : null}
+        {/* Always mounted, so TalkBack reads a change to it (a live region mounted with its text may stay silent). The invisible mark on every other refusal makes a repeat a change too. */}
+        <Text tone="muted" accessibilityLiveRegion="polite" style={{ fontSize: fontSize.small, paddingHorizontal: question.daysLabelInset }}>
+          {notice ? `${notice.text}${notice.id % 2 === 0 ? "\u200B" : ""}` : ""}
+        </Text>
       </View>
       <InfoNote>{`${scheduleHint(count)} You can move days around anytime.`}</InfoNote>
     </QuestionShell>

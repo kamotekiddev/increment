@@ -33,7 +33,7 @@ export function quickStartDefaultRows(d: QuestionsDraft = defaultDraft(), answer
     { label: "Goal", value: GOAL_LABELS[d.goal], isDefault: tag(d.goal === base.goal), route: "/goal" },
     { label: "Experience", value: EXPERIENCE_LABELS[d.experience], isDefault: tag(d.experience === base.experience), route: "/experience" },
     { label: "Schedule", value: `${scheduleCount(d)} days · ${days}`, isDefault: tag(sameSet(d.days, base.days)), route: "/schedule" },
-    { label: "Equipment", value: equipment, isDefault: tag(sameSet(d.equipment.length === 0 ? ["full-gym"] : d.equipment, base.equipment)), route: "/equipment" },
+    { label: "Equipment", value: equipment, isDefault: tag(sameSet(d.equipment, base.equipment)), route: "/equipment" },
   ];
 }
 

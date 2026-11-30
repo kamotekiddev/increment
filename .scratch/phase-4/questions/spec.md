@@ -100,7 +100,7 @@ Every screen has a progress bar ("Step 1 of 5" and so on), Back, Skip and a Cont
 | Units | Quick start (temporary; feature 3: Your plan) | Equipment | Quick start |
 
   Get started now opens Goal (it opened Quick start in feature 1). "I already have Increment" is unchanged (Restore flow; feature 4 opens Welcome back).
-- **Skip** clears the draft to the defaults and opens Quick start. Back on Quick start returns to the screen Skip came from; the draft is already cleared, so it shows defaults wherever the lifter returns.
+- **Skip** clears the draft to the defaults and opens Quick start. Back on Quick start returns to the screen Skip came from; the draft is already cleared, so it shows defaults wherever the lifter returns. Exception (added in review): a question opened from a Quick start row, then Skip, returns to that Quick start and keeps the draft, so a unit or answer picked there is not lost.
 - **Quick start changes (feature 1 left these off):**
   - the four Default rows get chevrons and open their question; Continue then follows the normal order to the end and returns to Quick start;
   - "Answer the questions instead" is shown and opens Goal;
@@ -140,7 +140,7 @@ Every screen has a progress bar ("Step 1 of 5" and so on), Back, Skip and a Cont
 - The accessibility pass and haptics (features 5 and 6). Normal labels and 44 pt targets follow the app's usual rules.
 - Editing answers after onboarding, and showing the questions again from Settings.
 - Updating the design canvas.
-- A different Skip (keeping the answers already given) and a custom day picker beyond the seven weekdays.
+- A different Skip in the first run (keeping the answers already given; only the Quick start row case keeps them) and a custom day picker beyond the seven weekdays.
 
 ## Further Notes
 

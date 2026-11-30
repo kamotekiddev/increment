@@ -12,6 +12,9 @@ export interface QuestionsState {
   /** True while a Quick start screen is in the navigation stack (it sets this on mount, clears it on unmount). Navigation state, not an answer: `reset` leaves it alone. */
   quickStartOpen: boolean;
   setQuickStartOpen: (open: boolean) => void;
+  /** True once a Quick start row was tapped to change one answer. Skip then just returns to that Quick start and keeps the draft. `reset` clears it. */
+  editingFromRow: boolean;
+  setEditingFromRow: (editing: boolean) => void;
   /** Replaces the draft with the result of a change function from `questionsDraft`. */
   update: (change: (d: QuestionsDraft) => QuestionsDraft) => void;
   /** Back to the defaults: on Skip and when onboarding finishes. */
@@ -26,8 +29,10 @@ export function createQuestionsStore(onboarding?: Pick<StoreApi<OnboardingState>
     markAnswered: () => set({ answered: true }),
     quickStartOpen: false,
     setQuickStartOpen: (quickStartOpen) => set({ quickStartOpen }),
+    editingFromRow: false,
+    setEditingFromRow: (editingFromRow) => set({ editingFromRow }),
     update: (change) => set((s) => ({ draft: change(s.draft) })),
-    reset: () => set({ draft: defaultDraft(), answered: false }),
+    reset: () => set({ draft: defaultDraft(), answered: false, editingFromRow: false }),
   }));
   onboarding?.subscribe((s, prev) => {
     if (s.onboarded && !prev.onboarded) store.getState().reset();

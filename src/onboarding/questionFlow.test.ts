@@ -35,10 +35,21 @@ describe("question flow", () => {
   it("Skip from a question opened on Quick start returns there and keeps the draft", () => {
     const store = createQuestionsStore();
     store.getState().setQuickStartOpen(true);
+    store.getState().setEditingFromRow(true);
     store.getState().update((d) => setUnits(setGoal(d, "lose-fat"), "lb"));
     expect(skipQuestions(store)).toBe("/quick-start");
     expect(store.getState().draft.goal).toBe("lose-fat");
     expect(store.getState().draft.units).toBe("lb");
+  });
+
+  it("Skip after \"Answer the questions instead\" resets, even though Quick start is still in the stack", () => {
+    const store = createQuestionsStore();
+    store.getState().setQuickStartOpen(true);
+    store.getState().setEditingFromRow(true);
+    answerInstead(store);
+    store.getState().update((d) => setGoal(d, "get-stronger"));
+    expect(skipQuestions(store)).toBe("/quick-start");
+    expect(store.getState().draft).toEqual(defaultDraft());
   });
 
   it("Skip also clears the answered state", () => {

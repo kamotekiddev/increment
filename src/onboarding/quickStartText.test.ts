@@ -45,6 +45,13 @@ describe("quick start text", () => {
     expect(tags).toEqual({ Goal: false, Experience: true, Schedule: true, Equipment: true });
   });
 
+  it("unticking all Equipment is a change: the row reads Full gym but loses its Default tag", () => {
+    const d = toggleEquipment(defaultDraft(), "full-gym");
+    const row = quickStartDefaultRows(d, false).find((r) => r.label === "Equipment");
+    expect(row?.value).toBe("Full gym");
+    expect(row?.isDefault).toBe(false);
+  });
+
   it("keeps the Default tags when the draft is not answered", () => {
     expect(quickStartDefaultRows(defaultDraft(), false).every((r) => r.isDefault)).toBe(true);
   });

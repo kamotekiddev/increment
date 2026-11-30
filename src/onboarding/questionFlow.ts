@@ -47,10 +47,11 @@ export function quickStartNav(store: Pick<StoreApi<QuestionsState>, "getState">)
 }
 
 /**
- * Skip: drops the answers given so far (the draft returns to the defaults) and returns where to go. Opened from a Quick
- * start row, Skip just returns to that Quick start and keeps the draft, so a unit or answer picked there is not lost.
+ * Skip: drops the answers given so far (the draft returns to the defaults) and returns where to go. A question opened
+ * from a Quick start row is the exception: Skip just returns to that Quick start and keeps the draft, so a unit or
+ * answer picked there is not lost. "Answer the questions instead" ends that exception (it resets the draft).
  */
 export function skipQuestions(store: Pick<StoreApi<QuestionsState>, "getState">): typeof QUICK_START {
-  if (!store.getState().quickStartOpen) store.getState().reset();
+  if (!store.getState().editingFromRow) store.getState().reset();
   return QUICK_START;
 }

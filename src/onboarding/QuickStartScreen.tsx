@@ -42,7 +42,11 @@ export function QuickStartScreen() {
   // While this screen is mounted it is in the stack: Skip and Units' Continue return to it instead of pushing another.
   useEffect(() => {
     questionsStore.getState().setQuickStartOpen(true);
-    return () => questionsStore.getState().setQuickStartOpen(false);
+    return () => {
+      questionsStore.getState().setQuickStartOpen(false);
+      // Leaving Quick start ends a row edit, so a later Skip in the normal flow resets the draft again.
+      questionsStore.getState().setEditingFromRow(false);
+    };
   }, []);
 
   function start() {
@@ -86,7 +90,7 @@ export function QuickStartScreen() {
           </View>
           <OnboardingTitle look="quickStart">You’re all set</OnboardingTitle>
           <Text tone="muted" style={{ fontSize: fontSize.body, lineHeight: lineHeight.action }}>
-            {answered ? "Here’s what you picked. Tap any of them to change it." : "We filled in simple defaults. Tap any of them to change it."}
+            {answered ? "Here’s what you picked. Tap any of them to change it. The plan below is a starter plan for now." : "We filled in simple defaults. Tap any of them to change it."}
           </Text>
         </View>
 
@@ -97,7 +101,10 @@ export function QuickStartScreen() {
               accessibilityRole="button"
               accessibilityLabel={`${row.label}: ${row.value}${row.isDefault ? ", default" : ""}`}
               accessibilityHint="Opens this question"
-              onPress={() => router.push(row.route)}
+              onPress={() => {
+                questionsStore.getState().setEditingFromRow(true);
+                router.push(row.route);
+              }}
               style={({ pressed }) => ({
                 flexDirection: "row",
                 alignItems: "center",
