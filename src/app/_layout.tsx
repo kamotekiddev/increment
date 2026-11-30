@@ -13,7 +13,7 @@ import { AppState, View } from "react-native";
 
 import { scheduleAutoBackup } from "@/backup/autoBackupRun";
 import { Text } from "@/components";
-import { loadOnboardedOnce, takeRoutinesLanding, useOnboarded } from "@/onboarding";
+import { loadOnboardedOnce, takeRoutinesLanding, useOnboarded, useRemindersStepOpen } from "@/onboarding";
 import { refreshReminders } from "@/reminders";
 import { useDatabase } from "@/db/useDatabase";
 import { loadProOnce, proStore, startProStoreChecks, useProUnlockedScreen } from "@/pro";
@@ -105,6 +105,12 @@ export default function RootLayout() {
  */
 function RootStack() {
   const onboarded = useOnboarded();
+  const remindersStepOpen = useRemindersStepOpen();
+  // Start training sets the flag first, so the Reminders step sits outside the gate: it opens once the tabs are mounted and
+  // closes itself (Turn on reminders or Not now).
+  useEffect(() => {
+    if (onboarded && remindersStepOpen) router.navigate("/reminders");
+  }, [onboarded, remindersStepOpen]);
   // "I'll build my own routines" asks to land on Routines. This runs after the commit that swaps Welcome's screens for the
   // tabs, so the protected route exists by now (Start training asks for nothing and lands on Today).
   useEffect(() => {
@@ -127,7 +133,8 @@ function RootStack() {
         <Stack.Screen name="your-plan" />
         <Stack.Screen name="quick-start" />
       </Stack.Protected>
-      <Stack.Screen name="paywall" options={{ presentation: "modal" }} />
+      <Stack.Screen name="reminders" options={{ gestureEnabled: false }} />
+      <Stack.Screen name="paywall"options={{ presentation: "modal" }} />
       <Stack.Screen name="pro-unlocked" options={{ presentation: "modal" }} />
       <Stack.Screen name="backup-ready" options={{ presentation: "modal" }} />
     </Stack>

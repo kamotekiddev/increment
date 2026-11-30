@@ -61,3 +61,35 @@ export function finishWithPlan(db: Db, plan: Plan, unit: Unit): void {
     markOnboarded(tx);
   });
 }
+
+/** Pure: the days (bitmask, Monday = bit 0) the Reminders step will remind for. 0 means the plan has no routine days, so the step is skipped. */
+export function remindersStepDays(plan: Plan): number {
+  return plan.reduce((all, routine) => all | routine.days, 0);
+}
+
+/** What Turn on reminders needs from outside: the notification permission, the Settings reminder setters and the scheduler. */
+export interface ReminderEffects {
+  /** Asks the phone's notification permission (once; a denial is never asked again). Resolves to whether reminders may switch on. */
+  requestPermission: () => Promise<boolean>;
+  /** The shared Settings reminder store, so Settings shows the same setting at once. */
+  reminderStore: { getState: () => { setRemindersOn: (on: boolean) => void; setReminderTime: (minutes: number) => void } };
+  /** Reschedules the reminders. Fire and forget. */
+  refreshReminders: () => void;
+}
+
+/**
+ * Turn on reminders: asks the permission, and only when it is granted switches the Settings reminder on at `minutes` and schedules
+ * once. A denial (or any failure) writes nothing and resolves false; it never throws.
+ */
+export async function turnOnReminders(effects: ReminderEffects, minutes: number): Promise<boolean> {
+  try {
+    if (!(await effects.requestPermission())) return false;
+    const settings = effects.reminderStore.getState();
+    settings.setReminderTime(minutes);
+    settings.setRemindersOn(true);
+    effects.refreshReminders();
+    return true;
+  } catch {
+    return false;
+  }
+}

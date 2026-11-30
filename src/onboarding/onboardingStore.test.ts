@@ -1,6 +1,8 @@
 import { routines } from "@/db/schema";
 import { seedLibrary } from "@/db/seed";
 import { createUnitStore } from "@/settings/unitStore";
+import { createReminderStore } from "@/settings/reminderStore";
+import { readReminderSettings } from "@/settings/reminderSetting";
 import { readUnit } from "@/settings/unitSetting";
 
 import { createTestDb } from "../../test-support/testDb";
@@ -15,8 +17,10 @@ const STARTER = generatePlan(defaultDraft());
 function build(db: ReturnType<typeof createTestDb>) {
   const unitStore = createUnitStore(db);
   const refreshReminders = jest.fn();
-  const store = createOnboardingStore(db, { unitStore, refreshReminders });
-  return { store, unitStore, refreshReminders };
+  const reminderStore = createReminderStore(db);
+  const requestPermission = jest.fn<Promise<boolean>, []>().mockResolvedValue(true);
+  const store = createOnboardingStore(db, { unitStore, refreshReminders, reminderStore, requestPermission });
+  return { store, unitStore, refreshReminders, reminderStore, requestPermission };
 }
 
 describe("onboarding store", () => {
@@ -149,5 +153,86 @@ describe("finishWithPlan with no plan (I'll build my own routines)", () => {
     expect(readUnit(db)).toBe("lb");
     expect(db.select().from(routines).all()).toHaveLength(0);
     expect(refreshReminders).toHaveBeenCalled();
+  });
+});
+
+describe("Reminders step", () => {
+  const EVENING = 1080;
+  function started(plan = STARTER) {
+    const db = createTestDb();
+    seedLibrary(db);
+    const parts = build(db);
+    parts.store.getState().load();
+    parts.store.getState().finishWithPlan(plan, "kg");
+    parts.refreshReminders.mockClear();
+    return { db, ...parts };
+  }
+
+  it("opens after Start training with the plan's days, and is already saved (a killed app reopens on Today)", () => {
+    const { db, store } = started();
+    // The starter plan trains Mon, Wed, Fri.
+    expect(store.getState().remindersStepDays).toBe(0b0010101);
+    expect(isOnboarded(db)).toBe(true);
+    const reopened = build(db).store;
+    reopened.getState().load();
+    expect(reopened.getState().onboarded).toBe(true);
+    expect(reopened.getState().remindersStepDays).toBe(0);
+  });
+
+  it("does not open for a plan with no routines", () => {
+    const { store } = started([]);
+    expect(store.getState().remindersStepDays).toBe(0);
+  });
+
+  it("does not open for routines without days", () => {
+    const { store } = started(STARTER.map((r) => ({ ...r, days: 0 })));
+    expect(store.getState().remindersStepDays).toBe(0);
+  });
+
+  it("Turn on reminders with permission granted saves on at the chosen time and schedules once", async () => {
+    const { db, store, refreshReminders } = started();
+    await expect(store.getState().turnOnReminders(EVENING)).resolves.toBe(true);
+    expect(readReminderSettings(db)).toEqual({ remindersOn: true, reminderTimeMin: 1080 });
+    expect(refreshReminders).toHaveBeenCalledTimes(1);
+    expect(store.getState().remindersStepDays).toBe(0);
+  });
+
+  it("saves a picked time such as 7:00 AM", async () => {
+    const { db, store } = started();
+    await store.getState().turnOnReminders(420);
+    expect(readReminderSettings(db)).toEqual({ remindersOn: true, reminderTimeMin: 420 });
+  });
+
+  it("shows on in Settings' store at the same time", async () => {
+    const { store, reminderStore } = started();
+    await store.getState().turnOnReminders(720);
+    expect(reminderStore.getState().remindersOn).toBe(true);
+    expect(reminderStore.getState().reminderTimeMin).toBe(720);
+  });
+
+  it("with permission denied leaves reminders off, writes nothing, still closes the step and never throws", async () => {
+    const { db, store, requestPermission, refreshReminders } = started();
+    requestPermission.mockResolvedValue(false);
+    await expect(store.getState().turnOnReminders(420)).resolves.toBe(false);
+    expect(readReminderSettings(db)).toEqual({ remindersOn: false, reminderTimeMin: 1080 });
+    expect(refreshReminders).not.toHaveBeenCalled();
+    expect(store.getState().remindersStepDays).toBe(0);
+  });
+
+  it("Not now writes nothing and closes the step", () => {
+    const { db, store, requestPermission, refreshReminders } = started();
+    store.getState().closeRemindersStep();
+    expect(store.getState().remindersStepDays).toBe(0);
+    expect(requestPermission).not.toHaveBeenCalled();
+    expect(refreshReminders).not.toHaveBeenCalled();
+    expect(readReminderSettings(db)).toEqual({ remindersOn: false, reminderTimeMin: 1080 });
+  });
+
+  it("a repeated Start training (Back) neither adds the plan again nor reopens a closed step", () => {
+    const { db, store } = started();
+    store.getState().closeRemindersStep();
+    store.getState().finishWithPlan(STARTER, "kg");
+    expect(db.select().from(routines).all()).toHaveLength(2);
+    expect(store.getState().remindersStepDays).toBe(0);
   });
 });
