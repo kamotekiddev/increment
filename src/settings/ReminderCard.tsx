@@ -22,6 +22,7 @@ import {
   fontFamily,
   fontSize,
   lineHeight,
+  minTouch,
   noteRow,
   opacity,
   radius,
@@ -224,7 +225,7 @@ export function ReminderCard() {
                 accessibilityRole="link"
                 accessibilityLabel="Open settings"
                 onPress={() => void Linking.openSettings()}
-                hitSlop={spacing.sm}
+                hitSlop={(minTouch - lineHeight.small) / 2}
                 style={({ pressed }) => ({
                   flexDirection: "row",
                   alignItems: "center",

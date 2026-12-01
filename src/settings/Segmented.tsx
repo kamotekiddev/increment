@@ -1,7 +1,11 @@
 import { Pressable, View } from "react-native";
 
 import { Text } from "@/components";
-import { fontFamily, fontSize, radius, size as sizes, spacing, useColors } from "@/theme";
+import { fontFamily, fontSize, minTouch, radius, size as sizes, spacing, useColors } from "@/theme";
+
+/** The compact pill is 32 high: vertical hit slop takes each option to `minTouch` (it is already 46 wide). */
+const COMPACT_HEIGHT = 32;
+const COMPACT_SLOP = { top: (minTouch - COMPACT_HEIGHT) / 2, bottom: (minTouch - COMPACT_HEIGHT) / 2 } as const;
 
 export interface SegmentedOption<T extends string> {
   value: T;
@@ -52,10 +56,10 @@ export function Segmented<T extends string>({
             accessibilityRole="radio"
             accessibilityLabel={option.label}
             accessibilityState={{ selected }}
-            hitSlop={compact ? spacing.xs : undefined}
+            hitSlop={compact ? COMPACT_SLOP : undefined}
             onPress={() => onChange(option.value)}
             style={{
-              ...(compact ? { width: 46, height: 32 } : { flex: 1, height: sizes.round - spacing.xs }),
+              ...(compact ? { width: 46, height: COMPACT_HEIGHT } : { flex: 1, height: sizes.round - spacing.xs }),
               borderRadius: compact ? radius.pill : radius.inset,
               alignItems: "center",
               justifyContent: "center",

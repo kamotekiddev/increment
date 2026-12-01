@@ -2,6 +2,7 @@ import {
   createRowLabel,
   createRowName,
   emptyMessage,
+  exerciseRowLabel,
   isFiltering,
   NO_FILTERS,
   resultCount,
@@ -82,5 +83,29 @@ describe("emptyMessage", () => {
 
   it("puts the group after the search text with 'with'", () => {
     expect(emptyMessage({ search: "press", group: "Arms" })).toBe("No match for “press” with Arms");
+  });
+});
+
+describe("exerciseRowLabel", () => {
+  it("reads name, meta and the routine count", () => {
+    expect(exerciseRowLabel({ name: "Bench Press", meta: "Chest · Barbell", routines: 2, added: false })).toBe(
+      "Bench Press, Chest · Barbell, 2 routines",
+    );
+  });
+
+  it("leaves the count out when no routine uses it", () => {
+    expect(exerciseRowLabel({ name: "Bench Press", meta: "Chest · Barbell", routines: 0, added: false })).toBe(
+      "Bench Press, Chest · Barbell",
+    );
+  });
+
+  it("says added instead of the count once it is in the routine", () => {
+    expect(exerciseRowLabel({ name: "Bench Press", meta: "Chest · Barbell", routines: 2, added: true })).toBe(
+      "Bench Press, Chest · Barbell, added",
+    );
+  });
+
+  it("drops an empty meta", () => {
+    expect(exerciseRowLabel({ name: "Plank", meta: "", routines: 0, added: false })).toBe("Plank");
   });
 });
