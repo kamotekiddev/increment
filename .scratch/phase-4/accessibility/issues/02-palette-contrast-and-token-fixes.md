@@ -4,12 +4,12 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] The test lists every text colour with every background it is used on and passes at 4.5:1
-- [ ] Icon and large-text pairs are checked at 3:1 in a separate list
-- [ ] Any failing pair that carries text is fixed in the tokens, and the owner is told which colour changed
-- [ ] Lowering a token below its floor makes the test fail (checked once by hand)
-- [ ] Lint and typecheck pass
+- [x] The test lists every text colour with every background it is used on and passes at 4.5:1
+- [x] Icon and large-text pairs are checked at 3:1 in a separate list
+- [x] Any failing pair that carries text is fixed in the tokens, and the owner is told which colour changed
+- [x] Lowering a token below its floor makes the test fail (checked once by hand)
+- [x] Lint and typecheck pass
 
 ## Comments
