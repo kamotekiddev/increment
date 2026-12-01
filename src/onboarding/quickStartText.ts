@@ -1,5 +1,6 @@
 import { DAY_LABELS, daysLabel } from "@/routines/routineDays";
 
+import { planRowLabel } from "./planRowLabel";
 import type { QuestionRoute } from "./questionFlow";
 import { defaultDraft, EQUIPMENT_LABELS, EXPERIENCE_LABELS, GOAL_LABELS, scheduleCount, type QuestionsDraft } from "./questionsDraft";
 import type { Plan } from "./planGenerator";
@@ -19,6 +20,8 @@ export interface QuickStartPlanRow {
   name: string;
   /** The real exercise names and the count, e.g. "Barbell Squat, Leg Press · 4 exercises". */
   subtitle: string;
+  /** The one spoken line for the row, e.g. "Push, Monday, Wednesday and Friday, 4 exercises". */
+  label: string;
 }
 
 /** Pure: the four answer rows as Quick start lists them. Not `answered` (Skip, or no questions yet): the defaults, tagged. Answered: the lifter's own answers, untagged. */
@@ -43,5 +46,6 @@ export function quickStartPlanRows(plan: Plan): QuickStartPlanRow[] {
     days: daysLabel(r.days),
     name: r.name,
     subtitle: `${r.exercises.join(", ")} · ${r.exercises.length} exercises`,
+    label: planRowLabel({ name: r.name, days: r.days, exerciseCount: r.exercises.length }),
   }));
 }

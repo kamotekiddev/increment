@@ -157,6 +157,7 @@ export function QuickStartScreen() {
             <View
               key={row.name}
               accessible
+              accessibilityLabel={row.label}
               style={{
                 flexDirection: "row",
                 alignItems: "center",

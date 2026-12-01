@@ -129,7 +129,7 @@ export function YourPlanScreen() {
             <View
               key={row.name}
               accessible
-              accessibilityLabel={`${row.name}, ${row.days}. ${row.subtitle}`}
+              accessibilityLabel={row.label}
               style={{
                 flexDirection: "row",
                 alignItems: "center",

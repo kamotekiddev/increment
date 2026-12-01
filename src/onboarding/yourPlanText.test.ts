@@ -32,8 +32,8 @@ describe("Your plan text", () => {
   it("builds one row per routine with its days, name, muscles and exercise count", () => {
     const d = setScheduleCount(defaultDraft(), 2);
     expect(yourPlanRows(generatePlan(d))).toEqual([
-      { days: "Mon", name: "Upper", subtitle: "Chest, back, shoulders, arms · 4 exercises" },
-      { days: "Thu", name: "Lower", subtitle: "Quads, hamstrings, glutes, calves · 4 exercises" },
+      { days: "Mon", name: "Upper", subtitle: "Chest, back, shoulders, arms · 4 exercises", label: "Upper, Monday, 4 exercises" },
+      { days: "Thu", name: "Lower", subtitle: "Quads, hamstrings, glutes, calves · 4 exercises", label: "Lower, Thursday, 4 exercises" },
     ]);
   });
 
