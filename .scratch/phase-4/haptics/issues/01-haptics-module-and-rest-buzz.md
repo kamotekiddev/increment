@@ -4,12 +4,12 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Every row of the spec's moment table maps to its strength, tested through the fake adapter
-- [ ] A throwing or missing adapter is swallowed and the caller still returns; the module never hands a caller a promise to await
-- [ ] Rest reaching zero still gives a success buzz through the module, with the same "buzz or not" rule as now
-- [ ] No screen calls the haptics library directly any more
-- [ ] Lint and typecheck pass
+- [x] Every row of the spec's moment table maps to its strength, tested through the fake adapter
+- [x] A throwing or missing adapter is swallowed and the caller still returns; the module never hands a caller a promise to await
+- [x] Rest reaching zero still gives a success buzz through the module, with the same "buzz or not" rule as now
+- [x] No screen calls the haptics library directly any more
+- [x] Lint and typecheck pass
 
 ## Comments

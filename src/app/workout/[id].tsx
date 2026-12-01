@@ -1,9 +1,9 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import * as Haptics from "expo-haptics";
 import { AppState, Pressable, ScrollView, View } from "react-native";
 
+import { haptic } from "@/haptics";
 import { Input, RoundButton, ScreenHeader, Text } from "@/components";
 import { borderWidth, fontFamily, fontSize, minTouch, opacity, radius, spacing, useColors } from "@/theme";
 import { inCurrentUnit } from "@/engine";
@@ -203,7 +203,7 @@ export default function LiveWorkoutScreen() {
       endedWhileAway: unseen || endedWhileAway(running.endsAt, away.current),
     });
     restStore.getState().clear();
-    if (expiry.buzz) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    if (expiry.buzz) haptic("restEnded");
     if (expiry.advanceTo !== null) setCurrent(expiry.advanceTo);
   }
 
