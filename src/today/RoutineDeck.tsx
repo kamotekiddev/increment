@@ -4,6 +4,7 @@ import { AccessibilityInfo, Animated, PanResponder, View } from "react-native";
 import { Text } from "@/components";
 import { deck, radius, size, spacing, useColors } from "@/theme";
 
+import { deckPositionLabel } from "./todayText";
 import { RoutineHeroCard } from "./RoutineHeroCard";
 import type { TodayCard } from "./todayState";
 
@@ -96,13 +97,15 @@ function Deck({ cards, onStart, onTopChange }: DeckProps) {
   });
   // 0 at rest, 1 once the top card is dragged revealDistance either way: how far the deck has opened.
   const p = x.interpolate({ inputRange: [-deck.revealDistance, 0, deck.revealDistance], outputRange: [1, 0, 1], extrapolate: "clamp" });
-  const next = () => setIndex((i) => (i + 1) % n);
+  const next = () => {
+    const to = (top + 1) % n;
+    AccessibilityInfo.announceForAccessibility(deckPositionLabel(to + 1, n, cards[to].name));
+    setIndex(to);
+  };
 
   return (
     <View style={{ gap: spacing.md }}>
       <View
-        accessibilityActions={[{ name: "next", label: "Next routine" }]}
-        onAccessibilityAction={next}
         style={{ height: deck.cardHeight + deck.offset * 2 }}
       >
         {order
@@ -114,7 +117,7 @@ function Deck({ cards, onStart, onTopChange }: DeckProps) {
               return (
                 <Animated.View key={card.routineId} {...pan.panHandlers} style={[base, { transform: [{ translateX: x }, { rotate }] }]}>
                   <Animated.View style={{ flex: 1, opacity: 1 }}>
-                    <RoutineHeroCard card={card} onStart={() => onStart(card)} fill />
+                    <RoutineHeroCard card={card} onStart={() => onStart(card)} fill deckPosition={{ position: top + 1, total: n }} onNext={next} />
                   </Animated.View>
                 </Animated.View>
               );
@@ -143,10 +146,8 @@ function Deck({ cards, onStart, onTopChange }: DeckProps) {
           })}
       </View>
       <View
-        accessible
-        accessibilityLabel={`Routine ${top + 1} of ${n}, ${cards[top].name}`}
-        accessibilityActions={[{ name: "next", label: "Next routine" }]}
-        onAccessibilityAction={next}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
         style={{ flexDirection: "row", justifyContent: "center", alignItems: "center", gap: spacing.sm }}
       >
         {cards.map((card, i) => (

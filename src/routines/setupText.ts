@@ -18,3 +18,8 @@ export function setupSubtitle({ sets, repMin, repMax, restS }: ExerciseSetup): s
   const repsText = `${repRangeText({ repMin, repMax })} ${repMax === 1 ? "rep" : "reps"}`;
   return `${setsText} · ${repsText} · ${restLabel(restS)} rest`;
 }
+
+/** Pure: the spoken name of a routine exercise row, e.g. "Edit Bench press, 4 sets, 6 to 8 reps, 2:30 rest". */
+export function exerciseEditLabel(name: string, setup: ExerciseSetup): string {
+  return `Edit ${name}, ${setupSubtitle(setup).replace(/ · /g, ", ").replace("–", " to ")}`;
+}

@@ -3,7 +3,7 @@ import { Pressable, View } from "react-native";
 import { Text } from "@/components";
 import { minTouch, opacity, radius, spacing, useColors } from "@/theme";
 
-import { barText } from "./elapsedText";
+import { barText, resumeBarLabel } from "./elapsedText";
 import type { InProgressWorkout } from "./inProgressQueries";
 import { routineLabel } from "./routineLabel";
 
@@ -19,7 +19,7 @@ export function InProgressBar({ workout, now, onPress }: InProgressBarProps) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Resume workout in progress"
+      accessibilityLabel={resumeBarLabel(routineLabel(workout.routineName), workout.startedAt, now)}
       onPress={onPress}
       style={({ pressed }) => ({
         minHeight: minTouch,

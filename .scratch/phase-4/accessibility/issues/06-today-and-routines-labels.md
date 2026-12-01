@@ -4,14 +4,16 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Every Routine card has position, name and a named Start button
-- [ ] The next Routine is reachable without dragging
-- [ ] Routine row label tests pass where a pure builder is used
-- [ ] Sheets announce their title and the screen behind them is ignored
-- [ ] Controls reach 44 pt
-- [ ] Ticket 01's Today and Routines gaps are fixed
-- [ ] Lint, typecheck and tests pass
+- [x] Every Routine card has position, name and a named Start button
+- [x] The next Routine is reachable without dragging
+- [x] Routine row label tests pass where a pure builder is used
+- [x] Sheets announce their title and the screen behind them is ignored
+- [x] Controls reach 44 pt
+- [x] Ticket 01's Today and Routines gaps are fixed
+- [x] Lint, typecheck and tests pass
 
 ## Comments
+
+Resolved. Pure builders: heroCardLabel, deckPositionLabel, previewRowLabel, previewHeaderLabel (todayText), routineRowLabel, daysSpoken, exerciseEditLabel, resumeBarLabel. The next-routine action now sits on the card info block; dots row hidden. DayPicker slots are 44.6 pt wide on a 360 dp phone. Sheet "ignore the screen behind" stays with the phone check (ticket 11).

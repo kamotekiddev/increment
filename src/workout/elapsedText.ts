@@ -11,3 +11,8 @@ export function elapsedText(startedAt: number, now: number): string {
 export function barText(routineName: string, startedAt: number, now: number): string {
   return `${routineName} · ${elapsedText(startedAt, now)}`;
 }
+
+/** Pure: the bar's spoken label: "Resume workout in progress, Push, 12 min". */
+export function resumeBarLabel(routineName: string, startedAt: number, now: number): string {
+  return `Resume workout in progress, ${barText(routineName, startedAt, now).replace(" · ", ", ")}`;
+}

@@ -51,7 +51,7 @@ export function NameField({ value, onChangeText, onBlur, onSubmitEditing, placeh
         }}
       />
       {error ? (
-        <Text variant="caption" tone="danger" style={{ paddingHorizontal: spacing.xs }}>
+        <Text variant="caption" tone="danger" accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ paddingHorizontal: spacing.xs }}>
           {error}
         </Text>
       ) : null}

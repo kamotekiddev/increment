@@ -21,7 +21,7 @@ export function NoDaysCard({ onPlan }: { onPlan: () => void }) {
       >
         <MaterialCommunityIcons name="calendar-month-outline" size={size.heroIcon} color={colors.accent} />
       </View>
-      <Text variant="title">No training days set</Text>
+      <Text variant="title" accessibilityRole="header">No training days set</Text>
       <Text tone="muted" style={{ textAlign: "center" }}>
         Pick the days you train and Today will plan your week.
       </Text>

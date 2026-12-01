@@ -1,4 +1,4 @@
-import { barText, elapsedText } from "./elapsedText";
+import { barText, elapsedText, resumeBarLabel } from "./elapsedText";
 
 describe("elapsedText", () => {
   it("shows minutes and zero-padded seconds", () => {
@@ -21,5 +21,13 @@ describe("elapsedText", () => {
 describe("barText", () => {
   it("joins routine name and elapsed time", () => {
     expect(barText("Push day A", 0, 24 * 60_000 + 10_000)).toBe("Push day A · 24:10");
+  });
+});
+
+
+describe("resumeBarLabel", () => {
+  it("adds the routine and time to the action", () => {
+    expect(resumeBarLabel("Push", 0, 0).startsWith("Resume workout in progress, Push, ")).toBe(true);
+    expect(resumeBarLabel("Push", 0, 0)).not.toContain("·");
   });
 });

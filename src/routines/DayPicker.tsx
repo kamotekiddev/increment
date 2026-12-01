@@ -3,7 +3,7 @@ import { Pressable, View } from "react-native";
 import { Text } from "@/components";
 import { fontFamily, opacity, radius, size, useColors } from "@/theme";
 
-import { DAY_LABELS, DISPLAY_ORDER, isDaySet } from "./routineDays";
+import { DAY_LABELS, DISPLAY_ORDER, dayName, isDaySet } from "./routineDays";
 
 export interface DayPickerProps {
   /** Days bitmask, Monday = bit 0. */
@@ -17,7 +17,11 @@ export interface DayPickerProps {
 export function DayPicker({ value, onToggle, disabled }: DayPickerProps) {
   const colors = useColors();
   return (
-    <View style={{ flexDirection: "row", gap: 6, opacity: disabled ? opacity.disabled : 1 }}>
+    <View
+      role="group"
+      accessibilityLabel="Repeat on"
+      style={{ flexDirection: "row", opacity: disabled ? opacity.disabled : 1 }}
+    >
       {DISPLAY_ORDER.map((index) => {
         const label = DAY_LABELS[index];
         const on = isDaySet(value, index);
@@ -25,22 +29,33 @@ export function DayPicker({ value, onToggle, disabled }: DayPickerProps) {
           <Pressable
             key={label}
             accessibilityRole="checkbox"
-            accessibilityLabel={label}
+            accessibilityLabel={dayName(index)}
             accessibilityState={{ checked: on, disabled: !!disabled }}
             disabled={disabled}
             onPress={() => onToggle(index)}
             style={{
               flex: 1,
               height: size.day,
-              alignItems: "center",
-              justifyContent: "center",
-              borderRadius: radius.pill,
-              backgroundColor: on ? colors.accent : colors.card,
+              paddingHorizontal: 3,
             }}
           >
-            <Text variant="label" tone={on ? "onAccent" : "muted"} style={{ fontFamily: fontFamily.semibold }}>
-              {label}
-            </Text>
+            <View
+              style={{
+                flex: 1,
+                alignItems: "center",
+                justifyContent: "center",
+                borderRadius: radius.pill,
+                backgroundColor: on ? colors.accent : colors.card,
+              }}
+            >
+              <Text
+                variant="label"
+                tone={on ? "onAccent" : "muted"}
+                style={{ fontFamily: fontFamily.semibold }}
+              >
+                {label}
+              </Text>
+            </View>
           </Pressable>
         );
       })}
