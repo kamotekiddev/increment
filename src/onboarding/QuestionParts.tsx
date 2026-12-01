@@ -10,7 +10,7 @@ import { borderWidth, fontFamily, fontSize, minTouch, onboardingGutter, opacity,
 
 import { ChoiceIndicator } from "./ChoiceIndicator";
 import { QUESTION_COUNT, backRoute, continueNav, quickStartNav, skipQuestions, stepLabel, stepNumber, type Question } from "./questionFlow";
-import { OnboardingFooter, OnboardingTitle } from "./OnboardingParts";
+import { OnboardingFooter, OnboardingTitle, useFooterSpace } from "./OnboardingParts";
 import { questionsStore } from "./useQuestions";
 
 /** Opens Quick start for Skip. One already in the stack (a question opened from its row) is returned to, never stacked twice. */
@@ -39,6 +39,7 @@ export function QuestionShell({
 }) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const footer = useFooterSpace(question.footerSpace);
   const label = stepLabel(step);
   const filled = stepNumber(step);
   // One navigation per visit: a second tap on Back, Skip or Continue before the screen has left would push or pop twice.
@@ -59,11 +60,11 @@ export function QuestionShell({
         contentContainerStyle={{
           paddingTop: Math.max(insets.top, spacing.xl),
           paddingHorizontal: onboardingGutter,
-          paddingBottom: question.footerSpace + insets.bottom,
+          paddingBottom: footer.paddingBottom,
           gap: question.sectionGap,
         }}
       >
-        <View style={{ flexDirection: "row", alignItems: "center", gap: question.headerGap, height: question.headerHeight }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: question.headerGap, minHeight: question.headerHeight }}>
           <RoundButton icon="chevron-back" label="Back" onPress={once(() => (router.canGoBack() ? router.back() : router.replace(backRoute(step))))} />
           <View accessible accessibilityRole="progressbar" accessibilityLabel={label} style={{ flex: 1, flexDirection: "row", gap: question.segmentGap }}>
             {Array.from({ length: QUESTION_COUNT }, (_, i) => (
@@ -105,7 +106,7 @@ export function QuestionShell({
         locations={question.fadeStops}
         style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: question.fadeHeight }}
       />
-      <OnboardingFooter gap={spacing.sm}>
+      <OnboardingFooter gap={spacing.sm} onHeight={footer.onHeight}>
         <Button
           label="Continue"
           large

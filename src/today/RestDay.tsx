@@ -51,7 +51,7 @@ export function RestDay({ state, preview }: { state: Rest; preview: NextPreview 
             accessibilityLabel={previewHeaderLabel(`Next: ${state.next.routineName}`, state.next.weekday)}
             style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: spacing.md }}
           >
-            <Text variant="title" numberOfLines={1} style={{ flex: 1 }}>
+            <Text variant="title" style={{ flex: 1 }}>
               {`Next: ${state.next.routineName}`}
             </Text>
             <Text tone="muted">{state.next.weekday}</Text>

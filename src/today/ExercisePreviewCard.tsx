@@ -31,7 +31,7 @@ export function ExercisePreviewCard({ preview }: { preview: NextPreview | undefi
               >
                 <MaterialCommunityIcons name={equipmentIcon(row.equipment)} size={size.icon} color={colors.accent} />
               </View>
-              <Text variant="label" numberOfLines={1} style={{ flex: 1 }}>
+              <Text variant="label" style={{ flex: 1 }}>
                 {row.name}
               </Text>
               <Text tone="muted" style={{ fontFamily: fontFamily.semibold }}>

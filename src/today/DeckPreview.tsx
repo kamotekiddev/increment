@@ -17,7 +17,7 @@ export function DeckPreview({ card, preview }: { card: TodayCard; preview: NextP
         accessibilityLabel={previewHeaderLabel(previewTitle(card.name), exerciseCountText(card.exerciseCount))}
         style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: spacing.md }}
       >
-        <Text variant="title" numberOfLines={1} style={{ flex: 1 }}>
+        <Text variant="title" style={{ flex: 1 }}>
           {previewTitle(card.name)}
         </Text>
         <Text tone="muted">{exerciseCountText(card.exerciseCount)}</Text>

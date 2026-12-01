@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, RoundButton, Text } from "@/components";
 import { fontFamily, fontSize, lineHeight, minTouch, onboardingGutter, opacity, question, quickStart, radius, spacing, useColors, yourPlan } from "@/theme";
 
-import { OnboardingFooter, OnboardingTitle } from "./OnboardingParts";
+import { OnboardingFooter, OnboardingTitle, useFooterSpace } from "./OnboardingParts";
 import { cancelRoutinesLanding, requestRoutinesLanding } from "./landing";
 import { generatePlan } from "./planGenerator";
 import { InfoNote } from "./QuestionParts";
@@ -23,6 +23,7 @@ import { BUILD_OWN_LABEL, canStartTraining, START_TRAINING_LABEL, YOUR_PLAN_NOTE
 export function YourPlanScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const footer = useFooterSpace(yourPlan.footerSpace);
   const { draft } = useQuestions();
   const [error, setError] = useState<string | null>(null);
   const plan = generatePlan(draft);
@@ -85,11 +86,11 @@ export function YourPlanScreen() {
         contentContainerStyle={{
           paddingTop: Math.max(insets.top, spacing.xl),
           paddingHorizontal: onboardingGutter,
-          paddingBottom: yourPlan.footerSpace + insets.bottom + (error ? quickStart.errorSpace : 0),
+          paddingBottom: footer.paddingBottom,
           gap: quickStart.contentGap,
         }}
       >
-        <View style={{ height: question.headerHeight, alignItems: "flex-start", justifyContent: "center" }}>
+        <View style={{ minHeight: question.headerHeight, alignItems: "flex-start", justifyContent: "center" }}>
           <RoundButton icon="chevron-back" label="Back" onPress={back} />
         </View>
         <View style={{ gap: spacing.snug, paddingHorizontal: quickStart.headingInset }}>
@@ -160,7 +161,7 @@ export function YourPlanScreen() {
         <InfoNote>{YOUR_PLAN_NOTE}</InfoNote>
       </ScrollView>
 
-      <OnboardingFooter gap={spacing.sm}>
+      <OnboardingFooter gap={spacing.sm} onHeight={footer.onHeight}>
         {error ? (
           <Text tone="danger" accessibilityRole="alert" style={{ textAlign: "center", fontSize: fontSize.small }}>
             {error}

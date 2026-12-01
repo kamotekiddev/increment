@@ -338,7 +338,7 @@ export default function EditRoutineScreen() {
                           disabled={readOnly}
                           onPress={() => setEditing(row)}
                           style={({ pressed }) => ({
-                            height: size.row,
+                            minHeight: size.row,
                             flexDirection: "row",
                             alignItems: "center",
                             gap: spacing.md,
@@ -351,7 +351,7 @@ export default function EditRoutineScreen() {
                         >
                           <ExerciseTile equipment={row.equipment} />
                           <View style={{ flex: 1 }}>
-                            <Text variant="label" style={{ fontSize: fontSize.body }} numberOfLines={1}>
+                            <Text variant="label" style={{ fontSize: fontSize.body }}>
                               {row.name}
                             </Text>
                             <Text variant="caption" tone="muted">

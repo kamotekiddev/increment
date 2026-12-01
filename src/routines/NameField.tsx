@@ -41,7 +41,7 @@ export function NameField({ value, onChangeText, onBlur, onSubmitEditing, placeh
         returnKeyType="done"
         autoFocus={autoFocus}
         style={{
-          height: size.control,
+          minHeight: size.control,
           borderRadius: radius.row,
           paddingHorizontal: 18,
           backgroundColor: colors.card,
