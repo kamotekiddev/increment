@@ -1,10 +1,14 @@
+import { useEffect, useRef } from "react";
 import { Pressable, View } from "react-native";
 
 import { dayPickerCue } from "@/a11y/stateCues";
 import { Text } from "@/components";
+import { haptic } from "@/haptics";
 import { fontFamily, opacity, radius, size, useColors } from "@/theme";
 
 import { DAY_LABELS, DISPLAY_ORDER, dayName, isDaySet } from "./routineDays";
+
+const TAP_WINDOW_MS = 1000;
 
 export interface DayPickerProps {
   /** Days bitmask, Monday = bit 0. */
@@ -17,6 +21,14 @@ export interface DayPickerProps {
 /** Seven round day buttons, Sunday first (Sun Mon Tue …), 46 pt tall. Selected days use the accent fill. */
 export function DayPicker({ value, onToggle, disabled }: DayPickerProps) {
   const colors = useColors();
+  // The day last tapped and whether it was on, so the tick waits for the parent to actually apply the toggle.
+  const tapped = useRef<{ index: number; wasOn: boolean; at: number } | null>(null);
+  useEffect(() => {
+    const t = tapped.current;
+    tapped.current = null;
+    // A refused toggle never changes `value`, so a later unrelated change must not count as that tap.
+    if (t && Date.now() - t.at < TAP_WINDOW_MS && isDaySet(value, t.index) !== t.wasOn) haptic("choiceChanged");
+  }, [value]);
   return (
     <View
       role="group"
@@ -33,7 +45,10 @@ export function DayPicker({ value, onToggle, disabled }: DayPickerProps) {
             accessibilityLabel={dayName(index)}
             accessibilityState={{ checked: on, disabled: !!disabled }}
             disabled={disabled}
-            onPress={() => onToggle(index)}
+            onPress={() => {
+              tapped.current = { index, wasOn: on, at: Date.now() };
+              onToggle(index);
+            }}
             style={{
               flex: 1,
               minHeight: size.day,

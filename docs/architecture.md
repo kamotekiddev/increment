@@ -15,7 +15,7 @@
 | Charts | react-native-svg (already installed for the rest timer ring); Skia only as a fallback if SVG can't draw it (owner decision 2026-11-25) |
 | One-time purchase | expo-iap (StoreKit 2 / Google Play Billing; the Expo Modules sibling of react-native-iap, same API) |
 | Reminders and rest-over alert | expo-notifications, local only (the rest timer uses it in Phase 1) |
-| Rest timer extras | react-native-svg (progress ring), expo-haptics (buzz at zero) |
+| Rest timer extras | react-native-svg (progress ring), expo-haptics (all haptics, behind the `src/haptics` module: one table from moment to strength, see `docs/decisions.md`) |
 | Backup, export, PDF | expo-file-system, expo-sharing, expo-document-picker, expo-print |
 | Builds and release | EAS Build, EAS Submit |
 | Tests | Jest (logic), Maestro (flows) |

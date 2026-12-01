@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { useRef, useState } from "react";
 
+import { haptic } from "@/haptics";
 import { PAYWALL_PATH } from "@/pro/proRoutes";
 import { loadLockedRoutineIds } from "@/routines/lockedRoutines";
 import { useUnit } from "@/settings";
@@ -62,7 +63,9 @@ export function useStartWorkout() {
       onDiscardAndStart={() => {
         if (!prompt) return;
         setPrompt(null);
-        openWorkout(discardAndStartWorkout(prompt.workoutId, prompt.routineId, unit));
+        const id = discardAndStartWorkout(prompt.workoutId, prompt.routineId, unit);
+        haptic("discardConfirmed");
+        openWorkout(id);
       }}
       onDismiss={() => setPrompt(null)}
     />

@@ -3,6 +3,7 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Alert, Pressable, View } from "react-native";
 
+import { haptic } from "@/haptics";
 import { BottomSheet, Button, Card, Input, Pill, Text } from "@/components";
 import { db } from "@/db/client";
 import { clearStaleExports } from "@/export/reportFile";
@@ -74,6 +75,7 @@ export function DeleteAllCard({ isPro, stats, onCreateBackup, onDeleted }: Props
       Alert.alert("Couldn’t delete your data", "Nothing was deleted. Try again in a moment.");
       return;
     }
+    haptic("deleteEverythingConfirmed");
     // The delete is committed. Whatever the refresh does, the sheet closes and the state says it was deleted.
     try {
       // The settings stores cache the old row; reload them so the defaults show and are never written back over it.

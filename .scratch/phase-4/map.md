@@ -66,6 +66,8 @@ A full pass on the first-logged-set path (onboarding, Today, Routines, live work
 ### 6 · Haptics
 Light tap on checking a set, success on rest zero (as now), Finish and Offer Go up, a light tap on Stay, a selection tick on onboarding and picker choices, a warning on Discard workout and Delete everything. No new setting: the phone's own haptics setting decides.
 
+**Status:** built on `feature/haptics` (tickets 01 to 06, spec `.scratch/phase-4/haptics/spec.md`); docs updated (ticket 07); owner phone check pending (checklist in ticket 07). Owner decisions are listed in `docs/decisions.md` ("Open after feature 6").
+
 ### 7 · Splash screen (design, owner approval, then build)
 The icon is done (owner, 2026-11-27, see `docs/design-system.md`, Logo and app icon). The splash is designed on the canvas and approved by the owner before any build starts: ticket 01 is the design, ticket 02 (build) stays blocked until the owner approves it. Spec: `.scratch/phase-4/splash-screen/`. Store screenshots, the Play feature graphic and the listing text are Phase 5 (store listings).
 

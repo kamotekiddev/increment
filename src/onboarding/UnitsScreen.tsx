@@ -1,9 +1,11 @@
 import { Pressable, View } from "react-native";
 
 import { Text } from "@/components";
+import { haptic } from "@/haptics";
 import { borderWidth, fontFamily, fontSize, opacity, question, useColors } from "@/theme";
 import type { Unit } from "@/units";
 
+import { choiceChangesValue } from "./choiceTick";
 import { ChoiceIndicator } from "./ChoiceIndicator";
 import { setUnits } from "./questionsDraft";
 import { ChoiceGroup, InfoNote, QuestionShell } from "./QuestionParts";
@@ -22,7 +24,10 @@ function UnitSquare({ unit, title, plate, selected, onPress }: { unit: Unit; tit
       accessibilityRole="radio"
       accessibilityState={{ selected, checked: selected }}
       accessibilityLabel={`${title}, ${plate}`}
-      onPress={onPress}
+      onPress={() => {
+        onPress();
+        if (choiceChangesValue(selected, false)) haptic("choiceChanged");
+      }}
       style={({ pressed }) => ({
         flex: 1,
         minHeight: question.unitHeight,

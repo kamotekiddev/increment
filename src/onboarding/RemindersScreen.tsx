@@ -110,6 +110,7 @@ export function RemindersScreen() {
             title={isOther ? formatReminderTime(minutes) : "Other"}
             description={isOther ? "Your time" : "Pick a time"}
             selected={isOther}
+            silent
             onPress={() => setPickerOpen(true)}
           />
         </ChoiceGroup>

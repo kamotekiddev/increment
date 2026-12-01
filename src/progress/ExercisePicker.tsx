@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 
 import { BottomSheet, Input, Text } from "@/components";
+import { haptic } from "@/haptics";
 import { equipmentIcon } from "@/library/exerciseMeta";
 import { fontFamily, minTouch, opacity, radius, size, spacing, useColors } from "@/theme";
 
@@ -38,6 +39,7 @@ export function ExercisePicker({ exerciseId, name, equipment }: { exerciseId: nu
   };
   const close = () => setList(null);
   const choose = (id: number) => {
+    if (id !== exerciseId) haptic("choiceChanged");
     pickStore.getState().pick(id);
     close();
   };

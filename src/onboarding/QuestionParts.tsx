@@ -6,8 +6,10 @@ import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button, RoundButton, Text } from "@/components";
+import { haptic } from "@/haptics";
 import { borderWidth, fontFamily, fontSize, minTouch, onboardingGutter, opacity, question, radius, spacing, useColors } from "@/theme";
 
+import { choiceChangesValue } from "./choiceTick";
 import { ChoiceIndicator } from "./ChoiceIndicator";
 import { QUESTION_COUNT, backRoute, continueNav, quickStartNav, skipQuestions, stepLabel, stepNumber, type Question } from "./questionFlow";
 import { OnboardingFooter, OnboardingTitle, useFooterSpace } from "./OnboardingParts";
@@ -133,6 +135,7 @@ export function ChoiceCard({
   selected,
   onPress,
   multiple = false,
+  silent = false,
 }: {
   icon: ComponentProps<typeof Ionicons>["name"];
   title: string;
@@ -140,6 +143,8 @@ export function ChoiceCard({
   selected: boolean;
   onPress: () => void;
   multiple?: boolean;
+  /** No tick of its own: the caller ticks when its value really changes. */
+  silent?: boolean;
 }) {
   const colors = useColors();
   return (
@@ -147,7 +152,10 @@ export function ChoiceCard({
       accessibilityRole={multiple ? "checkbox" : "radio"}
       accessibilityState={multiple ? { checked: selected } : { selected, checked: selected }}
       accessibilityLabel={`${title}, ${description}`}
-      onPress={onPress}
+      onPress={() => {
+        onPress();
+        if (!silent && choiceChangesValue(selected, multiple)) haptic("choiceChanged");
+      }}
       style={({ pressed }) => ({
         flexDirection: "row",
         alignItems: "center",
