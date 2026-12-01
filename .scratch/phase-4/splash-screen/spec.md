@@ -1,5 +1,3 @@
-Status: ready-for-agent
-
 # Splash screen (Phase 4, feature 7)
 
 Status: built on `feature/splash-screen` (tickets 01 to 03); owner phone check pending (ticket 04)
@@ -10,7 +8,7 @@ When a lifter opens Increment, the phone shows the native splash until fonts and
 
 ## Solution
 
-The owner designs and approves a `Splash` frame on the design canvas first (ticket 01, ready-for-human). Only then is the approved splash built: the `expo-splash-screen` config in `app.json` and the generated image files re-exported from the brand SVGs (ticket 02). On launch the lifter sees the splash in the app's look, light or dark by the phone's setting, and it hands over to Welcome on a fresh install or Today after, with no white flash and no stuck splash.
+The owner designed and approved a `Splash` frame on the design canvas first (ticket 01, resolved 2026-12-01). Then the approved splash was built: the `expo-splash-screen` config in `app.json` and the generated image files re-exported from the brand SVGs (ticket 02). On launch the lifter sees the splash in the app's look, light or dark by the phone's setting, and it hands over to Welcome on a fresh install or Today after, with no white flash and no stuck splash.
 
 ## User Stories
 
@@ -37,7 +35,7 @@ The owner designs and approves a `Splash` frame on the design canvas first (tick
 
 ## Implementation Decisions
 
-- **Gate**: ticket 01 (design the `Splash` frame, 390 × 844, light and dark, in the app's look) is ready-for-human. Ticket 02 (build) stays blocked until the owner ticks approval. Nothing is built before that.
+- **Gate**: ticket 01 (design the `Splash` frame, 390 × 844, light and dark, in the app's look) was resolved on 2026-12-01 when the owner approved it. Ticket 02 (build) only started after that approval.
 - **Design inputs**: the approved design is the plain Steps mark in accent `#5B3DF5` on accent tint `#EFEAFF`, with a dark pair (mark `#8F7BFF` on `#2A2250`), no wordmark (see Logo and app icon in the design system). It hands over to Welcome (fresh install) or Today. Mark rules apply: no recolouring individual bars, no fourth bar, and only white, `bg`, `accent-tint` or accent behind or in the mark.
 - **Light and dark**: the splash config gets a light and a dark variant (background colour and image), per the approved frame. The app already follows the system appearance.
 - **Config**: the `expo-splash-screen` plugin entry in the app config is the only configuration surface. It names the background colours, the image files and the image width. Android 12+ uses the system splash with the same mark.

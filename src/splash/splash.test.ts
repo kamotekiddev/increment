@@ -49,17 +49,22 @@ function readMark(path: string) {
   return { png, box: { left, top, right, bottom } };
 }
 
-/** The "#RRGGBB" colour of the pixel at the centre of the image. */
-function centreColour(png: PNG): string {
-  const i = (Math.floor(png.height / 2) * png.width + Math.floor(png.width / 2)) * 4;
-  const hex = (n: number) => n.toString(16).padStart(2, "0");
-  return `#${hex(png.data[i])}${hex(png.data[i + 1])}${hex(png.data[i + 2])}`.toUpperCase();
+/** Largest per-channel difference between any opaque pixel (alpha above 250) of the image and the colour. Rendering leaves rounding noise of a step or two at the edges. */
+function maxColourDistance(png: PNG, colour: string): number {
+  const want = [1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16));
+  let worst = 0;
+  for (let i = 0; i < png.data.length; i += 4) {
+    if (png.data[i + 3] <= 250) continue;
+    for (let c = 0; c < 3; c++) worst = Math.max(worst, Math.abs(png.data[i + c] - want[c]));
+  }
+  return worst;
 }
 
 // Expected values: the approved splash (ticket 01) and the Android 12+ splash geometry
 // (288 dp canvas, the mark must sit inside the 192 dp safe circle).
 // The light pair comes from the design tokens so a token change fails here instead of
-// silently drifting from app.json. The app has no dark theme, so the dark pair has no token.
+// silently drifting from app.json. The app has no dark theme, so the dark pair has no token:
+// when it is retuned, change app.json, assets/brand/increment-symbol-dark.svg, splash-icon-dark.png and these two together.
 const DARK_BACKGROUND = "#2A2250";
 const DARK_MARK = "#8F7BFF";
 const LIGHT_BACKGROUND = lightColors.accentTint;
@@ -95,9 +100,9 @@ describe("splash screen config", () => {
   it.each([
     ["light", splash?.image, LIGHT_MARK],
     ["dark", splash?.dark?.image, DARK_MARK],
-  ])("the %s image has its mark colour at the centre", (_theme, image, mark) => {
+  ])("every opaque pixel of the %s image is the mark colour", (_theme, image, mark) => {
     const { png } = readMark(join(root, image ?? "missing"));
-    expect(centreColour(png)).toBe(mark.toUpperCase());
+    expect(maxColourDistance(png, mark)).toBeLessThanOrEqual(2);
   });
 
   it.each([
