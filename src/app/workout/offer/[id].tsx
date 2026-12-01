@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button, Text } from "@/components";
 import { fontFamily, fontSize, radius, spacing, useColors } from "@/theme";
+import { haptic } from "@/haptics";
 import { useUnit } from "@/settings";
 import { goUpLabel, loadText, nextTimeLabel, offerHeading, offerPositionLabel, stayLabel, targetText } from "@/workout";
 import { answerOffer, loadOffers } from "@/workout/summaryQueries";
@@ -40,6 +41,7 @@ export default function OfferScreen() {
     if (answered.current) return;
     answered.current = true;
     answerOffer(offer.workoutExerciseId, accepted, offer.stepped, unit);
+    haptic(accepted ? "offerGoUp" : "offerStay");
     if (index + 1 < offers.length) {
       router.replace({ pathname: "/workout/offer/[id]", params: { id: String(workoutId), step: String(index + 1) } });
     } else {
