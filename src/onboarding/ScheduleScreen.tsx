@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Platform, Pressable, View } from "react-native";
 
 import { Text } from "@/components";
+import { haptic } from "@/haptics";
 import { DAY_LABELS, DISPLAY_ORDER, dayName } from "@/routines/routineDays";
 import { borderWidth, fontFamily, fontSize, minTouch, opacity, question, radius, useColors } from "@/theme";
 
 import { MAX_DAYS, MIN_DAYS, scheduleCount, scheduleHint, setScheduleCount, toggleScheduleDay } from "./questionsDraft";
+import { choiceChangesValue } from "./choiceTick";
 import { InfoNote, QuestionShell } from "./QuestionParts";
 import { questionsStore, useQuestions } from "./useQuestions";
 
@@ -27,6 +29,7 @@ export function ScheduleScreen() {
     update((d) => toggleScheduleDay(d, day));
     if (questionsStore.getState().draft !== before) {
       setNotice(null);
+      haptic("choiceChanged");
       return;
     }
     const text = before.days.length <= MIN_DAYS ? `Keep at least ${MIN_DAYS} days.` : `${MAX_DAYS} days is the most.`;
@@ -59,6 +62,7 @@ export function ScheduleScreen() {
                 noticeAnnounced.current = false;
                 setNotice(null);
                 update((d) => setScheduleCount(d, n));
+                if (choiceChangesValue(selected, false)) haptic("choiceChanged");
               }}
               style={({ pressed }) => ({
                 flex: 1,

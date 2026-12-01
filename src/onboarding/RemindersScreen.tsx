@@ -4,6 +4,7 @@ import { BackHandler, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button, Text } from "@/components";
+import { haptic } from "@/haptics";
 import { daysLabel } from "@/routines/routineDays";
 import { DEFAULT_REMINDER_TIME_MIN } from "@/settings/reminderSetting";
 import { formatReminderTime } from "@/settings/reminderTime";
@@ -110,6 +111,7 @@ export function RemindersScreen() {
             title={isOther ? formatReminderTime(minutes) : "Other"}
             description={isOther ? "Your time" : "Pick a time"}
             selected={isOther}
+            silent
             onPress={() => setPickerOpen(true)}
           />
         </ChoiceGroup>
@@ -127,6 +129,7 @@ export function RemindersScreen() {
         onSave={(picked) => {
           setPickerOpen(false);
           setMinutes(picked);
+          if (picked !== minutes) haptic("choiceChanged");
         }}
       />
     </View>

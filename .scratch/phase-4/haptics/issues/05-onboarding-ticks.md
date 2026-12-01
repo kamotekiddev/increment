@@ -4,11 +4,11 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Each onboarding choice listed requests a selection tick when its value changes
-- [ ] Re-tapping the selected choice requests nothing
-- [ ] Continue, Skip, Back and Start training request nothing
-- [ ] Lint and typecheck pass
+- [x] Each onboarding choice listed requests a selection tick when its value changes
+- [x] Re-tapping the selected choice requests nothing
+- [x] Continue, Skip, Back and Start training request nothing
+- [x] Lint and typecheck pass
 
 ## Comments
