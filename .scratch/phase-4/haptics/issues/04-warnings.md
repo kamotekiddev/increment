@@ -4,11 +4,11 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Confirming Discard workout requests a warning on both paths
-- [ ] Confirming Delete everything requests a warning, and only once the DELETE field is accepted
-- [ ] Cancel and Keep training request nothing
-- [ ] Lint and typecheck pass
+- [x] Confirming Discard workout requests a warning on both paths
+- [x] Confirming Delete everything requests a warning, and only once the DELETE field is accepted
+- [x] Cancel and Keep training request nothing
+- [x] Lint and typecheck pass
 
 ## Comments
