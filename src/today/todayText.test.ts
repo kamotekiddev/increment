@@ -1,4 +1,4 @@
-import { dateLine, exerciseCountText, previewTitle, restBannerText, screenTitle, stripLabel } from "./todayText";
+import { dateLine, deckPositionLabel, exerciseCountText, heroCardLabel, previewHeaderLabel, previewRowLabel, previewTitle, restBannerText, screenTitle, stripLabel } from "./todayText";
 import type { StripDay } from "./todayState";
 
 const day = (over: Partial<StripDay>): StripDay => ({
@@ -65,5 +65,22 @@ describe("deck preview header", () => {
     expect(exerciseCountText(5)).toBe("5 exercises");
     expect(exerciseCountText(1)).toBe("1 exercise");
     expect(exerciseCountText(0)).toBe("0 exercises");
+  });
+});
+
+
+describe("deck and preview labels", () => {
+  it("reads the position with the name", () => {
+    expect(deckPositionLabel(2, 3, "Pull")).toBe("Routine 2 of 3, Pull");
+  });
+  it("reads a card: position, name, count, status", () => {
+    expect(heroCardLabel({ name: "Push", exerciseCount: 5, status: "start" }, { position: 1, total: 3 })).toBe("Routine 1 of 3, Push, 5 exercises, today");
+    expect(heroCardLabel({ name: "Push", exerciseCount: 1, status: "done" })).toBe("Push, 1 exercise, finished");
+    expect(heroCardLabel({ name: "Push", exerciseCount: 0, status: "inProgress" })).toBe("Push, 0 exercises, in progress");
+  });
+  it("merges a preview row and a header row", () => {
+    expect(previewRowLabel("Bench press", "65 kg")).toBe("Bench press, 65 kg");
+    expect(previewRowLabel("Bench press", "")).toBe("Bench press");
+    expect(previewHeaderLabel("Today: Push", "5 exercises")).toBe("Today: Push, 5 exercises");
   });
 });

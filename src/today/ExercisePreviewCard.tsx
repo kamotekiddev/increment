@@ -6,6 +6,7 @@ import { equipmentIcon } from "@/library/exerciseMeta";
 import { fontFamily, radius, size, spacing, useColors } from "@/theme";
 
 import type { NextPreview } from "./nextPreview";
+import { previewRowLabel } from "./todayText";
 
 /** A white card of a Routine's first exercises with each Target and "+ N more", or "No exercises yet". Empty until the preview is read. */
 export function ExercisePreviewCard({ preview }: { preview: NextPreview | undefined }) {
@@ -17,7 +18,7 @@ export function ExercisePreviewCard({ preview }: { preview: NextPreview | undefi
       ) : (
         <>
           {preview.rows.map((row, i) => (
-            <View key={`${i}-${row.name}`} style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
+            <View key={`${i}-${row.name}`} accessible accessibilityLabel={previewRowLabel(row.name, row.targetText)} style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
               <View
                 style={{
                   width: size.smallTile,

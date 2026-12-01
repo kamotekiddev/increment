@@ -4,7 +4,7 @@ import { Pressable, View } from "react-native";
 import { Pill, Text } from "@/components";
 import { fontSize, lineHeight, opacity, radius, size, spacing, textStyle, useColors } from "@/theme";
 
-import { routinePreview, routineSubtitle } from "./routineListText";
+import { routinePreview, routineRowLabel, routineSubtitle } from "./routineListText";
 import type { RoutineListItem } from "./routineQueries";
 
 const dim = { opacity: opacity.locked };
@@ -22,6 +22,7 @@ export function RoutineRow({ routine, onPress, locked = false }: RoutineRowProps
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={routineRowLabel(routine.name, routine.days, routine.exerciseCount, locked)}
       onPress={onPress}
       style={({ pressed }) => ({
         gap: 10,

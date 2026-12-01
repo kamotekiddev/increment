@@ -1,4 +1,4 @@
-import { DAY_LABELS, DISPLAY_ORDER, daysLabel, isDaySet, toggleDay } from "./routineDays";
+import { DAY_LABELS, DISPLAY_ORDER, dayName, daysLabel, daysSpoken, isDaySet, toggleDay } from "./routineDays";
 
 describe("routineDays", () => {
   it("has Monday as bit 0 through Sunday as bit 6", () => {
@@ -28,5 +28,15 @@ describe("routineDays", () => {
 
   it("reads No days when none is set", () => {
     expect(daysLabel(0)).toBe("No days");
+  });
+});
+
+
+describe("spoken days", () => {
+  it("names a day in full", () => expect(dayName(0)).toBe("Monday"));
+  it("joins set days Sunday first", () => {
+    expect(daysSpoken(0)).toBe("No days");
+    expect(daysSpoken(0b1000001)).toBe("Sunday and Monday");
+    expect(daysSpoken(0b1000011)).toBe("Sunday, Monday and Tuesday");
   });
 });

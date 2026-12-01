@@ -21,7 +21,7 @@ export function NoRoutineCard({ onCreate }: { onCreate: () => void }) {
       >
         <MaterialCommunityIcons name="dumbbell" size={size.heroIcon} color={colors.accent} />
       </View>
-      <Text variant="title">No routine yet</Text>
+      <Text variant="title" accessibilityRole="header">No routine yet</Text>
       <Text tone="muted">Build your own in a minute.</Text>
       <Button label="Create a routine" icon="add" large onPress={onCreate} />
     </View>

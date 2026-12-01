@@ -1,4 +1,4 @@
-import { routineCounter, routineCounterParts, routinePreview, routineSubtitle } from "./routineListText";
+import { routineCounter, routineCounterParts, routinePreview, routineRowLabel, routineSubtitle } from "./routineListText";
 
 describe("routineSubtitle", () => {
   it("joins days and the exercise count", () => {
@@ -58,5 +58,19 @@ describe("routineCounter", () => {
   it("shows only the count on Pro", () => {
     expect(routineCounter(1, true)).toBe("1 routine");
     expect(routineCounter(4, true)).toBe("4 routines");
+  });
+});
+
+
+describe("routineRowLabel", () => {
+  it("reads name, full day names and exercise count", () => {
+    expect(routineRowLabel("Push", 0b0001001, 5, false)).toBe("Push, Monday and Thursday, 5 exercises");
+  });
+  it("handles no days, no exercises and one exercise", () => {
+    expect(routineRowLabel("Push", 0, 0, false)).toBe("Push, No days, No exercises yet");
+    expect(routineRowLabel("Push", 0b1000000, 1, false)).toBe("Push, Sunday, 1 exercise");
+  });
+  it("lists three days with commas and says locked", () => {
+    expect(routineRowLabel("Legs", 0b0010101, 4, true)).toBe("Legs, Monday, Wednesday and Friday, 4 exercises, locked, Pro");
   });
 });

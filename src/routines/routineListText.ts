@@ -1,4 +1,4 @@
-import { daysLabel } from "./routineDays";
+import { daysLabel, daysSpoken } from "./routineDays";
 import { FREE_ROUTINE_LIMIT } from "./routineLimit";
 
 /** Pure: the muted line under a Routine name, e.g. "Mon · Thu · 5 exercises". */
@@ -33,4 +33,11 @@ export function routinePreview(names: readonly string[], total: number): string 
     return `${shown.slice(0, -1).join(", ")} and ${shown[shown.length - 1]}`;
   }
   return `${shown.join(", ")} and ${more} more`;
+}
+
+/** Pure: the spoken label of a Routines list row: "Push, Monday and Thursday, 5 exercises", plus ", locked, Pro" when locked. */
+export function routineRowLabel(name: string, days: number, exerciseCount: number, locked: boolean): string {
+  const exercises = exerciseCount === 0 ? "No exercises yet" : `${exerciseCount} ${exerciseCount === 1 ? "exercise" : "exercises"}`;
+  const label = `${name}, ${daysSpoken(days)}, ${exercises}`;
+  return locked ? `${label}, locked, Pro` : label;
 }
