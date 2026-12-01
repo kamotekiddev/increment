@@ -4,6 +4,7 @@ import { Pressable, ScrollView, Switch, useWindowDimensions, View } from "react-
 
 import { Button, RoundButton, Text } from "@/components";
 import type { OverloadRule } from "@/engine";
+import { haptic } from "@/haptics";
 import { borderWidth, fontFamily, fontSize, lineHeight, minTouch, radius, size, spacing, textStyle, useColors } from "@/theme";
 import { formatNumber, jumpChoices, type Jumps } from "@/units";
 
@@ -95,7 +96,10 @@ function ChipGroup<K extends string | number>({
                   accessibilityRole="radio"
                   accessibilityLabel={option.label}
                   accessibilityState={{ selected: isSelected }}
-                  onPress={() => onSelect(option.key)}
+                  onPress={() => {
+                    if (!isSelected) haptic("choiceChanged");
+                    onSelect(option.key);
+                  }}
                   style={{
                     flex: 1,
                     height: minTouch,
@@ -136,7 +140,10 @@ function RuleTypePicker({ selected, onSelect }: { selected: RuleType; onSelect: 
             accessibilityRole="radio"
             accessibilityLabel={`${title}. ${detail}`}
             accessibilityState={{ selected: isSelected }}
-            onPress={() => onSelect(type)}
+            onPress={() => {
+              if (!isSelected) haptic("choiceChanged");
+              onSelect(type);
+            }}
             style={{
               flexDirection: "row",
               alignItems: "center",

@@ -4,11 +4,11 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Each picker listed requests a selection tick when its value changes
-- [ ] Re-tapping the selected choice requests nothing
-- [ ] Save, Close and Cancel request nothing
-- [ ] Lint and typecheck pass
+- [x] Each picker listed requests a selection tick when its value changes
+- [x] Re-tapping the selected choice requests nothing
+- [x] Save, Close and Cancel request nothing
+- [x] Lint and typecheck pass
 
 ## Comments

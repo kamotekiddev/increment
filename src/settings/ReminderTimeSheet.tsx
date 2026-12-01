@@ -3,6 +3,7 @@ import { useState } from "react";
 import { View } from "react-native";
 
 import { BottomSheet, Button, Text } from "@/components";
+import { haptic } from "@/haptics";
 import { fontSize, spacing } from "@/theme";
 
 import { dateAtMinutes, minutesOfDate } from "./reminderTime";
@@ -42,7 +43,10 @@ export function ReminderTimeSheet({ visible, minutes, onSave, onDismiss }: Remin
           display="spinner"
           presentation="inline"
           value={draft}
-          onValueChange={(_event, date) => setPicked(date)}
+          onValueChange={(_event, date) => {
+            if (minutesOfDate(date) !== minutesOfDate(draft)) haptic("choiceChanged");
+            setPicked(date);
+          }}
         />
       </View>
       <Button label="Save" large onPress={() => {

@@ -2,6 +2,7 @@ import { Pressable, View } from "react-native";
 
 import { dayPickerCue } from "@/a11y/stateCues";
 import { Text } from "@/components";
+import { haptic } from "@/haptics";
 import { fontFamily, opacity, radius, size, useColors } from "@/theme";
 
 import { DAY_LABELS, DISPLAY_ORDER, dayName, isDaySet } from "./routineDays";
@@ -33,7 +34,10 @@ export function DayPicker({ value, onToggle, disabled }: DayPickerProps) {
             accessibilityLabel={dayName(index)}
             accessibilityState={{ checked: on, disabled: !!disabled }}
             disabled={disabled}
-            onPress={() => onToggle(index)}
+            onPress={() => {
+              haptic("choiceChanged");
+              onToggle(index);
+            }}
             style={{
               flex: 1,
               minHeight: size.day,
