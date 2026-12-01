@@ -36,13 +36,14 @@ export function DayPicker({ value, onToggle, disabled }: DayPickerProps) {
             onPress={() => onToggle(index)}
             style={{
               flex: 1,
-              height: size.day,
+              minHeight: size.day,
               paddingHorizontal: 3,
             }}
           >
             <View
               style={{
                 flex: 1,
+                minHeight: size.day,
                 alignItems: "center",
                 justifyContent: "center",
                 borderRadius: radius.pill,

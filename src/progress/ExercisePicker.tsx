@@ -72,7 +72,7 @@ export function ExercisePicker({ exerciseId, name, equipment }: { exerciseId: nu
         {list && showsSearch(list) ? (
           <Input value={query} onChangeText={setQuery} placeholder="Search exercises" autoCorrect={false} clearButtonMode="while-editing" />
         ) : null}
-        <ScrollView style={{ maxHeight: LIST_MAX_HEIGHT }} keyboardShouldPersistTaps="handled">
+        <ScrollView style={{ maxHeight: LIST_MAX_HEIGHT }} keyboardShouldPersistTaps="handled" nestedScrollEnabled>
           {shown.map((e) => (
             <Pressable
               key={e.exerciseId}

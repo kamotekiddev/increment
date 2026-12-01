@@ -98,7 +98,7 @@ function Deck({ cards, onStart, onTopChange }: DeckProps) {
   // 0 at rest, 1 once the top card is dragged revealDistance either way: how far the deck has opened.
   const p = x.interpolate({ inputRange: [-deck.revealDistance, 0, deck.revealDistance], outputRange: [1, 0, 1], extrapolate: "clamp" });
   const next = () => {
-    setIndex((top + 1) % n);
+    setIndex((i) => (i + 1) % n);
   };
 
   return (
