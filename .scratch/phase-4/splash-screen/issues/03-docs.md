@@ -4,10 +4,10 @@
 
 **Blocked by:** 02
 
-**Status:** needs-info (becomes ready-for-agent when 02 is done)
+**Status:** resolved
 
-- [ ] `docs/design-system.md` (Logo and app icon) describes the splash as built, light and dark.
-- [ ] `.scratch/phase-4/map.md` feature 7 shows its status and the open owner decisions, if any.
-- [ ] Any open owner decision is listed in `docs/decisions.md`.
+- [x] `docs/design-system.md` (Logo and app icon) describes the splash as built, light and dark.
+- [x] `.scratch/phase-4/map.md` feature 7 shows its status and the open owner decisions, if any.
+- [x] Any open owner decision is listed in `docs/decisions.md`.
 
 ## Comments

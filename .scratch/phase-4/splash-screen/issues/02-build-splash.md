@@ -4,11 +4,11 @@
 
 **Blocked by:** 01 (owner approval of the design)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] The splash entry sets a background colour for light and for dark, matching the approved frame (light `#EFEAFF` + `#5B3DF5` mark, dark `#2A2250` + `#8F7BFF` mark, see ticket 01).
-- [ ] The splash image files are re-exported from the brand SVGs; the Android mark sits inside the safe circle.
-- [ ] A Jest test asserts the entry exists, both backgrounds are set, and every image path it names exists and is a valid PNG of the expected size.
-- [ ] `npx tsc --noEmit`, `npx expo lint` and the Jest suite pass.
+- [x] The splash entry sets a background colour for light and for dark, matching the approved frame (light `#EFEAFF` + `#5B3DF5` mark, dark `#2A2250` + `#8F7BFF` mark, see ticket 01).
+- [x] The splash image files are re-exported from the brand SVGs; the Android mark sits inside the safe circle.
+- [x] A Jest test asserts the entry exists, both backgrounds are set, and every image path it names exists and is a valid PNG of the expected size.
+- [x] `npx tsc --noEmit`, `npx expo lint` and the Jest suite pass.
 
 ## Comments
