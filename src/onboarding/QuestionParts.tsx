@@ -76,6 +76,7 @@ export function QuestionShell({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Skip"
+            accessibilityHint="Skips the questions and opens Quick start with the default plan"
             hitSlop={{ top: spacing.sm, bottom: spacing.sm, left: spacing.sm, right: spacing.sm }}
             onPress={once(() => goToQuickStart(skipQuestions(questionsStore)))}
             style={({ pressed }) => ({
@@ -196,7 +197,7 @@ export function ChoiceGroup({ label, children, multiple = false }: { label: stri
 }
 
 /** The tinted info note under the choices. */
-export function InfoNote({ children }: { children: string }) {
+export function InfoNote({ children, live }: { children: string; live?: boolean }) {
   const colors = useColors();
   return (
     <View
@@ -211,7 +212,7 @@ export function InfoNote({ children }: { children: string }) {
       }}
     >
       <Ionicons name="information-circle-outline" size={question.noteGlyph} color={colors.accent} />
-      <Text tone="soft" style={{ flex: 1, fontSize: fontSize.meta, lineHeight: question.noteLine }}>
+      <Text tone="soft" accessibilityLiveRegion={live ? "polite" : undefined} style={{ flex: 1, fontSize: fontSize.meta, lineHeight: question.noteLine }}>
         {children}
       </Text>
     </View>

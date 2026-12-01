@@ -1,6 +1,7 @@
 import { daysLabel } from "@/routines/routineDays";
 
 import { equipmentLevel, type Plan } from "./planGenerator";
+import { planRowLabel } from "./planRowLabel";
 import type { RoutineType } from "./planLists";
 import { EQUIPMENT_LABELS, EXPERIENCE_LABELS, GOAL_LABELS, scheduleCount, splitFor, type QuestionsDraft } from "./questionsDraft";
 
@@ -21,6 +22,8 @@ export interface YourPlanRow {
   name: string;
   /** The muscles line and the count, e.g. "Chest, back, shoulders, arms · 4 exercises". */
   subtitle: string;
+  /** The one spoken line for the row, e.g. "Upper, Monday and Thursday, 4 exercises". */
+  label: string;
 }
 
 /** The note under the plan. The plan holds no weights, and a first workout has no Target (blank weight), so the lifter picks them. */
@@ -52,5 +55,6 @@ export function yourPlanRows(plan: Plan): YourPlanRow[] {
     days: daysLabel(r.days),
     name: r.name,
     subtitle: `${MUSCLES[r.name]} · ${r.exercises.length} exercises`,
+    label: planRowLabel({ name: r.name, days: r.days, exerciseCount: r.exercises.length }),
   }));
 }

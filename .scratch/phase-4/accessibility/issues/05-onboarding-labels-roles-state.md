@@ -4,14 +4,16 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Every choice announces role and selected state
-- [ ] Each screen's title is a header
-- [ ] Plan row label tests pass (days, counts, singular and plural)
-- [ ] Skip and links reach 44 pt
-- [ ] Android system Back behaves as Back on each screen
-- [ ] Ticket 01's onboarding gaps are fixed
-- [ ] Lint, typecheck and tests pass
+- [x] Every choice announces role and selected state
+- [x] Each screen's title is a header
+- [x] Plan row label tests pass (days, counts, singular and plural)
+- [x] Skip and links reach 44 pt
+- [x] Android system Back behaves as Back on each screen
+- [x] Ticket 01's onboarding gaps are fixed
+- [x] Lint, typecheck and tests pass
 
 ## Comments
+
+Done: pure `planRowLabel` builder (`src/onboarding/planRowLabel.ts`, tested) used by Your plan and Quick start rows; Schedule day buttons say full day names and are 1/7 of the row wide with no gap (about 45 dp on a 360 dp phone); the Schedule hint is a live region (Android) and announced on count change (iOS); Skip has a hint. Reminders Android Back is "Not now" by design. Not touched: Reminders busy state and Equipment group name (audit: low priority); sheet title (06).

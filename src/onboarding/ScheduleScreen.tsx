@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Platform, Pressable, View } from "react-native";
 
 import { Text } from "@/components";
 import { DAY_LABELS, DISPLAY_ORDER } from "@/routines/routineDays";
-import { borderWidth, fontFamily, fontSize, opacity, question, radius, useColors } from "@/theme";
+import { borderWidth, fontFamily, fontSize, minTouch, opacity, question, radius, useColors } from "@/theme";
 
 import { MAX_DAYS, MIN_DAYS, scheduleCount, scheduleHint, setScheduleCount, toggleScheduleDay } from "./questionsDraft";
+import { FULL_DAY_NAMES } from "./planRowLabel";
 import { InfoNote, QuestionShell } from "./QuestionParts";
 import { questionsStore, useQuestions } from "./useQuestions";
 
@@ -31,6 +32,14 @@ export function ScheduleScreen() {
     // iOS has no live regions: announce it. Android reads the live region below (a new key each refusal), so no second announce.
     if (Platform.OS === "ios") AccessibilityInfo.announceForAccessibility(text);
   };
+  const hint = `${scheduleHint(count)} You can move days around anytime.`;
+  // The hint changes with the count. Android reads it as a live region; iOS has none, so announce it (not on first show).
+  const shownCount = useRef(count);
+  useEffect(() => {
+    if (shownCount.current === count) return;
+    shownCount.current = count;
+    if (Platform.OS === "ios") AccessibilityInfo.announceForAccessibility(hint);
+  }, [count, hint]);
   return (
     <QuestionShell step="schedule" title="How many days a week can you train?" lead="Pick what you can keep up, not your best week.">
       <View accessibilityRole="radiogroup" accessibilityLabel="Days per week" style={{ flexDirection: "row", gap: question.countGap }}>
@@ -65,7 +74,8 @@ export function ScheduleScreen() {
         <Text accessibilityRole="header" style={{ fontSize: fontSize.body, fontFamily: fontFamily.semibold, paddingHorizontal: question.daysLabelInset }}>
           Which days?
         </Text>
-        <View style={{ flexDirection: "row", gap: question.dayGap }}>
+        {/* No gap between the buttons: each one is a full 1/7 of the row (about 45 dp on a 360 dp phone, over the 44 dp minimum) and the visible pill is inset by half the old gap. */}
+        <View style={{ flexDirection: "row" }}>
           {DISPLAY_ORDER.map((day) => {
             const checked = draft.days.includes(day);
             return (
@@ -73,26 +83,33 @@ export function ScheduleScreen() {
                 key={day}
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked }}
-                accessibilityLabel={DAY_LABELS[day]}
+                accessibilityLabel={FULL_DAY_NAMES[day]}
                 onPress={() => toggleDay(day)}
                 style={({ pressed }) => ({
                   flex: 1,
-                  height: question.dayHeight,
-                  borderRadius: radius.pill,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  backgroundColor: checked ? colors.accentTint : colors.card,
-                  borderWidth: borderWidth.outline,
-                  borderColor: checked ? colors.accent : colors.card,
+                  minHeight: minTouch,
+                  paddingHorizontal: question.dayGap / 2,
                   opacity: pressed ? opacity.pressed : 1,
                 })}
               >
-                <Text
-                  numberOfLines={1}
-                  style={{ fontSize: fontSize.label, fontFamily: fontFamily.semibold, color: checked ? colors.accent : colors.inkMuted }}
+                <View
+                  style={{
+                    height: question.dayHeight,
+                    borderRadius: radius.pill,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    backgroundColor: checked ? colors.accentTint : colors.card,
+                    borderWidth: borderWidth.outline,
+                    borderColor: checked ? colors.accent : colors.card,
+                  }}
                 >
-                  {DAY_LABELS[day]}
-                </Text>
+                  <Text
+                    numberOfLines={1}
+                    style={{ fontSize: fontSize.label, fontFamily: fontFamily.semibold, color: checked ? colors.accent : colors.inkMuted }}
+                  >
+                    {DAY_LABELS[day]}
+                  </Text>
+                </View>
               </Pressable>
             );
           })}
@@ -102,7 +119,7 @@ export function ScheduleScreen() {
           {notice ? `${notice.text}${notice.id % 2 === 0 ? "\u200B" : ""}` : ""}
         </Text>
       </View>
-      <InfoNote>{`${scheduleHint(count)} You can move days around anytime.`}</InfoNote>
+      <InfoNote live>{hint}</InfoNote>
     </QuestionShell>
   );
 }
