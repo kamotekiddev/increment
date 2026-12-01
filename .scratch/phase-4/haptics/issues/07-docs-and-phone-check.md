@@ -21,12 +21,12 @@ Light tap = short soft knock; success = a firmer double buzz; selection = the fa
 - [ ] Schedule: each count 2 to 6 ticks once, the selected count is silent; each day ticks when it switches on or off; trying a seventh day or going below two days is silent (the refusal notice only).
 - [ ] Equipment: ticking and unticking each option ticks every time.
 - [ ] Continue, Skip and Back on every onboarding step: nothing.
-- [ ] Reminders: each of 7:00 AM, 12:00 PM and 6:00 PM ticks when it was not selected, silent when it was; Other opens the time sheet silently; moving the spinner ticks per changed minute or hour; Save ticks only when the time changed. Note whether iOS doubles the tick on the spinner (owner decision 4).
+- [ ] Reminders: each of 7:00 AM, 12:00 PM and 6:00 PM ticks when it was not selected, silent when it was; Other opens the time sheet silently; moving the spinner ticks per changed minute or hour; Save is silent (the spinner already ticked the choice). Note whether iOS doubles the tick on the spinner (owner decision 4).
 - [ ] Live workout, check a set with a weight and reps: light tap. Uncheck it: light tap (owner decision 2). Tap the check with the weight blank: refused, nothing.
 - [ ] Rest: let it run to zero with the app open on the workout: success. Skip it: nothing. Let it end with the phone locked or the app away, then reopen: nothing. Add and Remove seconds: nothing.
 - [ ] Typing in weight and reps, tab switches, Back: nothing.
 - [ ] Finish a workout with sets logged, confirm: success, then the Offer. Finish with nothing logged (the discard prompt), confirm: warning, no success. Cancel or Keep training on either sheet: nothing.
-- [ ] Discard workout from the live screen, confirm: warning. Keep training: nothing.
+- [ ] Discard workout from the live screen, confirm: warning. Keep training: nothing. Start another routine while a workout is in progress and choose discard and start: warning.
 - [ ] Offer: Go up gives success; Stay gives a light tap (owner decision 3). Double-tap either button quickly: one haptic only.
 - [ ] Routine screen: each overload rule choice and each Jump chip ticks when it was not selected, silent when it was; each Repeat on day ticks on every tap; Save, Close and Cancel are silent.
 - [ ] Progress: choosing a different exercise in the picker ticks; choosing the current one is silent.

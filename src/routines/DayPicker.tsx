@@ -8,6 +8,8 @@ import { fontFamily, opacity, radius, size, useColors } from "@/theme";
 
 import { DAY_LABELS, DISPLAY_ORDER, dayName, isDaySet } from "./routineDays";
 
+const TAP_WINDOW_MS = 1000;
+
 export interface DayPickerProps {
   /** Days bitmask, Monday = bit 0. */
   value: number;
@@ -20,13 +22,12 @@ export interface DayPickerProps {
 export function DayPicker({ value, onToggle, disabled }: DayPickerProps) {
   const colors = useColors();
   // The day last tapped and whether it was on, so the tick waits for the parent to actually apply the toggle.
-  const tapped = useRef<{ index: number; wasOn: boolean } | null>(null);
+  const tapped = useRef<{ index: number; wasOn: boolean; at: number } | null>(null);
   useEffect(() => {
     const t = tapped.current;
-    if (t && isDaySet(value, t.index) !== t.wasOn) {
-      tapped.current = null;
-      haptic("choiceChanged");
-    }
+    tapped.current = null;
+    // A refused toggle never changes `value`, so a later unrelated change must not count as that tap.
+    if (t && Date.now() - t.at < TAP_WINDOW_MS && isDaySet(value, t.index) !== t.wasOn) haptic("choiceChanged");
   }, [value]);
   return (
     <View
@@ -45,7 +46,7 @@ export function DayPicker({ value, onToggle, disabled }: DayPickerProps) {
             accessibilityState={{ checked: on, disabled: !!disabled }}
             disabled={disabled}
             onPress={() => {
-              tapped.current = { index, wasOn: on };
+              tapped.current = { index, wasOn: on, at: Date.now() };
               onToggle(index);
             }}
             style={{

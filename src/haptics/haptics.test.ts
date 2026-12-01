@@ -42,10 +42,13 @@ describe("haptics", () => {
   });
 
   it("swallows an adapter whose promise rejects", async () => {
-    const reject = () => Promise.reject(new Error("no motor"));
+    const rejected = Promise.reject(new Error("no motor"));
+    const catchSpy = jest.spyOn(rejected, "catch");
+    const reject = () => rejected;
     const haptics = createHaptics({ light: reject, success: reject, selection: reject, warning: reject });
     expect(() => haptics("restEnded")).not.toThrow();
     await new Promise((r) => setTimeout(r, 0));
+    expect(catchSpy).toHaveBeenCalled();
   });
 
   it("swallows a non-native thenable that rejects", async () => {
