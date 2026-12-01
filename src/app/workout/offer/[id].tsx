@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, Text } from "@/components";
 import { fontFamily, fontSize, radius, spacing, useColors } from "@/theme";
 import { useUnit } from "@/settings";
-import { loadText, offerHeading, targetText } from "@/workout";
+import { goUpLabel, loadText, nextTimeLabel, offerHeading, offerPositionLabel, stayLabel, targetText } from "@/workout";
 import { answerOffer, loadOffers } from "@/workout/summaryQueries";
 
 /**
@@ -60,8 +60,9 @@ export default function OfferScreen() {
       <Stack.Screen options={{ headerShown: false, gestureEnabled: false }} />
       <View style={{ gap: spacing.lg }}>
         <View
+          accessible
           accessibilityRole="progressbar"
-          accessibilityLabel={`Offer ${index + 1} of ${offers.length}`}
+          accessibilityLabel={offerPositionLabel(index, offers.length)}
           style={{ flexDirection: "row", gap: 6 }}
         >
           {offers.map((o, i) => (
@@ -75,7 +76,12 @@ export default function OfferScreen() {
           <Text tone="muted" style={{ fontFamily: fontFamily.medium, fontSize: fontSize.label }}>
             {offerHeading(offer.current, offer.stepped)}
           </Text>
-          <Text tone="accent" style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.small }}>
+          <Text
+            tone="accent"
+            accessibilityElementsHidden
+            importantForAccessibility="no"
+            style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.small }}
+          >
             {index + 1} of {offers.length}
           </Text>
         </View>
@@ -102,7 +108,11 @@ export default function OfferScreen() {
       </View>
 
       <View style={{ flex: 1, justifyContent: "center", gap: spacing.md }}>
-        <View style={{ backgroundColor: colors.accentTint, borderRadius: radius.card, padding: spacing.xl, gap: 6 }}>
+        <View
+          accessible
+          accessibilityLabel={nextTimeLabel(offer.current, offer.stepped, unit)}
+          style={{ backgroundColor: colors.accentTint, borderRadius: radius.card, padding: spacing.xl, gap: 6 }}
+        >
           <Text tone="accent" style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.small }}>
             Next time
           </Text>
@@ -120,8 +130,8 @@ export default function OfferScreen() {
       </View>
 
       <View style={{ gap: spacing.sm + 2 }}>
-        <Button label={`Go up to ${loadText(offer.stepped, unit)}`} large onPress={() => answer(true)} />
-        <Button label={`Stay at ${loadText(offer.current, unit)}`} variant="outlined" large onPress={() => answer(false)} />
+        <Button label={goUpLabel(offer.stepped, unit)} large onPress={() => answer(true)} />
+        <Button label={stayLabel(offer.current, unit)} variant="outlined" large onPress={() => answer(false)} />
       </View>
     </View>
   );
