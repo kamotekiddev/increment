@@ -1,5 +1,6 @@
 import { Pressable, View } from "react-native";
 
+import { dayPickerCue } from "@/a11y/stateCues";
 import { Text } from "@/components";
 import { fontFamily, opacity, radius, size, useColors } from "@/theme";
 
@@ -51,7 +52,7 @@ export function DayPicker({ value, onToggle, disabled }: DayPickerProps) {
               <Text
                 variant="label"
                 tone={on ? "onAccent" : "muted"}
-                style={{ fontFamily: fontFamily.semibold }}
+                style={{ fontFamily: fontFamily.semibold, textDecorationLine: dayPickerCue(on).underline ? "underline" : "none" }}
               >
                 {label}
               </Text>

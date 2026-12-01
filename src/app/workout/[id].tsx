@@ -18,6 +18,7 @@ import { scheduleRestNotification } from "@/workout/restNotification";
 import { useRestStore } from "@/workout/restStore";
 import { endedWhileAway, trackAway, type AwayTrace } from "@/workout/restAway";
 import { nextUp, onSetToggled, resolveExpiry, restRemaining, workoutComplete } from "@/workout/restTimer";
+import { setCheckCue, setNumberCue } from "@/a11y/stateCues";
 import { currentSetIndex } from "@/workout/currentSet";
 import { FinishWorkoutSheet } from "@/workout/FinishWorkoutSheet";
 import { allDonePrompt, finishPrompt, type FinishPrompt } from "@/workout/workoutPromptText";
@@ -478,6 +479,7 @@ export default function LiveWorkoutScreen() {
               </View>
               {shownRows.map((row, index) => {
                 const blocked = !row.done && !canMarkDone(row, exercise.loadType);
+                const checkCue = setCheckCue(row.done);
                 return (
                   <View
                     key={row.setId}
@@ -493,7 +495,15 @@ export default function LiveWorkoutScreen() {
                     }}
                   >
                     <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
-                      <Text variant="label" tone={row.done ? "muted" : "ink"} style={{ width: col.set }}>
+                      <Text
+                        variant="label"
+                        tone={row.done ? "muted" : "ink"}
+                        style={{
+                          width: col.set,
+                          ...(setNumberCue(index === currentSet).bold ? { fontFamily: fontFamily.bold } : null),
+                          textDecorationLine: setNumberCue(index === currentSet).underline ? "underline" : "none",
+                        }}
+                      >
                         {index + 1}
                       </Text>
                       {showPreviousSet ? (
@@ -552,13 +562,13 @@ export default function LiveWorkoutScreen() {
                           borderRadius: radius.pill,
                           alignItems: "center",
                           justifyContent: "center",
-                          backgroundColor: row.done ? colors.accentTint : "transparent",
-                          borderWidth: row.done ? 0 : 1.5,
+                          backgroundColor: checkCue.fill === "accent" ? colors.accent : "transparent",
+                          borderWidth: checkCue.ring ? 1.5 : 0,
                           borderColor: colors.line,
                           opacity: blocked ? opacity.disabled : 1,
                         }}
                       >
-                        <Ionicons name="checkmark" size={20} color={row.done ? colors.accent : colors.iconFaint} />
+                        <Ionicons name="checkmark" size={20} color={checkCue.tick === "onAccent" ? colors.onAccent : colors.iconFaint} />
                       </Pressable>
                     </View>
                   </View>

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, PanResponder, View } from "react-native";
 
+import { useReduceMotion } from "@/a11y/useReduceMotion";
 import { Text } from "@/components";
 import { deck, radius, size, spacing, useColors } from "@/theme";
 
@@ -47,22 +48,10 @@ function Deck({ cards, onStart, onTopChange }: DeckProps) {
   const colors = useColors();
   const [x] = useState(() => new Animated.Value(0));
   const [index, setIndex] = useState(0);
-  const [reduceMotion, setReduceMotion] = useState(false);
+  const reduceMotion = useReduceMotion();
   const n = cards.length;
   const top = index % n;
   useReportTop(cards[top], onTopChange);
-
-  useEffect(() => {
-    let live = true;
-    AccessibilityInfo.isReduceMotionEnabled().then((on) => {
-      if (live) setReduceMotion(on);
-    });
-    const sub = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduceMotion);
-    return () => {
-      live = false;
-      sub.remove();
-    };
-  }, []);
 
   // x resets here, in the same frame the new top card is drawn, so the revealed content never
   // drops to opacity 0 for a frame between the fly-off ending and the swap.
@@ -83,7 +72,9 @@ function Deck({ cards, onStart, onTopChange }: DeckProps) {
               useNativeDriver: false,
             }).start(() => setIndex((i) => (i + 1) % n));
           } else {
-            Animated.spring(x, { toValue: 0, useNativeDriver: false }).start();
+            // Reduce motion: snap back instead of springing.
+            if (reduceMotion) x.setValue(0);
+            else Animated.spring(x, { toValue: 0, useNativeDriver: false }).start();
           }
         },
       }),
