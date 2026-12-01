@@ -8,7 +8,7 @@ import { summaryClosed, summaryOpened } from "@/backup/autoBackupTrigger";
 import { Button, Card, Pill, Text } from "@/components";
 import { workoutRecordTags, type RecordName } from "@/records/recordsQueries";
 import { useUnit } from "@/settings";
-import { fontFamily, fontSize, radius, spacing, useColors } from "@/theme";
+import { fontFamily, fontSize, radius, spacing, useColors, useLargeText } from "@/theme";
 import { formatWeight } from "@/units";
 import type { SummaryCard, SummaryHeader } from "@/workout";
 import { exerciseCardLabel, summaryStatLabel, targetText, workoutCompleteLabel } from "@/workout";
@@ -24,9 +24,9 @@ const outcomeLabel: Record<SummaryCard["outcome"], string> = {
 };
 
 /** One big number with its small unit under a label, in the header card. */
-function Stat({ value, unit, label, spokenUnit }: { value: string; unit?: string; label: string; spokenUnit?: string }) {
+function Stat({ value, unit, label, spokenUnit, stacked }: { value: string; unit?: string; label: string; spokenUnit?: string; stacked?: boolean }) {
   return (
-    <View accessible accessibilityLabel={summaryStatLabel(label, value, spokenUnit ?? unit)} style={{ flex: 1, gap: 2 }}>
+    <View accessible accessibilityLabel={summaryStatLabel(label, value, spokenUnit ?? unit)} style={{ flex: stacked ? undefined : 1, gap: 2 }}>
       <Text tone="onAccent" style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.screen, letterSpacing: -0.7 }}>
         {value}
         {unit ? <Text tone="onAccent" style={{ fontFamily: fontFamily.medium, fontSize: fontSize.small }}>{unit}</Text> : null}
@@ -41,6 +41,7 @@ function Stat({ value, unit, label, spokenUnit }: { value: string; unit?: string
 function HeaderCard({ title, header }: { title: string; header: SummaryHeader }) {
   const colors = useColors();
   const { unit } = useUnit();
+  const stacked = useLargeText();
   return (
     <View style={{ backgroundColor: colors.accent, borderRadius: radius.card, padding: spacing.xl, gap: spacing.lg }}>
       <View style={{ gap: spacing.xs }}>
@@ -61,14 +62,14 @@ function HeaderCard({ title, header }: { title: string; header: SummaryHeader })
           {title}
         </Text>
       </View>
-      <View style={{ flexDirection: "row", gap: spacing.sm }}>
-        <Stat value={String(header.durationMinutes)} unit="m" spokenUnit="minutes" label="Duration" />
-        <Stat value={String(header.sets)} label="Sets" />
+      <View style={{ flexDirection: stacked ? "column" : "row", gap: stacked ? spacing.md : spacing.sm }}>
+        <Stat value={String(header.durationMinutes)} unit="m" spokenUnit="minutes" label="Duration" stacked={stacked} />
+        <Stat value={String(header.sets)} label="Sets" stacked={stacked} />
         {header.showTotalReps ? (
-          <Stat value={String(header.totalReps)} label="Total reps" />
+          <Stat value={String(header.totalReps)} label="Total reps" stacked={stacked} />
         ) : (
           // Volume is summed in kg in memory and shown in the lifter's unit to one decimal.
-          <Stat value={formatWeight(header.volumeKg, unit, 1)} unit={unit} label="Volume" />
+          <Stat value={formatWeight(header.volumeKg, unit, 1)} unit={unit} label="Volume" stacked={stacked} />
         )}
       </View>
     </View>

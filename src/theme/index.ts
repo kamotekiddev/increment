@@ -6,3 +6,4 @@ export * from "./tokens";
 export function useColors(): Colors {
   return lightColors;
 }
+export * from "./largeText";

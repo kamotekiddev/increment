@@ -1,8 +1,8 @@
 import { BottomSheet as NativeBottomSheet, RNHostView } from "@expo/ui";
 import type { ReactNode } from "react";
-import { View } from "react-native";
+import { ScrollView, useWindowDimensions } from "react-native";
 
-import { spacing, useColors } from "@/theme";
+import { sheetMaxHeightFraction, spacing, useColors } from "@/theme";
 
 export interface BottomSheetProps {
   visible: boolean;
@@ -19,10 +19,14 @@ export interface BottomSheetProps {
  */
 export function BottomSheet({ visible, onDismiss, children }: BottomSheetProps) {
   const colors = useColors();
+  const { height } = useWindowDimensions();
   return (
     <NativeBottomSheet isPresented={visible} onDismiss={onDismiss} containerColor={colors.bg} contentPadding={0}>
       <RNHostView matchContents={{ vertical: true }}>
-        <View style={{ padding: spacing.xl, gap: spacing.lg }}>{children}</View>
+        {/* At large text the content can be taller than the screen: it scrolls so every button stays reachable. */}
+        <ScrollView style={{ maxHeight: height * sheetMaxHeightFraction }} contentContainerStyle={{ padding: spacing.xl, gap: spacing.lg }}>
+          {children}
+        </ScrollView>
       </RNHostView>
     </NativeBottomSheet>
   );
