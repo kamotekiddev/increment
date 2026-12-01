@@ -11,7 +11,7 @@ import { useUnit } from "@/settings";
 import { fontFamily, fontSize, radius, spacing, useColors } from "@/theme";
 import { formatWeight } from "@/units";
 import type { SummaryCard, SummaryHeader } from "@/workout";
-import { targetText } from "@/workout";
+import { exerciseCardLabel, summaryStatLabel, targetText, workoutCompleteLabel } from "@/workout";
 import { routineLabel } from "@/workout/routineLabel";
 import { useSummary } from "@/workout/summaryQueries";
 
@@ -24,9 +24,9 @@ const outcomeLabel: Record<SummaryCard["outcome"], string> = {
 };
 
 /** One big number with its small unit under a label, in the header card. */
-function Stat({ value, unit, label }: { value: string; unit?: string; label: string }) {
+function Stat({ value, unit, label, spokenUnit }: { value: string; unit?: string; label: string; spokenUnit?: string }) {
   return (
-    <View style={{ flex: 1, gap: 2 }}>
+    <View accessible accessibilityLabel={summaryStatLabel(label, value, spokenUnit ?? unit)} style={{ flex: 1, gap: 2 }}>
       <Text tone="onAccent" style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.screen, letterSpacing: -0.7 }}>
         {value}
         {unit ? <Text tone="onAccent" style={{ fontFamily: fontFamily.medium, fontSize: fontSize.small }}>{unit}</Text> : null}
@@ -44,11 +44,17 @@ function HeaderCard({ title, header }: { title: string; header: SummaryHeader })
   return (
     <View style={{ backgroundColor: colors.accent, borderRadius: radius.card, padding: spacing.xl, gap: spacing.lg }}>
       <View style={{ gap: spacing.xs }}>
-        <Text tone="onAccent" style={{ fontFamily: fontFamily.medium, fontSize: fontSize.label }}>
+        <Text
+          tone="onAccent"
+          accessibilityElementsHidden
+          importantForAccessibility="no"
+          style={{ fontFamily: fontFamily.medium, fontSize: fontSize.label }}
+        >
           Workout complete
         </Text>
         <Text
           accessibilityRole="header"
+          accessibilityLabel={workoutCompleteLabel(title)}
           tone="onAccent"
           style={{ fontFamily: fontFamily.bold, fontSize: fontSize.heading, letterSpacing: -0.8 }}
         >
@@ -56,7 +62,7 @@ function HeaderCard({ title, header }: { title: string; header: SummaryHeader })
         </Text>
       </View>
       <View style={{ flexDirection: "row", gap: spacing.sm }}>
-        <Stat value={String(header.durationMinutes)} unit="m" label="Duration" />
+        <Stat value={String(header.durationMinutes)} unit="m" spokenUnit="minutes" label="Duration" />
         <Stat value={String(header.sets)} label="Sets" />
         {header.showTotalReps ? (
           <Stat value={String(header.totalReps)} label="Total reps" />
@@ -72,7 +78,17 @@ function HeaderCard({ title, header }: { title: string; header: SummaryHeader })
 function ExerciseCard({ card, records }: { card: SummaryCard; records: RecordName[] }) {
   const { unit } = useUnit();
   return (
-    <Card style={{ borderRadius: radius.card, gap: spacing.md }}>
+    <Card
+      accessible
+      accessibilityLabel={exerciseCardLabel({
+        name: card.name,
+        outcomeText: outcomeLabel[card.outcome],
+        records,
+        line: card.line,
+        nextText: card.next ? targetText(card.next, unit) : null,
+      })}
+      style={{ borderRadius: radius.card, gap: spacing.md }}
+    >
       <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: spacing.md }}>
         <Text variant="label" style={{ flex: 1, fontSize: fontSize.body }}>
           {card.name}

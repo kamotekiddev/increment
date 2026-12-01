@@ -4,13 +4,13 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Offer button label tests: Go up, Stay and Hold, kg and lb
-- [ ] The Offer announces its position
-- [ ] The Summary reads headline, stats and Done in order
-- [ ] State on both screens is not carried by colour alone
-- [ ] Ticket 01's Offer and Summary gaps are fixed
-- [ ] Lint, typecheck and tests pass
+- [x] Offer button label tests: Go up, Stay and Hold, kg and lb
+- [x] The Offer announces its position
+- [x] The Summary reads headline, stats and Done in order
+- [x] State on both screens is not carried by colour alone
+- [x] Ticket 01's Offer and Summary gaps are fixed
+- [x] Lint, typecheck and tests pass
 
 ## Comments

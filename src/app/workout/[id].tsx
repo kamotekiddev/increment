@@ -23,6 +23,7 @@ import { FinishWorkoutSheet } from "@/workout/FinishWorkoutSheet";
 import { allDonePrompt, finishPrompt, type FinishPrompt } from "@/workout/workoutPromptText";
 import { DiscardWorkoutSheet, type DiscardSheetStep } from "@/workout/DiscardWorkoutSheet";
 import { elapsedText } from "@/workout/elapsedText";
+import { setFieldLabel, setRowLabel, workoutTimeLabel } from "@/workout/a11yLabels";
 import { findInProgressWorkout, useNow } from "@/workout/inProgressQueries";
 import { useWorkoutWakeLock } from "@/workout/useWorkoutWakeLock";
 import { canMarkDone } from "@/workout/markDone";
@@ -342,6 +343,7 @@ export default function LiveWorkoutScreen() {
         <ScreenHeader
           align="center"
           title={workout ? elapsedText(startedAt, now) : ""}
+          titleLabel={workout ? workoutTimeLabel(elapsedText(startedAt, now)) : undefined}
           left={<RoundButton icon="chevron-down" label="Minimize workout" onPress={leave} />}
           right={
             workout ? (
@@ -489,7 +491,6 @@ export default function LiveWorkoutScreen() {
                       borderWidth: borderWidth.outline,
                       borderColor: index === currentSet ? colors.accent : "transparent",
                     }}
-                    accessibilityLabel={index === currentSet ? `Set ${index + 1}, current` : undefined}
                   >
                     <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
                       <Text variant="label" tone={row.done ? "muted" : "ink"} style={{ width: col.set }}>
@@ -503,7 +504,7 @@ export default function LiveWorkoutScreen() {
                       {bodyweight ? null : (
                         <View style={{ ...cellWidth(col.weight), height: minTouch, flexDirection: "row" }}>
                           <NumberField
-                            label={`Set ${index + 1} weight`}
+                            label={setFieldLabel(index + 1, "weight", unit)}
                             keyboardType="decimal-pad"
                             parse={parseWeight}
                             value={weightFieldText(drafts, row, unit)}
@@ -520,7 +521,7 @@ export default function LiveWorkoutScreen() {
                       )}
                       <View style={{ ...cellWidth(col.reps), height: minTouch, flexDirection: "row" }}>
                         <NumberField
-                          label={`Set ${index + 1} reps`}
+                          label={setFieldLabel(index + 1, "reps")}
                           keyboardType="number-pad"
                           parse={parseReps}
                           value={String(row.reps)}
@@ -533,7 +534,15 @@ export default function LiveWorkoutScreen() {
                       </View>
                       <Pressable
                         accessibilityRole="checkbox"
-                        accessibilityLabel={`Set ${index + 1} done`}
+                        accessibilityLabel={setRowLabel({
+                          number: index + 1,
+                          weightText: bodyweight ? null : weightFieldText(drafts, row, unit),
+                          unit,
+                          reps: row.reps,
+                          done: row.done,
+                          current: index === currentSet,
+                        })}
+                        accessibilityHint={blocked ? "Enter a weight first" : undefined}
                         accessibilityState={{ checked: row.done, disabled: blocked }}
                         disabled={blocked}
                         onPress={() => toggle(index)}
