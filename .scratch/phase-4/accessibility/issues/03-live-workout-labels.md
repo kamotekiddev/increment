@@ -4,13 +4,15 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Set row label tests: filled, empty, current, done, kg and lb, singular and plural reps
-- [ ] Weight and reps fields say which set and which field they are
-- [ ] The Rest timer reads time left and does not announce each second
-- [ ] Rest timer buttons are named and at least 44 pt
-- [ ] Ticket 01's live workout gaps are fixed
-- [ ] Lint, typecheck and tests pass
+- [x] Set row label tests: filled, empty, current, done, kg and lb, singular and plural reps
+- [x] Weight and reps fields say which set and which field they are
+- [x] The Rest timer reads time left and does not announce each second
+- [x] Rest timer buttons are named and at least 44 pt
+- [x] Ticket 01's live workout gaps are fixed
+- [x] Lint, typecheck and tests pass
 
 ## Comments
+
+Done: `src/workout/a11yLabels.ts` (tested) feeds the done check ("Set 2, current, 60 kg, 8 reps, done", hint "Enter a weight first" when blocked), the field names (weight adds its unit), the Rest timer (stable label "Rest timer", time left as `accessibilityValue`, read on focus) and the header title (`titleLabel`, whole minutes). The stray "current" label on the non-accessible row View is gone. Touch targets were already 44 or more; no change. Whether VoiceOver or TalkBack re-reads the timer value per tick goes to the phone check.

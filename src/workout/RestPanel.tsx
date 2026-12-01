@@ -5,14 +5,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle } from "react-native-svg";
 
 import { Text } from "@/components";
+import { restTimerValue } from "@/workout/a11yLabels";
 import { fontFamily, fontSize, minTouch, opacity, radius, restPanel, spacing, useColors } from "@/theme";
-
-/** "1:42" as words for a screen reader: "1 minute 42 seconds". */
-function spokenTime(text: string): string {
-  const [m, s] = text.split(":").map(Number);
-  const part = (n: number, unit: string) => (n > 0 ? `${n} ${unit}${n === 1 ? "" : "s"}` : "");
-  return [part(m, "minute"), part(s, "second")].filter(Boolean).join(" ") || "0 seconds";
-}
 
 const R = (restPanel.ring - restPanel.stroke) / 2;
 const CIRCUMFERENCE = 2 * Math.PI * R;
@@ -106,7 +100,8 @@ export function RestPanel({
       <View
         accessible
         accessibilityRole="timer"
-        accessibilityLabel={`Rest, ${spokenTime(text)} left`}
+        accessibilityLabel="Rest timer"
+        accessibilityValue={{ text: restTimerValue(text) }}
         style={{ width: restPanel.ring, height: restPanel.ring, alignItems: "center", justifyContent: "center" }}
       >
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ position: "absolute" }}>
