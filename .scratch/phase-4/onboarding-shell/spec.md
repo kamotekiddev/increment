@@ -1,6 +1,6 @@
 # Onboarding shell and Quick start: spec
 
-**Status:** ready-for-agent
+**Status:** built on `feature/onboarding-shell` (tickets 01 to 03); owner phone check pending (ticket 04)
 
 Phase 4 feature 1 (see `.scratch/phase-4/map.md`). Built on its own branch from `main`. It is the first Phase 4 feature and ends with something usable on a phone: a fresh install shows Welcome once, and Quick start gets the lifter to Today with a plan.
 

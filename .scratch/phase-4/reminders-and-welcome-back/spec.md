@@ -1,6 +1,6 @@
 # Reminders step and Welcome back: spec
 
-**Status:** ready-for-agent
+**Status:** built on `feature/reminders-and-welcome-back` (tickets 01 to 05); owner phone check pending
 
 Phase 4 feature 4 (see `.scratch/phase-4/map.md`). Built on its own branch from `main`, after features 1 to 3 (merged). It ends with something usable on a phone: Start training on Your plan or Quick start opens a Reminders step when the plan has routine days, and "I already have Increment" opens a real Welcome back screen.
 
