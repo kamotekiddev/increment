@@ -24,7 +24,9 @@ export function BottomSheet({ visible, onDismiss, children }: BottomSheetProps) 
     <NativeBottomSheet isPresented={visible} onDismiss={onDismiss} containerColor={colors.bg} contentPadding={0}>
       <RNHostView matchContents={{ vertical: true }}>
         {/* At large text the content can be taller than the screen: it scrolls so every button stays reachable. */}
-        <ScrollView style={{ maxHeight: height * sheetMaxHeightFraction }} contentContainerStyle={{ padding: spacing.xl, gap: spacing.lg }}>
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          style={{ maxHeight: height * sheetMaxHeightFraction }} contentContainerStyle={{ padding: spacing.xl, gap: spacing.lg }}>
           {children}
         </ScrollView>
       </RNHostView>

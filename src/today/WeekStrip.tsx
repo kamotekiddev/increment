@@ -9,14 +9,14 @@ import { borderWidth, fontFamily, radius, size, spacing, useColors } from "@/the
 import type { StripDay } from "./todayState";
 import { stripLabel } from "./todayText";
 
+/** Size of the done tick: bigger than the dot slot, centred on it (overflow is visible). */
+const tickSize = 12;
+
 /**
  * Seven days, Sunday first, each a day name over a date number. Today is filled with the accent
  * (an accent outline on a rest day); a day with a finished workout is tinted; a dot marks a
  * planned day still to do. Not tappable, and a passed planned day has no "missed" look.
  */
-/** Size of the done tick: bigger than the dot slot, centred on it (overflow is visible). */
-const tickSize = 12;
-
 export function WeekStrip({ days, restDay = false }: { days: StripDay[]; restDay?: boolean }) {
   const colors = useColors();
   return (

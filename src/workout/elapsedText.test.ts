@@ -27,7 +27,11 @@ describe("barText", () => {
 
 describe("resumeBarLabel", () => {
   it("adds the routine and time to the action", () => {
-    expect(resumeBarLabel("Push", 0, 0).startsWith("Resume workout in progress, Push, ")).toBe(true);
-    expect(resumeBarLabel("Push", 0, 0)).not.toContain("·");
+    expect(resumeBarLabel("Push", 0, 12 * 60_000 + 34_000)).toBe("Resume workout in progress, Push, Workout time, 12 minutes");
+    expect(resumeBarLabel("Push", 0, 0)).toBe("Resume workout in progress, Push, Workout time, less than a minute");
+  });
+
+  it("does not change within a minute, so the label is not re-read every second", () => {
+    expect(resumeBarLabel("Push", 0, 12 * 60_000 + 1_000)).toBe(resumeBarLabel("Push", 0, 12 * 60_000 + 59_000));
   });
 });

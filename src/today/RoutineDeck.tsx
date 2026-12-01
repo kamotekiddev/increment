@@ -53,6 +53,15 @@ function Deck({ cards, onStart, onTopChange }: DeckProps) {
   const top = index % n;
   useReportTop(cards[top], onTopChange);
 
+  // Swipe and the "Next routine" action both end in a new `top`, so announce from here (not at mount).
+  const shownTop = useRef(top);
+  const topName = cards[top].name;
+  useEffect(() => {
+    if (shownTop.current === top) return;
+    shownTop.current = top;
+    AccessibilityInfo.announceForAccessibility(deckPositionLabel(top + 1, n, topName));
+  }, [top, n, topName]);
+
   // x resets here, in the same frame the new top card is drawn, so the revealed content never
   // drops to opacity 0 for a frame between the fly-off ending and the swap.
   useLayoutEffect(() => {
@@ -89,9 +98,7 @@ function Deck({ cards, onStart, onTopChange }: DeckProps) {
   // 0 at rest, 1 once the top card is dragged revealDistance either way: how far the deck has opened.
   const p = x.interpolate({ inputRange: [-deck.revealDistance, 0, deck.revealDistance], outputRange: [1, 0, 1], extrapolate: "clamp" });
   const next = () => {
-    const to = (top + 1) % n;
-    AccessibilityInfo.announceForAccessibility(deckPositionLabel(to + 1, n, cards[to].name));
-    setIndex(to);
+    setIndex((top + 1) % n);
   };
 
   return (
