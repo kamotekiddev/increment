@@ -4,12 +4,12 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Checking and unchecking a set each request a light tap once
-- [ ] A refused check requests nothing
-- [ ] Confirming a real Finish requests success; the discard branch requests nothing here (its warning is ticket 04)
-- [ ] The all-sets-done Finish prompt follows the same rule
-- [ ] Lint and typecheck pass
+- [x] Checking and unchecking a set each request a light tap once
+- [x] A refused check requests nothing
+- [x] Confirming a real Finish requests success; the discard branch requests nothing here (its warning is ticket 04)
+- [x] The all-sets-done Finish prompt follows the same rule
+- [x] Lint and typecheck pass
 
 ## Comments
