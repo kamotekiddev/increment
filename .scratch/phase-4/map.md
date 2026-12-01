@@ -40,23 +40,14 @@ A skipped Schedule is 3 days, Mon, Wed, Fri. Exercises come from 28 hand-written
 
 **Status:** built on `feature/plan-generator` (tickets 01 to 05, spec `.scratch/phase-4/plan-generator/spec.md`); docs updated; owner phone check pending (ticket 06). Units' Continue opens Your plan, Quick start's plan rows follow the answers, and "I'll build my own routines" saves the unit and flag with no routines and opens Routines. Feature 4 then added the Reminders step after Start training. Owner review pending on the 28 exercise lists (tickets 02 and 03) and the Bodyweight Pull and Legs gaps.
 
-**Canvas conflicts for the owner (the map wins; the canvas is not edited here):**
-- `OnbPlan` shows 6 and 5 exercises per routine; the build gives 4 (Just starting) or 5.
-- `OnbPlan` writes "Upper, Lower" with a comma; the build says Upper/Lower ("An Upper/Lower split, 2 days a week.").
-- `OnbPlan`'s Equipment chip "Full gym + dumbbells": the plan uses the richest level only, so the chip names one level.
-- `OnbPlan`'s info note ("Starting weights are light on purpose. Log your first week and Increment will tell you when to add more.") is wrong, because the plan stores no weights; the build says "Pick your own starting weights. Log your first workout and Increment will tell you when to add more."
-- `OnbQuick` shows 5 exercises per routine and different row text; the build lists the real exercises and 4 (or the generated count).
-- Not on the canvas: the rows have no chevron (the routines do not exist yet), and "I'll build my own routines" opens the empty Routines tab.
+**Canvas (updated 2026-12-01):** `OnbPlan`, `OnbQuick` and the Schedule hint now match the build: 5 exercises per routine (4 for Just starting, with the real exercise names on Quick start), "Upper/Lower", the Equipment chip naming one level, the corrected starting-weights note, no chevrons on the plan rows, "I'll build my own routines" opening the Routines tab, and "Full body A/B" in the 3-day hint.
 
 ### 4 · Reminders step and Welcome back
 The Reminders step comes after Start training when the plan has routine days: Turn on reminders asks the phone's permission once and turns the existing Settings switch on at the chosen time (7:00 AM, 12:00 PM, 6:00 PM preselected, or Other with the phone's time picker); Not now leaves it off. No days (own routines) skips the step. Welcome back, from "I already have Increment", is a new screen (to be drawn on the canvas): a Pro row (checking, unlocked or not found, with Restore purchase for another account), a Restore from a backup file row that reuses the existing restore flow, and Done, which marks onboarding done and opens Today.
 
 **Status:** built on `feature/reminders-and-welcome-back` (tickets 01 to 04, spec `.scratch/phase-4/reminders-and-welcome-back/spec.md`); docs updated (ticket 05); owner phone check pending. Start training on Your plan and Quick start opens the Reminders step when the plan has routine days; "I already have Increment" opens Welcome back. Owner decisions are listed in `docs/decisions.md` ("Open after feature 4").
 
-**Canvas conflicts for the owner (the map wins; the canvas is not edited here):**
-- Reminders and Welcome back are not on the canvas. Draw Welcome back (Pro row with four states, Restore from a backup file row, Done, Back to Welcome) and Reminders (time choices 7:00 AM, 12:00 PM, 6:00 PM, Other; Turn on reminders and Not now), and update Quick start and Your plan so Start training leads to Reminders.
-- The built layouts follow the other onboarding screens (quick-start look, pinned footer); the canvas should match them, or the build changes.
-- The copy on both screens is a first draft for the owner to approve (list in `docs/decisions.md`).
+**Canvas (updated 2026-12-01):** `OnbReminders` (four time choices with Morning, Midday, Evening, Pick a time; Turn on reminders; Not now) and Welcome back (`DataRestore` with Pro found, `DataRestoreNotFound` with Restore purchase; Restore from a backup file row, Done, Back to Welcome) are drawn to match the build. The copy is still a first draft for the owner to approve (list in `docs/decisions.md`). Welcome back's checking, pending and could-not-check Pro states are not drawn.
 
 ### 5 · Accessibility
 A full pass on the first-logged-set path (onboarding, Today, Routines, live workout, Offer, summary): VoiceOver and TalkBack labels, text still fitting at the largest text size, 44 pt targets and 4.5:1 text contrast, checked by hand on both phones. Every other screen gets labels and 44 pt targets only.
@@ -76,4 +67,4 @@ The icon is done (owner, 2026-11-27, see `docs/design-system.md`, Logo and app i
 ## Decisions so far
 - Free routine limit 3, not 2 (extra Phase 3 ticket); it lets push/pull/legs fit. The "Open" note on this in `docs/product.md` is closed.
 - Delete all data does not re-open onboarding. The open item in `docs/decisions.md` is closed.
-- Phase 4 work needs the design canvas updated for: the Schedule hint ("Full body A/B"), a Welcome back screen, and Reminders and Quick start matching the rules above.
+- The design canvas was updated for Phase 4 on 2026-12-01 (Schedule hint, Your plan, Quick start, Reminders, Welcome back).

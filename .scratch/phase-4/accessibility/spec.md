@@ -1,6 +1,6 @@
 # Accessibility: spec
 
-**Status:** ready-for-agent
+**Status:** built on `feature/accessibility` (tickets 01 to 11); owner phone check pending (ticket 11)
 
 Phase 4 feature 5 (see `.scratch/phase-4/map.md`). Built on its own branch from `main`, after features 1 to 4. It ends with something usable on a phone: a lifter using VoiceOver or TalkBack, or the largest text size, can go from install to a first logged set without help.
 

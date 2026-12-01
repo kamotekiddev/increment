@@ -1,6 +1,6 @@
 # Plan generator and Your plan: spec
 
-**Status:** ready-for-agent
+**Status:** built on `feature/plan-generator` (tickets 01 to 05); owner phone check pending (ticket 06)
 
 Phase 4 feature 3 (see `.scratch/phase-4/map.md`). Built on its own branch from `main`, after feature 2 (Questions, PR #40) and the free routine limit ticket (3, resolved). It ends with something usable on a phone: Get started walks the five questions, Your plan shows a split built from the answers, and Start training creates it.
 

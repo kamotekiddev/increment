@@ -1,4 +1,4 @@
-Status: ready-for-agent
+Status: built on `feature/haptics` (tickets 01 to 06); owner phone check pending (ticket 07)
 
 # Haptics (Phase 4, feature 6)
 
