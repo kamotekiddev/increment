@@ -269,6 +269,7 @@ export default function LiveWorkoutScreen() {
       return;
     }
     finishWorkout(Number(idParam));
+    haptic("finishConfirmed");
     // Replaces the live screen, so the last screen's back lands where the workout started.
     // The first Offer opens when anything was Earned, otherwise the summary.
     if (loadOffers(Number(idParam), unit).length > 0) {
@@ -307,6 +308,7 @@ export default function LiveWorkoutScreen() {
     const row = exercise.rows[index];
     const rows = markSetDone(exercise.rows, index, !row.done, unit, exercise.loadType, jumpKg);
     if (rows === exercise.rows) return;
+    haptic("setToggled");
     setDrafts((d) => clearDraft(d, row.setId));
     const exercises = workout.exercises.map((e) => (e === exercise ? { ...e, rows } : e));
     setWorkout({ ...workout, exercises });
