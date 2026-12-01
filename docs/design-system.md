@@ -73,7 +73,7 @@ Feature 5 (spec `.scratch/phase-4/accessibility/spec.md`) applies these rules to
 
 ## Logo and app icon
 
-The mark is **Steps**: three rounded bars rising in equal steps, the shape of progressive overload (owner pick, 2026-11-27). Sources are in `assets/brand/`: `increment-symbol.svg` (accent), `increment-symbol-white.svg`, and `increment-app-icon.svg` (white bars on an accent tile).
+The mark is **Steps**: three rounded bars rising in equal steps, the shape of progressive overload (owner pick, 2026-11-27). Sources are in `assets/brand/`: `increment-symbol.svg` (accent), `increment-symbol-white.svg`, `increment-symbol-dark.svg` (the dark splash mark, `#8F7BFF`), and `increment-app-icon.svg` (white bars on an accent tile).
 
 - Bars sit on a 100 grid: 16 wide, 4 apart, fully rounded (radius 8), sharing a baseline, 24, 40 and 56 tall.
 - The app icon is white bars on accent `#5B3DF5`, bars about 55% of the tile. The Android adaptive foreground keeps them inside the 66 dp safe circle, and the monochrome layer drives Android 13+ themed icons.
@@ -81,5 +81,5 @@ The mark is **Steps**: three rounded bars rising in equal steps, the shape of pr
 - Splash files: `assets/images/splash-icon.png` (light, from `increment-symbol.svg`) and `splash-icon-dark.png` (dark, from `increment-symbol-dark.svg`, the bars in `#8F7BFF`), set in the `expo-splash-screen` entry of `app.json` with a `dark` variant. A Jest test (`src/splash/splash.test.ts`) checks the entry, both backgrounds and the image files.
 - The splash stays up until the root layout (`src/app/_layout.tsx`) hides it, once fonts and the database are ready. It then shows Welcome on a fresh install and Today after onboarding.
 - The app has no dark theme yet. `#2A2250` (dark accent-tint) and `#8F7BFF` (dark accent) are not tokens in `src/theme/tokens.ts`; they exist only in `app.json` and `increment-symbol-dark.svg`. They are the dark counterparts of accent-tint and accent, so the mark-colour rule below holds in dark: the mark sits on the accent-tint or accent family. Add them as dark tokens when dark mode is built.
-- Generated files Expo reads: `assets/images/icon.png`, `android-icon-foreground.png`, `android-icon-background.png`, `android-icon-monochrome.png`, `splash-icon.png`, `favicon.png`, and the iOS layer `assets/expo.icon/Assets/increment-steps.svg`. Re-export them from the brand SVGs when the mark changes.
+- Generated files Expo reads: `assets/images/icon.png`, `android-icon-foreground.png`, `android-icon-background.png`, `android-icon-monochrome.png`, `splash-icon.png`, `splash-icon-dark.png`, `favicon.png`, and the iOS layer `assets/expo.icon/Assets/increment-steps.svg`. Re-export them from the brand SVGs when the mark changes.
 - Don't recolor the bars individually, add a fourth bar, or put the mark on a color other than white, `bg`, `accent-tint` or accent (the dark splash uses the dark counterparts, see above).
