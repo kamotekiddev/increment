@@ -2,9 +2,11 @@ Status: ready-for-agent
 
 # Splash screen (Phase 4, feature 7)
 
+Status: built on `feature/splash-screen` (tickets 01 to 03); owner phone check pending (ticket 04)
+
 ## Problem Statement
 
-When a lifter opens Increment, the phone shows the native splash until fonts and the database are ready. Today that is the white Steps bars on accent `#5B3DF5` with no dark variant and no approved design. The owner has not seen it drawn on the design canvas (there is no `Splash` frame), so nobody has decided whether the plain mark is enough, how it looks in dark mode, or how it hands over to the first screen. Phase 4's gate (install to first logged set in under 3 minutes) starts with this first moment, and it must look finished.
+When a lifter opens Increment, the phone shows the native splash until fonts and the database are ready. Before this feature it was the white Steps bars on accent `#5B3DF5` with no dark variant and no approved design. The owner approved a `Splash` frame on the design canvas (2026-12-01): the plain mark in accent on accent tint, with a dark pair. Phase 4's gate (install to first logged set in under 3 minutes) starts with this first moment, and it must look finished.
 
 ## Solution
 
@@ -36,7 +38,7 @@ The owner designs and approves a `Splash` frame on the design canvas first (tick
 ## Implementation Decisions
 
 - **Gate**: ticket 01 (design the `Splash` frame, 390 × 844, light and dark, in the app's look) is ready-for-human. Ticket 02 (build) stays blocked until the owner ticks approval. Nothing is built before that.
-- **Design inputs**: starting point is the white Steps bars on accent `#5B3DF5` (see Logo and app icon in the design system). The design decides whether the plain mark is enough or a wordmark is added, and how it hands over to Welcome (fresh install) or Today. Mark rules apply: no recolouring individual bars, no fourth bar, and only white, `bg`, `accent-tint` or accent behind or in the mark.
+- **Design inputs**: the approved design is the plain Steps mark in accent `#5B3DF5` on accent tint `#EFEAFF`, with a dark pair (mark `#8F7BFF` on `#2A2250`), no wordmark (see Logo and app icon in the design system). It hands over to Welcome (fresh install) or Today. Mark rules apply: no recolouring individual bars, no fourth bar, and only white, `bg`, `accent-tint` or accent behind or in the mark.
 - **Light and dark**: the splash config gets a light and a dark variant (background colour and image), per the approved frame. The app already follows the system appearance.
 - **Config**: the `expo-splash-screen` plugin entry in the app config is the only configuration surface. It names the background colours, the image files and the image width. Android 12+ uses the system splash with the same mark.
 - **Assets**: the splash image files in the images folder are re-exported from the brand SVGs, following the existing rule that generated files are re-exported when the mark changes. The Android splash mark stays inside the safe circle.
@@ -49,7 +51,7 @@ The owner designs and approves a `Splash` frame on the design canvas first (tick
 
 - **One seam: the app config.** A good test checks external behaviour: what the build will ship. It does not check how the config is produced.
 - The test reads the app config and asserts: the `expo-splash-screen` entry exists; it sets a background colour for light and for dark; every image path it names exists on disk and is a valid PNG of the expected size.
-- Not covered by automation, covered by the owner's phone check on a development build (Expo Go shows the wrong splash): the splash matches the approved frame on iOS and Android, in light and dark, and hands over to Welcome on a fresh install and to Today after, with no white flash and no stuck splash. The checklist goes in ticket 02.
+- Not covered by automation, covered by the owner's phone check on a development build (Expo Go shows the wrong splash): the splash matches the approved frame on iOS and Android, in light and dark, and hands over to Welcome on a fresh install and to Today after, with no white flash and no stuck splash. The checklist is in ticket 04.
 - **Prior art**: pure config and token tests such as the colour contrast test in the theme folder, which lists values and fails when one drops below its floor.
 
 ## Out of Scope
@@ -64,4 +66,4 @@ The owner designs and approves a `Splash` frame on the design canvas first (tick
 
 - This is the last Phase 4 feature. Phase 4's gate (install to first logged set in under 3 minutes) is checked by the owner after it, per the map.
 - The owner phone checks for features 2 to 6 are still pending, so they can run together with this one.
-- Ticket 02 is currently labelled needs-info; it moves to ready-for-agent when ticket 01's approval box is ticked.
+- Ticket 02 is resolved: ticket 01's design was approved and the splash is built.

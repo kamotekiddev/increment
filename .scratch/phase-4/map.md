@@ -71,7 +71,7 @@ Light tap on checking a set, success on rest zero (as now), Finish and Offer Go 
 ### 7 · Splash screen (design, owner approval, then build)
 The icon is done (owner, 2026-11-27, see `docs/design-system.md`, Logo and app icon). The splash was designed on the canvas and approved by the owner (2026-12-01): the plain mark, no wordmark, accent on accent-tint in light and the dark pair in dark. It no longer matches the icon, on purpose. Spec: `.scratch/phase-4/splash-screen/`. Store screenshots, the Play feature graphic and the listing text are Phase 5 (store listings).
 
-**Status:** built on `feature/splash-screen` (tickets 01 to 04, spec `.scratch/phase-4/splash-screen/spec.md`); docs updated (ticket 03); owner phone check pending (ticket 04). Owner decisions are listed in `docs/decisions.md` ("Open after feature 7").
+**Status:** built on `feature/splash-screen` (tickets 01 to 03 built, including docs; spec `.scratch/phase-4/splash-screen/spec.md`); ticket 04 (owner phone check) pending. Owner decisions are listed in `docs/decisions.md` ("Open after feature 7").
 
 ## Decisions so far
 - Free routine limit 3, not 2 (extra Phase 3 ticket); it lets push/pull/legs fit. The "Open" note on this in `docs/product.md` is closed.
