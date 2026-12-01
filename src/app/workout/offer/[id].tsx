@@ -1,7 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Redirect, router, Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useMemo, useRef } from "react";
-import { BackHandler, View } from "react-native";
+import { BackHandler, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button, Text } from "@/components";
@@ -48,10 +48,11 @@ export default function OfferScreen() {
   }
 
   return (
-    <View
-      style={{
-        flex: 1,
-        backgroundColor: colors.bg,
+    <ScrollView
+      style={{ flex: 1, backgroundColor: colors.bg }}
+      // Grows to fill the screen so the buttons sit at the bottom at normal size, and scrolls when text is large.
+      contentContainerStyle={{
+        flexGrow: 1,
         paddingHorizontal: spacing.xl,
         paddingTop: insets.top + spacing.lg,
         paddingBottom: insets.bottom + spacing.lg,
@@ -107,7 +108,7 @@ export default function OfferScreen() {
         </View>
       </View>
 
-      <View style={{ flex: 1, justifyContent: "center", gap: spacing.md }}>
+      <View style={{ flex: 1, justifyContent: "center", gap: spacing.md, paddingVertical: spacing.lg }}>
         <View
           accessible
           accessibilityLabel={nextTimeLabel(offer.current, offer.stepped, unit)}
@@ -133,6 +134,6 @@ export default function OfferScreen() {
         <Button label={goUpLabel(offer.stepped, unit)} large onPress={() => answer(true)} />
         <Button label={stayLabel(offer.current, unit)} variant="outlined" large onPress={() => answer(false)} />
       </View>
-    </View>
+    </ScrollView>
   );
 }

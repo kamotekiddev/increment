@@ -353,7 +353,7 @@ export default function LiveWorkoutScreen() {
                   accessibilityLabel="Finish workout"
                   onPress={onFinish}
                   style={({ pressed }) => ({
-                    height: minTouch,
+                    minHeight: minTouch,
                     paddingHorizontal: spacing.xl,
                     borderRadius: radius.pill,
                     alignItems: "center",
@@ -502,7 +502,7 @@ export default function LiveWorkoutScreen() {
                         </Text>
                       ) : null}
                       {bodyweight ? null : (
-                        <View style={{ ...cellWidth(col.weight), height: minTouch, flexDirection: "row" }}>
+                        <View style={{ ...cellWidth(col.weight), minHeight: minTouch, flexDirection: "row" }}>
                           <NumberField
                             label={setFieldLabel(index + 1, "weight", unit)}
                             keyboardType="decimal-pad"
@@ -519,7 +519,7 @@ export default function LiveWorkoutScreen() {
                           />
                         </View>
                       )}
-                      <View style={{ ...cellWidth(col.reps), height: minTouch, flexDirection: "row" }}>
+                      <View style={{ ...cellWidth(col.reps), minHeight: minTouch, flexDirection: "row" }}>
                         <NumberField
                           label={setFieldLabel(index + 1, "reps")}
                           keyboardType="number-pad"
