@@ -4,9 +4,14 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-human
+**Status:** resolved
 
-- [ ] A `Splash` frame on the canvas (390 × 844) in the app's look.
-- [ ] The owner has approved it. **Ticket 02 does not start before this box is ticked.**
+- [x] A `Splash` frame on the canvas (390 × 844) in the app's look.
+- [x] The owner has approved it. **Ticket 02 does not start before this box is ticked.**
 
 ## Comments
+- Approved by the owner on 2026-12-01. Frames `Splash` and `SplashDark` on the canvas, no wordmark, plain mark centred, 76 pt wide.
+  - Light: background `#EFEAFF` (accent-tint), mark accent `#5B3DF5`.
+  - Dark: background `#2A2250` (dark accent-tint), mark `#8F7BFF` (dark accent).
+  - Hands over to Welcome (fresh install) or Today; no design needed for that. Both use design-system tokens only.
+  - The splash no longer matches the app icon (white on `#5B3DF5`); the Logo and app icon section of `docs/design-system.md` must say so (ticket 03). The Android 12+ system splash takes the same colours.
