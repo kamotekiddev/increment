@@ -237,6 +237,7 @@ export default function LiveWorkoutScreen() {
   function confirmDiscard() {
     restStore.getState().clear();
     discardWorkout(Number(idParam));
+    haptic("discardConfirmed");
     setDiscardStep("closed");
     if (router.canGoBack()) router.back();
     else router.replace("/");
@@ -265,6 +266,7 @@ export default function LiveWorkoutScreen() {
     restStore.getState().clear();
     if (prompt?.kind === "discard") {
       discardWorkout(Number(idParam));
+      haptic("discardConfirmed");
       leave();
       return;
     }
