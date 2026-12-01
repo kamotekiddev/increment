@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Pressable, View } from "react-native";
 
 import { dayPickerCue } from "@/a11y/stateCues";
@@ -18,6 +19,15 @@ export interface DayPickerProps {
 /** Seven round day buttons, Sunday first (Sun Mon Tue …), 46 pt tall. Selected days use the accent fill. */
 export function DayPicker({ value, onToggle, disabled }: DayPickerProps) {
   const colors = useColors();
+  // The day last tapped and whether it was on, so the tick waits for the parent to actually apply the toggle.
+  const tapped = useRef<{ index: number; wasOn: boolean } | null>(null);
+  useEffect(() => {
+    const t = tapped.current;
+    if (t && isDaySet(value, t.index) !== t.wasOn) {
+      tapped.current = null;
+      haptic("choiceChanged");
+    }
+  }, [value]);
   return (
     <View
       role="group"
@@ -35,7 +45,7 @@ export function DayPicker({ value, onToggle, disabled }: DayPickerProps) {
             accessibilityState={{ checked: on, disabled: !!disabled }}
             disabled={disabled}
             onPress={() => {
-              haptic("choiceChanged");
+              tapped.current = { index, wasOn: on };
               onToggle(index);
             }}
             style={{

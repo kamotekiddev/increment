@@ -48,6 +48,19 @@ describe("haptics", () => {
     await new Promise((r) => setTimeout(r, 0));
   });
 
+  it("swallows a non-native thenable that rejects", async () => {
+    const unhandled = jest.fn();
+    process.on("unhandledRejection", unhandled);
+    const thenable = () => ({
+      then: (_ok: (v: unknown) => void, fail: (e: unknown) => void) => fail(new Error("no motor")),
+    });
+    const haptics = createHaptics({ light: thenable, success: thenable, selection: thenable, warning: thenable });
+    expect(() => haptics("restEnded")).not.toThrow();
+    await new Promise((r) => setTimeout(r, 0));
+    process.off("unhandledRejection", unhandled);
+    expect(unhandled).not.toHaveBeenCalled();
+  });
+
   it("swallows a missing adapter", () => {
     expect(() => createHaptics(undefined)("offerGoUp")).not.toThrow();
   });

@@ -43,7 +43,8 @@ export function createHaptics(adapter: HapticsAdapter | undefined): (moment: Hap
   return (moment) => {
     try {
       const result = adapter?.[STRENGTH[moment]]();
-      if (result instanceof Promise) result.catch(() => {});
+      // Promise.resolve also adopts a non-native thenable, so a rejection never goes unhandled.
+      Promise.resolve(result).catch(() => {});
     } catch {
       // A missing motor, a simulator or a failing call is not the lifter's problem.
     }
