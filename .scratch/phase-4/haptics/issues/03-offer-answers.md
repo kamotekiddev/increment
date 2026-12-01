@@ -4,11 +4,11 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Go up requests success once; Stay requests a light tap once
-- [ ] A second tap on the same Offer requests nothing
-- [ ] Navigation to the next Offer or the summary is not delayed
-- [ ] Lint and typecheck pass
+- [x] Go up requests success once; Stay requests a light tap once
+- [x] A second tap on the same Offer requests nothing
+- [x] Navigation to the next Offer or the summary is not delayed
+- [x] Lint and typecheck pass
 
 ## Comments
