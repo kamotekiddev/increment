@@ -5,14 +5,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle } from "react-native-svg";
 
 import { Text } from "@/components";
+import { useReduceMotion } from "@/a11y/useReduceMotion";
+import { restTimerValue } from "@/workout/a11yLabels";
 import { fontFamily, fontSize, minTouch, opacity, radius, restPanel, spacing, useColors } from "@/theme";
-
-/** "1:42" as words for a screen reader: "1 minute 42 seconds". */
-function spokenTime(text: string): string {
-  const [m, s] = text.split(":").map(Number);
-  const part = (n: number, unit: string) => (n > 0 ? `${n} ${unit}${n === 1 ? "" : "s"}` : "");
-  return [part(m, "minute"), part(s, "second")].filter(Boolean).join(" ") || "0 seconds";
-}
 
 const R = (restPanel.ring - restPanel.stroke) / 2;
 const CIRCUMFERENCE = 2 * Math.PI * R;
@@ -75,14 +70,22 @@ export function RestPanel({
   // The ring drains continuously instead of stepping once a second. A change of the end time (+15s, -15s, a new rest)
   // eases to the new fill first, then runs linearly to empty exactly when the rest ends.
   const progress = useSharedValue(fraction);
+  const reduceMotion = useReduceMotion();
   useEffect(() => {
     const remaining = Math.max(0, endsAt - Date.now());
     const target = totalMs > 0 ? Math.min(1, remaining / totalMs) : 0;
+    if (reduceMotion) return; // the effect below steps the ring instead
     progress.value = withSequence(
       withTiming(target, { duration: SETTLE_MS, easing: Easing.out(Easing.quad) }),
       withTiming(0, { duration: Math.max(0, remaining - SETTLE_MS), easing: Easing.linear }),
     );
-  }, [endsAt, totalMs, progress]);
+  }, [endsAt, totalMs, progress, reduceMotion]);
+  // Reduce motion: no settle and no drain. The ring steps to the true fill when the m:ss changes; the m:ss carries the time.
+  useEffect(() => {
+    if (!reduceMotion) return;
+    const remaining = Math.max(0, endsAt - Date.now());
+    progress.set(totalMs > 0 ? Math.min(1, remaining / totalMs) : 0);
+  }, [text, endsAt, totalMs, progress, reduceMotion]);
   const ringProps = useAnimatedProps(() => ({ strokeDashoffset: CIRCUMFERENCE * (1 - progress.value) }));
   return (
     <View
@@ -106,7 +109,8 @@ export function RestPanel({
       <View
         accessible
         accessibilityRole="timer"
-        accessibilityLabel={`Rest, ${spokenTime(text)} left`}
+        accessibilityLabel="Rest timer"
+        accessibilityValue={{ text: restTimerValue(text) }}
         style={{ width: restPanel.ring, height: restPanel.ring, alignItems: "center", justifyContent: "center" }}
       >
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ position: "absolute" }}>

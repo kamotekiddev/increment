@@ -10,7 +10,7 @@ import { formatReminderTime } from "@/settings/reminderTime";
 import { ReminderTimeSheet } from "@/settings/ReminderTimeSheet";
 import { fontSize, lineHeight, onboardingGutter, quickStart, spacing, useColors, yourPlan } from "@/theme";
 
-import { OnboardingFooter, OnboardingTitle } from "./OnboardingParts";
+import { OnboardingFooter, OnboardingTitle, useFooterSpace } from "./OnboardingParts";
 import { ChoiceCard, ChoiceGroup } from "./QuestionParts";
 import { onboardingStore } from "./useOnboarded";
 
@@ -30,6 +30,7 @@ const TIME_CHOICES = [
 export function RemindersScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const footer = useFooterSpace(yourPlan.footerSpace);
   // Closing resets the store's days to 0 before this screen leaves, so keep the days it opened with.
   const [shownDays] = useState(() => onboardingStore.getState().remindersStepDays);
   const [minutes, setMinutes] = useState<number>(DEFAULT_REMINDER_TIME_MIN);
@@ -82,7 +83,7 @@ export function RemindersScreen() {
         contentContainerStyle={{
           paddingTop: Math.max(insets.top, spacing.xl) + spacing.xl,
           paddingHorizontal: onboardingGutter,
-          paddingBottom: yourPlan.footerSpace + insets.bottom,
+          paddingBottom: footer.paddingBottom,
           gap: quickStart.contentGap,
         }}
       >
@@ -114,7 +115,7 @@ export function RemindersScreen() {
         </ChoiceGroup>
       </ScrollView>
 
-      <OnboardingFooter gap={spacing.sm}>
+      <OnboardingFooter gap={spacing.sm} onHeight={footer.onHeight}>
         <Button label="Turn on reminders" large disabled={busy} onPress={() => void turnOn()} />
         <Button label="Not now" variant="secondary" stretch disabled={busy} onPress={notNow} />
       </OnboardingFooter>

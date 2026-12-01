@@ -1,10 +1,15 @@
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { View } from "react-native";
 
+import { stripTickCue } from "@/a11y/stateCues";
 import { Text } from "@/components";
 import { borderWidth, fontFamily, radius, size, spacing, useColors } from "@/theme";
 
 import type { StripDay } from "./todayState";
 import { stripLabel } from "./todayText";
+
+/** Size of the done tick: bigger than the dot slot, centred on it (overflow is visible). */
+const tickSize = 12;
 
 /**
  * Seven days, Sunday first, each a day name over a date number. Today is filled with the accent
@@ -22,6 +27,7 @@ export function WeekStrip({ days, restDay = false }: { days: StripDay[]; restDay
         const filled = day.isToday && !restDay;
         const outlined = day.isToday && restDay;
         const tinted = day.done && !filled;
+        const tick = stripTickCue({ done: day.done, filled });
         const accentText = filled ? "onAccent" : tinted || outlined ? "accent" : "muted";
         return (
           <View
@@ -45,14 +51,21 @@ export function WeekStrip({ days, restDay = false }: { days: StripDay[]; restDay
             <Text variant="label" tone={filled ? "onAccent" : tinted || outlined ? "accent" : "ink"} style={{ fontFamily: fontFamily.bold }}>
               {day.dayNumber}
             </Text>
-            <View
-              style={{
-                width: size.dot,
-                height: size.dot,
-                borderRadius: radius.pill,
-                backgroundColor: day.planned && !day.done ? (filled ? colors.onAccent : colors.iconFaint) : "transparent",
-              }}
-            />
+            <View style={{ width: size.dot, height: size.dot, alignItems: "center", justifyContent: "center" }}>
+              {tick ? (
+                // A tick for a finished day, drawn over the dot's slot so the cell keeps its height.
+                <Ionicons name="checkmark" size={tickSize} color={tick === "onAccent" ? colors.onAccent : colors.accent} />
+              ) : (
+                <View
+                  style={{
+                    width: size.dot,
+                    height: size.dot,
+                    borderRadius: radius.pill,
+                    backgroundColor: day.planned && !day.done ? (filled ? colors.onAccent : colors.iconFaint) : "transparent",
+                  }}
+                />
+              )}
+            </View>
           </View>
         );
       })}

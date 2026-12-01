@@ -9,7 +9,7 @@ import { Segmented } from "@/settings/Segmented";
 import { fontFamily, fontSize, lineHeight, minTouch, onboardingGutter, opacity, quickStart, radius, size, spacing, useColors } from "@/theme";
 import type { Unit } from "@/units";
 
-import { OnboardingFooter, OnboardingTitle } from "./OnboardingParts";
+import { OnboardingFooter, OnboardingTitle, useFooterSpace } from "./OnboardingParts";
 import { answerInstead } from "./questionFlow";
 import { setUnits } from "./questionsDraft";
 import { generatePlan } from "./planGenerator";
@@ -32,6 +32,7 @@ const UNIT_OPTIONS = [
 export function QuickStartScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const footer = useFooterSpace(quickStart.footerSpace + quickStart.alternativeHeight);
   const { draft, answered, update } = useQuestions();
   // Finishing resets the draft before the gate unmounts this screen, so once the lifter commits, keep showing what they saw.
   const [frozen, setFrozen] = useState<{ defaults: ReturnType<typeof quickStartDefaultRows>; planRows: ReturnType<typeof quickStartPlanRows>; unit: Unit; answered: boolean } | null>(null);
@@ -80,7 +81,7 @@ export function QuickStartScreen() {
         contentContainerStyle={{
           paddingTop: Math.max(insets.top, spacing.xl),
           paddingHorizontal: onboardingGutter,
-          paddingBottom: quickStart.footerSpace + insets.bottom + quickStart.alternativeHeight + (error ? quickStart.errorSpace : 0),
+          paddingBottom: footer.paddingBottom,
           gap: quickStart.contentGap,
         }}
       >
@@ -157,6 +158,7 @@ export function QuickStartScreen() {
             <View
               key={row.name}
               accessible
+              accessibilityLabel={row.label}
               style={{
                 flexDirection: "row",
                 alignItems: "center",
@@ -185,7 +187,7 @@ export function QuickStartScreen() {
         </View>
       </ScrollView>
 
-      <OnboardingFooter gap={spacing.sm}>
+      <OnboardingFooter gap={spacing.sm} onHeight={footer.onHeight}>
         {error ? (
           <Text tone="danger" accessibilityRole="alert" style={{ textAlign: "center", fontSize: fontSize.small }}>
             {error}

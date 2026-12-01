@@ -61,6 +61,8 @@ The Reminders step comes after Start training when the plan has routine days: Tu
 ### 5 · Accessibility
 A full pass on the first-logged-set path (onboarding, Today, Routines, live workout, Offer, summary): VoiceOver and TalkBack labels, text still fitting at the largest text size, 44 pt targets and 4.5:1 text contrast, checked by hand on both phones. Every other screen gets labels and 44 pt targets only.
 
+**Status:** built on `feature/accessibility` (tickets 01 to 11, spec `.scratch/phase-4/accessibility/spec.md`); docs updated; owner phone check pending (ticket 11's checklist). Owner decisions are listed in `docs/decisions.md` ("Open after feature 5").
+
 ### 6 · Haptics
 Light tap on checking a set, success on rest zero (as now), Finish and Offer Go up, a light tap on Stay, a selection tick on onboarding and picker choices, a warning on Discard workout and Delete everything. No new setting: the phone's own haptics setting decides.
 

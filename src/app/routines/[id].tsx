@@ -37,7 +37,7 @@ import {
   useRoutineExercises,
 } from "@/routines/routineQueries";
 import type { ExerciseSetup } from "@/routines/routineSetup";
-import { setupSubtitle } from "@/routines/setupText";
+import { exerciseEditLabel, setupSubtitle } from "@/routines/setupText";
 import { fontFamily, fontSize, minTouch, opacity, radius, size, spacing, useColors } from "@/theme";
 import type { OverloadRule } from "@/engine";
 import type { Jumps } from "@/units";
@@ -333,12 +333,12 @@ export default function EditRoutineScreen() {
                         <Pressable
                           key={row.id}
                           accessibilityRole="button"
-                          accessibilityLabel={`Edit ${row.name}`}
+                          accessibilityLabel={exerciseEditLabel(row.name, row)}
                           accessibilityState={{ disabled: readOnly }}
                           disabled={readOnly}
                           onPress={() => setEditing(row)}
                           style={({ pressed }) => ({
-                            height: size.row,
+                            minHeight: size.row,
                             flexDirection: "row",
                             alignItems: "center",
                             gap: spacing.md,
@@ -351,7 +351,7 @@ export default function EditRoutineScreen() {
                         >
                           <ExerciseTile equipment={row.equipment} />
                           <View style={{ flex: 1 }}>
-                            <Text variant="label" style={{ fontSize: fontSize.body }} numberOfLines={1}>
+                            <Text variant="label" style={{ fontSize: fontSize.body }}>
                               {row.name}
                             </Text>
                             <Text variant="caption" tone="muted">

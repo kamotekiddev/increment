@@ -18,11 +18,13 @@ import { scheduleRestNotification } from "@/workout/restNotification";
 import { useRestStore } from "@/workout/restStore";
 import { endedWhileAway, trackAway, type AwayTrace } from "@/workout/restAway";
 import { nextUp, onSetToggled, resolveExpiry, restRemaining, workoutComplete } from "@/workout/restTimer";
+import { setCheckCue, setNumberCue } from "@/a11y/stateCues";
 import { currentSetIndex } from "@/workout/currentSet";
 import { FinishWorkoutSheet } from "@/workout/FinishWorkoutSheet";
 import { allDonePrompt, finishPrompt, type FinishPrompt } from "@/workout/workoutPromptText";
 import { DiscardWorkoutSheet, type DiscardSheetStep } from "@/workout/DiscardWorkoutSheet";
 import { elapsedText } from "@/workout/elapsedText";
+import { setFieldLabel, setRowLabel, workoutTimeLabel } from "@/workout/a11yLabels";
 import { findInProgressWorkout, useNow } from "@/workout/inProgressQueries";
 import { useWorkoutWakeLock } from "@/workout/useWorkoutWakeLock";
 import { canMarkDone } from "@/workout/markDone";
@@ -342,6 +344,7 @@ export default function LiveWorkoutScreen() {
         <ScreenHeader
           align="center"
           title={workout ? elapsedText(startedAt, now) : ""}
+          titleLabel={workout ? workoutTimeLabel(elapsedText(startedAt, now)) : undefined}
           left={<RoundButton icon="chevron-down" label="Minimize workout" onPress={leave} />}
           right={
             workout ? (
@@ -351,7 +354,7 @@ export default function LiveWorkoutScreen() {
                   accessibilityLabel="Finish workout"
                   onPress={onFinish}
                   style={({ pressed }) => ({
-                    height: minTouch,
+                    minHeight: minTouch,
                     paddingHorizontal: spacing.xl,
                     borderRadius: radius.pill,
                     alignItems: "center",
@@ -476,6 +479,7 @@ export default function LiveWorkoutScreen() {
               </View>
               {shownRows.map((row, index) => {
                 const blocked = !row.done && !canMarkDone(row, exercise.loadType);
+                const checkCue = setCheckCue(row.done);
                 return (
                   <View
                     key={row.setId}
@@ -489,10 +493,17 @@ export default function LiveWorkoutScreen() {
                       borderWidth: borderWidth.outline,
                       borderColor: index === currentSet ? colors.accent : "transparent",
                     }}
-                    accessibilityLabel={index === currentSet ? `Set ${index + 1}, current` : undefined}
                   >
                     <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
-                      <Text variant="label" tone={row.done ? "muted" : "ink"} style={{ width: col.set }}>
+                      <Text
+                        variant="label"
+                        tone={row.done ? "muted" : "ink"}
+                        style={{
+                          width: col.set,
+                          ...(setNumberCue(index === currentSet).bold ? { fontFamily: fontFamily.bold } : null),
+                          textDecorationLine: setNumberCue(index === currentSet).underline ? "underline" : "none",
+                        }}
+                      >
                         {index + 1}
                       </Text>
                       {showPreviousSet ? (
@@ -501,9 +512,9 @@ export default function LiveWorkoutScreen() {
                         </Text>
                       ) : null}
                       {bodyweight ? null : (
-                        <View style={{ ...cellWidth(col.weight), height: minTouch, flexDirection: "row" }}>
+                        <View style={{ ...cellWidth(col.weight), minHeight: minTouch, flexDirection: "row" }}>
                           <NumberField
-                            label={`Set ${index + 1} weight`}
+                            label={setFieldLabel(index + 1, "weight", unit)}
                             keyboardType="decimal-pad"
                             parse={parseWeight}
                             value={weightFieldText(drafts, row, unit)}
@@ -518,9 +529,9 @@ export default function LiveWorkoutScreen() {
                           />
                         </View>
                       )}
-                      <View style={{ ...cellWidth(col.reps), height: minTouch, flexDirection: "row" }}>
+                      <View style={{ ...cellWidth(col.reps), minHeight: minTouch, flexDirection: "row" }}>
                         <NumberField
-                          label={`Set ${index + 1} reps`}
+                          label={setFieldLabel(index + 1, "reps")}
                           keyboardType="number-pad"
                           parse={parseReps}
                           value={String(row.reps)}
@@ -533,7 +544,15 @@ export default function LiveWorkoutScreen() {
                       </View>
                       <Pressable
                         accessibilityRole="checkbox"
-                        accessibilityLabel={`Set ${index + 1} done`}
+                        accessibilityLabel={setRowLabel({
+                          number: index + 1,
+                          weightText: bodyweight ? null : weightFieldText(drafts, row, unit),
+                          unit,
+                          reps: row.reps,
+                          done: row.done,
+                          current: index === currentSet,
+                        })}
+                        accessibilityHint={blocked ? "Enter a weight first" : undefined}
                         accessibilityState={{ checked: row.done, disabled: blocked }}
                         disabled={blocked}
                         onPress={() => toggle(index)}
@@ -543,13 +562,13 @@ export default function LiveWorkoutScreen() {
                           borderRadius: radius.pill,
                           alignItems: "center",
                           justifyContent: "center",
-                          backgroundColor: row.done ? colors.accentTint : "transparent",
-                          borderWidth: row.done ? 0 : 1.5,
+                          backgroundColor: checkCue.fill === "accent" ? colors.accent : "transparent",
+                          borderWidth: checkCue.ring ? 1.5 : 0,
                           borderColor: colors.line,
                           opacity: blocked ? opacity.disabled : 1,
                         }}
                       >
-                        <Ionicons name="checkmark" size={20} color={row.done ? colors.accent : colors.iconFaint} />
+                        <Ionicons name="checkmark" size={20} color={checkCue.tick === "onAccent" ? colors.onAccent : colors.iconFaint} />
                       </Pressable>
                     </View>
                   </View>

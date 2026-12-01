@@ -41,3 +41,19 @@ export function emptyMessage({ search, group }: ExerciseFilter): string {
     .join(" ");
   return `No match for ${subject}`;
 }
+
+/** The spoken label of a Library or picker row: name, muscles and equipment, then the routine count or "added". */
+export function exerciseRowLabel({
+  name,
+  meta,
+  routines,
+  added,
+}: {
+  name: string;
+  meta: string;
+  routines: number;
+  added: boolean;
+}): string {
+  const tail = added ? "added" : routines > 0 ? routineCountLabel(routines) : "";
+  return [name, meta, tail].filter(Boolean).join(", ");
+}

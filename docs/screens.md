@@ -3,6 +3,8 @@
 All screens are designed on the [design canvas](https://claude.ai/artifact/Ny2LFGjeieuBmcCGHeGb7e), grouped into rows by flow. Each frame is 390 × 844.
 
 ## 1 · Onboarding
+
+> Feature 5 (accessibility) added spoken labels, roles, selected state, large-text fixes and second cues to these screens (the day picker names full days; Skip has a hint; Your plan and Quick start rows come from one label builder). Not run on a phone yet (owner check).
 | Screen | Notes |
 |---|---|
 | Welcome | Start, or "I already have Increment" → Welcome back. Built (feature 1, ticket 02; route `/welcome`, frame `OnbWelcome`): hero illustration, "Lift a little more every week", one line of body, **Get started** and **I already have Increment**. It sits outside the tabs (no tab bar, no in-progress bar) and is the root of the stack, so Android back leaves the app. A fresh install opens on it until onboarding is done; an install that is onboarded never sees it. Get started opens Goal (feature 2). "I already have Increment" opens Welcome back (feature 4). Not run on a phone yet (owner check) |
@@ -17,6 +19,8 @@ All screens are designed on the [design canvas](https://claude.ai/artifact/Ny2LF
 | Welcome back | Built (feature 4, tickets 01 and 03; route `/welcome-back`, no canvas frame yet): outside the tabs, no in-progress bar, opened by "I already have Increment". "Welcome back", one muted line ("Bring your data back to this phone, or go straight to Today."), a Pro row, a **Restore from a backup file** row ("Your workouts, routines and settings") and, pinned, **Done** and **Back to Welcome**. The Pro row asks the phone's store as soon as the screen opens and has five states: checking (spinner, "Checking for Increment Pro" / "This only takes a moment."), found (check on an accent tile, "Increment Pro found" / "Pro is unlocked on this phone."), pending ("Your purchase is still processing" / "Pro unlocks when the store confirms it. Try Restore purchase again in a moment."), not found ("No Increment Pro found" / "Signed in with another account? Try Restore purchase.") and could not check ("Couldn't check for Pro" / "Check your connection, then try Restore purchase."), the last three with a **Restore purchase** button that runs the check again and shows checking until the store answers. The row is one announced element and its change is read out politely. A pending payment has its own state ("Your purchase is still processing", with Restore purchase to check again). The Restore row runs the existing restore flow unchanged (file picker, then the Restore a backup preview); a successful restore marks onboarding done and opens Today, and cancelling the picker or the preview returns here with nothing saved. **Done** sets the onboarded flag and nothing else (no unit, routines or reminders) and opens Today, so recovering Pro alone is a complete path; there is no Reminders step on this path. Back to Welcome and Android Back return to Welcome. The copy is a first draft for the owner to approve. Not run on a phone yet (owner check) |
 
 ## 2 · Train
+
+> Feature 5 (accessibility) added spoken labels, roles, selected state, large-text fixes and second cues to these screens (Today cards say their position and Start button; the set row, Rest timer, Offer and Summary read from pure label builders; the Offer scrolls and the Summary stats stack at large text). Not run on a phone yet (owner check).
 | Screen | Notes |
 |---|---|
 | Today | Date line ("Thursday, 12 Nov") above the title, then the week strip (Sun to Sat, day name over date number: today filled accent, a day with a finished workout tinted accent, a dot = planned and not done; not tappable, no "missed" styling) and a swipeable deck of accent "hero" cards, one per Routine planned today: caption (TODAY), the Routine name in large type, "N exercises" and a white Start workout pill. Swipe the top card sideways to send it to the back and see the next; dots and "1 of 2 · swipe" show under the deck, and a single card is a plain card with no deck or swipe. Routines still to do come first, in Routines-tab order, then Done ones. A finished Routine is a white card with a Done check (FINISHED), the Routine in progress is a white card reading In progress (RUNNING), neither has a button. Under the dots row, a "Today: <Routine>" header ("N exercises" muted on the right) and a white card with the top Routine's first 3 exercises, Targets and "+ N more" (or "No exercises yet"); it follows the deck when swiped, also for a Done Routine, and has no button. A workout belongs to the day it was started. A round Settings gear at the top right opens Settings |
@@ -31,6 +35,8 @@ All screens are designed on the [design canvas](https://claude.ai/artifact/Ny2LF
 | Today, no days set | Routines exist but none has days. Title "Today" and the strip, then a white card with a lavender calendar tile, "No training days set", "Pick the days you train and Today will plan your week." and a Plan your week button that opens the Routines tab |
 
 ## 3 · Routines
+
+> Feature 5 (accessibility) added spoken labels, roles, selected state, large-text fixes and second cues to these screens (rows read name, days and exercise count, and say when locked; sheets announce their title; names wrap). Not run on a phone yet (owner check).
 | Screen | Notes |
 |---|---|
 | Routines | List with the free-limit counter |

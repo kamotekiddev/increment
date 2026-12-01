@@ -43,7 +43,6 @@ export function Button({ label, variant = "primary", large = false, stretch = fa
       {...rest}
       style={({ pressed }) => ({
         minHeight: height,
-        height: fullWidth ? height : undefined,
         alignSelf: fullWidth ? "stretch" : "flex-start",
         justifyContent: "center",
         alignItems: "center",

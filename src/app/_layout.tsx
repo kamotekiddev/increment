@@ -9,8 +9,9 @@ import { useFonts } from "expo-font";
 import { router, Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
-import { AppState, View } from "react-native";
+import { AppState, Platform, View } from "react-native";
 
+import { useReduceMotion } from "@/a11y/useReduceMotion";
 import { scheduleAutoBackup } from "@/backup/autoBackupRun";
 import { Text } from "@/components";
 import { loadOnboardedOnce, takeRoutinesLanding, useOnboarded, useRemindersStepOpen } from "@/onboarding";
@@ -106,6 +107,9 @@ export default function RootLayout() {
 function RootStack() {
   const onboarded = useOnboarded();
   const remindersStepOpen = useRemindersStepOpen();
+  // iOS follows the system Reduce Motion setting for stack transitions on its own. Android's slide is not known to follow it
+  // (to confirm on the phone, ticket 11), so with reduce motion on every Android transition is dropped.
+  const reduceMotion = useReduceMotion();
   // Start training sets the flag first, so the Reminders step is not part of the Welcome stack: it sits next to the tabs, opens once they are mounted and
   // closes itself (Turn on reminders or Not now).
   useEffect(() => {
@@ -117,7 +121,7 @@ function RootStack() {
     if (onboarded && takeRoutinesLanding()) router.navigate("/routines");
   }, [onboarded]);
   return (
-    <Stack screenOptions={{ headerShown: false }}>
+    <Stack screenOptions={{ headerShown: false, ...(Platform.OS === "android" && reduceMotion ? { animation: "none" as const } : null) }}>
       {/* Welcome until onboarding is done, then the tabs. Each guard removes the other side from the history, so the
           back button never reaches an empty app. The tabs come first, so a modal declared below never becomes the first screen. */}
       <Stack.Protected guard={onboarded}>

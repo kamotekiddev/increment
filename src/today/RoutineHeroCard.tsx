@@ -2,10 +2,10 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { Pressable, View } from "react-native";
 
 import { Text } from "@/components";
-import { opacity, radius, size, spacing, useColors } from "@/theme";
+import { minTouch, opacity, radius, size, spacing, useColors } from "@/theme";
 
 import type { TodayCard } from "./todayState";
-import { exerciseCountText } from "./todayText";
+import { exerciseCountText, heroCardLabel } from "./todayText";
 
 const CAPTION: Record<TodayCard["status"], string> = { start: "TODAY", done: "FINISHED", inProgress: "RUNNING" };
 
@@ -14,7 +14,21 @@ const CAPTION: Record<TodayCard["status"], string> = { start: "TODAY", done: "FI
  * progress are white cards with the name in ink and no button. `fill` stretches it to its parent's
  * height (inside the deck) and pins the Start pill to the bottom.
  */
-export function RoutineHeroCard({ card, onStart, fill }: { card: TodayCard; onStart: () => void; fill?: boolean }) {
+export function RoutineHeroCard({
+  card,
+  onStart,
+  fill,
+  deckPosition,
+  onNext,
+}: {
+  card: TodayCard;
+  onStart: () => void;
+  fill?: boolean;
+  /** Set inside a deck: read as "Routine N of M". */
+  deckPosition?: { position: number; total: number };
+  /** Set inside a deck: the screen reader action that moves to the next Routine. */
+  onNext?: () => void;
+}) {
   const colors = useColors();
   const live = card.status === "start";
   return (
@@ -27,7 +41,13 @@ export function RoutineHeroCard({ card, onStart, fill }: { card: TodayCard; onSt
         ...(fill ? { height: "100%", justifyContent: "space-between" } : null),
       }}
     >
-      <View style={{ gap: spacing.xs }}>
+      <View
+        accessible
+        accessibilityLabel={heroCardLabel(card, deckPosition)}
+        accessibilityActions={onNext ? [{ name: "next", label: "Next routine" }] : undefined}
+        onAccessibilityAction={onNext}
+        style={{ gap: spacing.xs }}
+      >
         <Text variant="caption" tone={live ? "onAccent" : "muted"} style={live ? { opacity: opacity.onAccentSoft } : null}>
           {CAPTION[card.status]}
         </Text>
@@ -46,6 +66,7 @@ export function RoutineHeroCard({ card, onStart, fill }: { card: TodayCard; onSt
           style={({ pressed }) => ({
             backgroundColor: colors.onAccent,
             borderRadius: radius.pill,
+            minHeight: minTouch,
             paddingVertical: spacing.md,
             alignItems: "center",
             flexDirection: "row",

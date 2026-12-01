@@ -25,7 +25,7 @@ function UnitSquare({ unit, title, plate, selected, onPress }: { unit: Unit; tit
       onPress={onPress}
       style={({ pressed }) => ({
         flex: 1,
-        height: question.unitHeight,
+        minHeight: question.unitHeight,
         borderRadius: question.unitCorner,
         padding: question.unitPad,
         gap: question.unitTextGap,

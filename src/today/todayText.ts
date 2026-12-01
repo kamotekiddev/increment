@@ -44,3 +44,29 @@ export function exerciseCountText(count: number): string {
 export function previewTitle(routineName: string): string {
   return `Today: ${routineName}`;
 }
+
+/** "Routine 2 of 3, Pull". */
+export function deckPositionLabel(position: number, total: number, name: string): string {
+  return `Routine ${position} of ${total}, ${name}`;
+}
+
+const STATUS_WORD = { start: "today", done: "finished", inProgress: "in progress" } as const;
+
+/** The spoken text of a Today card: the position when in a deck, name, exercise count, status. */
+export function heroCardLabel(
+  card: { name: string; exerciseCount: number; status: keyof typeof STATUS_WORD },
+  deckPosition?: { position: number; total: number },
+): string {
+  const name = deckPosition ? deckPositionLabel(deckPosition.position, deckPosition.total, card.name) : card.name;
+  return `${name}, ${exerciseCountText(card.exerciseCount)}, ${STATUS_WORD[card.status]}`;
+}
+
+/** A preview row as one phrase: "Bench press, 65 kg" (just the name when there is no Target yet). */
+export function previewRowLabel(name: string, targetText: string): string {
+  return targetText ? `${name}, ${targetText}` : name;
+}
+
+/** A header row's title and its detail as one phrase: "Today: Push, 5 exercises". */
+export function previewHeaderLabel(title: string, detail: string): string {
+  return `${title}, ${detail}`;
+}

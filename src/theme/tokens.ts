@@ -70,6 +70,12 @@ export const fontSize = {
   numeral: 40,
 } as const;
 
+/** The system font scale from which side-by-side stat groups stack (Summary header). Text itself always scales. */
+export const largeTextScale = 1.3;
+
+/** The most of the screen height a bottom sheet may take before its content scrolls. */
+export const sheetMaxHeightFraction = 0.9;
+
 /** Fixed heights and widths of controls and rows, in points. */
 export const size = {
   round: 48,
@@ -316,8 +322,6 @@ export const quickStart = {
   footerSpace: 120,
   /** Room for the "Answer the questions instead" link under Start training (it reaches a 44 pt target). */
   alternativeHeight: 44,
-  /** Extra room under the plan rows for the error line that grows the pinned footer upward. */
-  errorSpace: 28,
   titleTracking: -0.9,
   /** Gap between the blocks of the screen. */
   contentGap: 14,

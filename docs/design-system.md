@@ -61,6 +61,16 @@ Line heights that a component sets itself come from `lineHeight` in `src/theme` 
 - **Welcome and Quick start** (the onboarding screens): both use a `onboardingGutter` (20 pt) side margin and a pinned footer of buttons (`OnboardingFooter`) under it, with the big heading in one shared style (`OnboardingTitle`). Welcome's hero illustration (a `welcomeHero.corner` box holding an accent disc, a faint ring and two floating cards) takes its sizes, paddings, tracking and card shadow (`shadowOpacity`, `shadowRadius`, `shadowOffsetY`, `shadowElevation`) from `welcomeHero` in `src/theme`. Quick start takes its sparkle tile, row heights, day badge, half-point text sizes, gaps and footer space from `quickStart`.
 - Touch targets are at least 44 pt.
 
+## Accessibility
+
+Feature 5 (spec `.scratch/phase-4/accessibility/spec.md`) applies these rules to the first-logged-set path; every other screen has labels and 44 pt targets only.
+- **Contrast.** Text is at least 4.5:1 on the background it sits on, icons and large text at least 3:1. `src/theme/contrast.test.ts` lists every text colour with each background it is used on and fails if a token drops below its floor. Disabled text (drawn at `opacity.disabled`) is exempt and not listed.
+- **Targets.** At least `minTouch` (44 pt). A control drawn smaller reaches it with a hit area (`hitSlop`), not by growing the design.
+- **Large text.** Text keeps scaling with the phone's setting; nothing is capped. Buttons, rows, fields and tabs use `minHeight`, never a fixed height, and names wrap instead of cutting to one line. A pinned footer's space is the larger of the designed value and its measured height. Layout that must change at large sizes reads `isLargeText` (font scale 1.3 and up, `src/theme/largeText.ts`), and `BottomSheet` content scrolls past `sheetMaxHeightFraction` (90%) of the screen height.
+- **Spoken labels** that include data come from pure, tested builders (set row, Rest timer, Offer, routine and plan rows, days, exercise rows); a screen only passes data to them. Each choice announces its role and selected state, and each screen title is a header.
+- **Reduce motion** is read live by `useReduceMotion` (`src/a11y/useReduceMotion.ts`). With it on, the Today deck snaps back, the Rest ring steps instead of animating, and Android screen transitions are switched off.
+- **No state by colour alone.** A second cue is always drawn (rules in `src/a11y/stateCues.ts`): a done set is a solid accent circle with a white tick, the current set number is bold and underlined, a selected day label is underlined, and a finished day in the week strip has a tick.
+
 ## Logo and app icon
 
 The mark is **Steps**: three rounded bars rising in equal steps, the shape of progressive overload (owner pick, 2026-11-27). Sources are in `assets/brand/`: `increment-symbol.svg` (accent), `increment-symbol-white.svg`, and `increment-app-icon.svg` (white bars on an accent tile).

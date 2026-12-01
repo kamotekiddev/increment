@@ -28,6 +28,8 @@ export function PromptHeader({ icon, tone = "accent", title, body, emphasis }: P
   return (
     <View style={{ alignItems: "center", gap: spacing.md, paddingTop: spacing.md }}>
       <View
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
         style={{
           width: 60,
           height: 60,
@@ -39,7 +41,7 @@ export function PromptHeader({ icon, tone = "accent", title, body, emphasis }: P
       >
         <Ionicons name={icon} size={28} color={iconColor} />
       </View>
-      <Text variant="title" style={{ fontSize: fontSize.titleLg, textAlign: "center" }}>
+      <Text variant="title" accessibilityRole="header" style={{ fontSize: fontSize.titleLg, textAlign: "center" }}>
         {title}
       </Text>
       <Text tone="muted" style={{ textAlign: "center" }}>

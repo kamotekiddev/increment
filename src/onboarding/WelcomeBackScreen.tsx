@@ -1,13 +1,13 @@
 import { router } from "expo-router";
-import { View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useRestorePicker } from "@/backup/RestoreCard";
 import { DataRow } from "@/backup/DataRow";
 import { Button, Card, Text } from "@/components";
-import { fontSize, lineHeight, onboardingGutter, radius, spacing, useColors } from "@/theme";
+import { fontSize, lineHeight, onboardingGutter, radius, spacing, useColors, yourPlan } from "@/theme";
 
-import { OnboardingFooter, OnboardingTitle } from "./OnboardingParts";
+import { OnboardingFooter, OnboardingTitle, useFooterSpace } from "./OnboardingParts";
 import { WelcomeBackProRow } from "./WelcomeBackProRow";
 import { onboardingStore } from "./useOnboarded";
 
@@ -21,10 +21,18 @@ export function WelcomeBackScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { pick, sheet } = useRestorePicker();
+  const footer = useFooterSpace(yourPlan.footerSpace);
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <View style={{ paddingTop: Math.max(insets.top, spacing.xl), paddingHorizontal: onboardingGutter, gap: spacing.lg }}>
+      <ScrollView
+        contentContainerStyle={{
+          paddingTop: Math.max(insets.top, spacing.xl),
+          paddingHorizontal: onboardingGutter,
+          paddingBottom: footer.paddingBottom,
+          gap: spacing.lg,
+        }}
+      >
         <View style={{ gap: spacing.snug, paddingHorizontal: spacing.xs }}>
           <OnboardingTitle look="quickStart">Welcome back</OnboardingTitle>
           <Text tone="muted" style={{ fontSize: fontSize.body, lineHeight: lineHeight.action }}>
@@ -35,8 +43,8 @@ export function WelcomeBackScreen() {
         <Card style={{ borderRadius: radius.card, paddingVertical: 0 }}>
           <DataRow icon="download-outline" title="Restore from a backup file" subtitle="Your workouts, routines and settings" onPress={pick} />
         </Card>
-      </View>
-      <OnboardingFooter gap={spacing.snug}>
+      </ScrollView>
+      <OnboardingFooter gap={spacing.snug} onHeight={footer.onHeight}>
         <Button label="Done" large onPress={() => onboardingStore.getState().finish()} />
         <Button label="Back to Welcome" variant="secondary" large onPress={() => (router.canGoBack() ? router.back() : router.replace("/welcome"))} />
       </OnboardingFooter>

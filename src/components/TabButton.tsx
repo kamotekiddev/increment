@@ -20,7 +20,7 @@ export function TabButton({ icon, label, isFocused, ...props }: TabButtonProps) 
     <Pressable {...props} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected: !!isFocused }}>
       <View
         style={{
-          height: minTouch,
+          minHeight: minTouch,
           flexDirection: "row",
           alignItems: "center",
           gap: spacing.xs,

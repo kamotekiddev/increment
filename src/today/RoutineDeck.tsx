@@ -1,9 +1,11 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, PanResponder, View } from "react-native";
 
+import { useReduceMotion } from "@/a11y/useReduceMotion";
 import { Text } from "@/components";
 import { deck, radius, size, spacing, useColors } from "@/theme";
 
+import { deckPositionLabel } from "./todayText";
 import { RoutineHeroCard } from "./RoutineHeroCard";
 import type { TodayCard } from "./todayState";
 
@@ -46,22 +48,19 @@ function Deck({ cards, onStart, onTopChange }: DeckProps) {
   const colors = useColors();
   const [x] = useState(() => new Animated.Value(0));
   const [index, setIndex] = useState(0);
-  const [reduceMotion, setReduceMotion] = useState(false);
+  const reduceMotion = useReduceMotion();
   const n = cards.length;
   const top = index % n;
   useReportTop(cards[top], onTopChange);
 
+  // Swipe and the "Next routine" action both end in a new `top`, so announce from here (not at mount).
+  const shownTop = useRef(top);
+  const topName = cards[top].name;
   useEffect(() => {
-    let live = true;
-    AccessibilityInfo.isReduceMotionEnabled().then((on) => {
-      if (live) setReduceMotion(on);
-    });
-    const sub = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduceMotion);
-    return () => {
-      live = false;
-      sub.remove();
-    };
-  }, []);
+    if (shownTop.current === top) return;
+    shownTop.current = top;
+    AccessibilityInfo.announceForAccessibility(deckPositionLabel(top + 1, n, topName));
+  }, [top, n, topName]);
 
   // x resets here, in the same frame the new top card is drawn, so the revealed content never
   // drops to opacity 0 for a frame between the fly-off ending and the swap.
@@ -82,7 +81,9 @@ function Deck({ cards, onStart, onTopChange }: DeckProps) {
               useNativeDriver: false,
             }).start(() => setIndex((i) => (i + 1) % n));
           } else {
-            Animated.spring(x, { toValue: 0, useNativeDriver: false }).start();
+            // Reduce motion: snap back instead of springing.
+            if (reduceMotion) x.setValue(0);
+            else Animated.spring(x, { toValue: 0, useNativeDriver: false }).start();
           }
         },
       }),
@@ -96,13 +97,13 @@ function Deck({ cards, onStart, onTopChange }: DeckProps) {
   });
   // 0 at rest, 1 once the top card is dragged revealDistance either way: how far the deck has opened.
   const p = x.interpolate({ inputRange: [-deck.revealDistance, 0, deck.revealDistance], outputRange: [1, 0, 1], extrapolate: "clamp" });
-  const next = () => setIndex((i) => (i + 1) % n);
+  const next = () => {
+    setIndex((i) => (i + 1) % n);
+  };
 
   return (
     <View style={{ gap: spacing.md }}>
       <View
-        accessibilityActions={[{ name: "next", label: "Next routine" }]}
-        onAccessibilityAction={next}
         style={{ height: deck.cardHeight + deck.offset * 2 }}
       >
         {order
@@ -114,7 +115,7 @@ function Deck({ cards, onStart, onTopChange }: DeckProps) {
               return (
                 <Animated.View key={card.routineId} {...pan.panHandlers} style={[base, { transform: [{ translateX: x }, { rotate }] }]}>
                   <Animated.View style={{ flex: 1, opacity: 1 }}>
-                    <RoutineHeroCard card={card} onStart={() => onStart(card)} fill />
+                    <RoutineHeroCard card={card} onStart={() => onStart(card)} fill deckPosition={{ position: top + 1, total: n }} onNext={next} />
                   </Animated.View>
                 </Animated.View>
               );
@@ -143,10 +144,8 @@ function Deck({ cards, onStart, onTopChange }: DeckProps) {
           })}
       </View>
       <View
-        accessible
-        accessibilityLabel={`Routine ${top + 1} of ${n}, ${cards[top].name}`}
-        accessibilityActions={[{ name: "next", label: "Next routine" }]}
-        onAccessibilityAction={next}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
         style={{ flexDirection: "row", justifyContent: "center", alignItems: "center", gap: spacing.sm }}
       >
         {cards.map((card, i) => (
