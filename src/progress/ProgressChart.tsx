@@ -111,7 +111,9 @@ export function ProgressChart({
               onPress={() => setMetric(t.metric)}
               style={({ pressed }) => ({
                 flex: 1,
+                minHeight: minTouch,
                 alignItems: "center",
+                justifyContent: "center",
                 paddingVertical: spacing.sm,
                 borderRadius: radius.pill,
                 backgroundColor: on ? colors.accent : chart.clear,
@@ -188,6 +190,8 @@ export function ProgressChart({
           accessibilityLabel={`Range: ${rangeLabel}. Tap to change.`}
           onPress={() => setRangeOpen(true)}
           style={({ pressed }) => ({
+            minHeight: minTouch,
+            justifyContent: "center",
             paddingHorizontal: spacing.md,
             paddingVertical: spacing.sm,
             borderRadius: radius.pill,

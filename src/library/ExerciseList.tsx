@@ -6,7 +6,7 @@ import { Text } from "@/components";
 import { ExerciseTile } from "@/routines/ExerciseTile";
 import { fontFamily, fontSize, opacity, radius, size, spacing, useColors } from "@/theme";
 
-import { routineCountLabel } from "./browseState";
+import { exerciseRowLabel, routineCountLabel } from "./browseState";
 import { exerciseMeta } from "./exerciseMeta";
 import type { ExerciseSummary } from "./filterExercises";
 
@@ -73,6 +73,7 @@ export function ExerciseList<T extends ExerciseSummary = ExerciseSummary>({
             >
               <Pressable
                 accessibilityRole="button"
+                accessibilityLabel={exerciseRowLabel({ name: item.name, meta: exerciseMeta({ muscles: item.muscles, equipment: item.equipment ?? "" }), routines: 0, added })}
                 accessibilityState={{ disabled: added }}
                 disabled={added}
                 onPress={() => onSelect(item)}
@@ -123,6 +124,7 @@ export function ExerciseList<T extends ExerciseSummary = ExerciseSummary>({
         return (
           <Pressable
             accessibilityRole="button"
+            accessibilityLabel={exerciseRowLabel({ name: item.name, meta: exerciseMeta({ muscles: item.muscles, equipment: item.equipment ?? "" }), routines, added })}
             accessibilityState={{ disabled: added }}
             disabled={added}
             onPress={() => onSelect(item)}

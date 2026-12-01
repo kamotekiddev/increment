@@ -6,7 +6,7 @@ import { Alert, Platform, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button, RoundButton, Text } from "@/components";
-import { fontFamily, fontSize, lineHeight, opacity, radius, size, spacing, useColors } from "@/theme";
+import { fontFamily, fontSize, lineHeight, minTouch, opacity, radius, size, spacing, useColors } from "@/theme";
 
 import { contentFingerprint } from "./autoBackupText";
 import { writeLastBackupHash } from "./autoBackupSettings";
@@ -162,7 +162,7 @@ export function BackupReadyScreen() {
         ) : (
           <Button label="Save or share file" icon="share-outline" large disabled={busy} onPress={onShare} />
         )}
-        <Pressable accessibilityRole="button" onPress={close} style={({ pressed }) => ({ height: size.tile, justifyContent: "center", opacity: pressed ? opacity.pressed : 1 })}>
+        <Pressable accessibilityRole="button" onPress={close} style={({ pressed }) => ({ height: minTouch, justifyContent: "center", opacity: pressed ? opacity.pressed : 1 })}>
           <Text tone="muted" style={{ fontSize: fontSize.label, fontFamily: fontFamily.medium }}>
             Done
           </Text>

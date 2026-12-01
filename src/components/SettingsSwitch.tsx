@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
 import { Animated, Platform, Pressable, Switch, View } from "react-native";
 
-import { size, useColors } from "@/theme";
+import { minTouch, size, useColors } from "@/theme";
 
 type SettingsSwitchProps = {
   value: boolean;
   onValueChange: (value: boolean) => void;
   accessibilityLabel: string;
 };
+
+/** The track is 31 high; vertical hit slop takes the Android switch to `minTouch`. */
+const SWITCH_SLOP = { top: (minTouch - size.switchTrackHeight) / 2, bottom: (minTouch - size.switchTrackHeight) / 2 } as const;
 
 const TRAVEL = size.switchTrackWidth - size.switchThumb - size.switchInset * 2;
 
@@ -25,6 +28,7 @@ function AndroidSwitch({ value, onValueChange, accessibilityLabel }: SettingsSwi
       accessibilityRole="switch"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ checked: value }}
+      hitSlop={SWITCH_SLOP}
       onPress={() => onValueChange(!value)}
       style={{
         width: size.switchTrackWidth,
