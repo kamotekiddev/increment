@@ -1,96 +1,175 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Pressable, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { Animated, PanResponder, useWindowDimensions, View } from "react-native";
 
 import { Text } from "@/components";
-import { fontSize, minTouch, opacity, radius, size, spacing, useColors } from "@/theme";
+import { fontFamily, fontSize, lineHeight, minTouch, radius, routinePage, useColors } from "@/theme";
 
 import { canMoveExercise } from "./canMoveExercise";
-import { ExerciseTile } from "./ExerciseTile";
-import type { RoutineExerciseItem } from "./routineQueries";
+import type { ExerciseSetup } from "./routineSetup";
 import { setupSubtitle } from "./setupText";
 
-export interface ReorderListProps {
-  rows: readonly RoutineExerciseItem[];
-  onMove: (index: number, direction: "up" | "down") => void;
+export interface ReorderRow extends ExerciseSetup {
+  key: string;
+  name: string;
 }
 
-/** Exercise cards with up and down buttons (44 pt). No tap-to-edit while reordering. */
-export function ReorderList({ rows, onMove }: ReorderListProps) {
+export interface ReorderListProps {
+  rows: readonly ReorderRow[];
+  /** Moves the row at `from` to `to` (drag end, or the screen reader's move up / move down). */
+  onMove: (from: number, to: number) => void;
+  /** Tells the page to stop scrolling while a row is held. */
+  onDragging?: (dragging: boolean) => void;
+}
+
+
+/**
+ * Exercises in one white card, each with a handle to drag. The held row follows the finger and the others slide out
+ * of its way; letting go calls `onMove` once. A screen reader moves a row with its Move up / Move down actions.
+ */
+export function ReorderList({ rows, onMove, onDragging }: ReorderListProps) {
   const colors = useColors();
+  const [drag, setDrag] = useState<{ from: number; to: number } | null>(null);
+  const [dy] = useState(() => new Animated.Value(0));
+  // Every row has one height, so a drag can tell where it lands; it grows with the system text size so names can wrap.
+  const { fontScale } = useWindowDimensions();
+  const H = Math.round(routinePage.reorderRow * Math.max(1, fontScale));
   return (
-    <View style={{ gap: spacing.sm }}>
+    <View accessibilityLabel="Exercise order" style={{ paddingLeft: routinePage.side, paddingRight: 12, borderRadius: radius.panel, backgroundColor: colors.card }}>
       {rows.map((row, index) => (
-        <View
-          key={row.id}
-          style={{
-            minHeight: size.row,
-            flexDirection: "row",
-            alignItems: "center",
-            gap: 10,
-            paddingVertical: spacing.sm,
-            paddingLeft: spacing.md,
-            paddingRight: 10,
-            borderRadius: radius.row,
-            backgroundColor: colors.card,
+        <ReorderItem
+          key={row.key}
+          row={row}
+          index={index}
+          count={rows.length}
+          dy={dy}
+          height={H}
+          drag={drag}
+          onStart={() => {
+            dy.setValue(0);
+            setDrag({ from: index, to: index });
+            onDragging?.(true);
           }}
-        >
-          <ExerciseTile equipment={row.equipment} />
-          <View style={{ flex: 1 }}>
-            <Text variant="label" style={{ fontSize: fontSize.body }} numberOfLines={1}>
-              {row.name}
-            </Text>
-            <Text variant="caption" tone="muted">
-              {setupSubtitle(row)}
-            </Text>
-          </View>
-          <MoveButton
-            icon="chevron-up"
-            label={`Move ${row.name} up`}
-            disabled={!canMoveExercise(rows.length, index, "up")}
-            onPress={() => onMove(index, "up")}
-          />
-          <MoveButton
-            icon="chevron-down"
-            label={`Move ${row.name} down`}
-            disabled={!canMoveExercise(rows.length, index, "down")}
-            onPress={() => onMove(index, "down")}
-          />
-        </View>
+          onTarget={(to) => setDrag((d) => (d && d.to !== to ? { ...d, to } : d))}
+          onEnd={(to) => {
+            setDrag(null);
+            dy.setValue(0);
+            onDragging?.(false);
+            if (to !== index) onMove(index, to);
+          }}
+          onStep={(to) => onMove(index, to)}
+        />
       ))}
     </View>
   );
 }
 
-function MoveButton({
-  icon,
-  label,
-  disabled,
-  onPress,
+function ReorderItem({
+  row,
+  index,
+  count,
+  dy,
+  height: H,
+  drag,
+  onStart,
+  onTarget,
+  onEnd,
+  onStep,
 }: {
-  icon: "chevron-up" | "chevron-down";
-  label: string;
-  disabled: boolean;
-  onPress: () => void;
+  row: ReorderRow;
+  index: number;
+  count: number;
+  dy: Animated.Value;
+  height: number;
+  drag: { from: number; to: number } | null;
+  onStart: () => void;
+  onTarget: (to: number) => void;
+  onEnd: (to: number) => void;
+  onStep: (to: number) => void;
 }) {
   const colors = useColors();
+  // The responder is made once, so it reads the current props through a ref.
+  const latest = useRef({ index, count, onStart, onTarget, onEnd });
+  useEffect(() => {
+    latest.current = { index, count, onStart, onTarget, onEnd };
+  });
+  // The responder is made once and reads the current props through `latest` only inside its handlers, never while rendering.
+  // eslint-disable-next-line react-hooks/refs
+  const [pan] = useState(() => {
+    const targetOf = (dist: number) => Math.min(latest.current.count - 1, Math.max(0, latest.current.index + Math.round(dist / H)));
+    return PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderGrant: () => latest.current.onStart(),
+      onPanResponderMove: (_e, g) => {
+        dy.setValue(g.dy);
+        latest.current.onTarget(targetOf(g.dy));
+      },
+      onPanResponderRelease: (_e, g) => latest.current.onEnd(targetOf(g.dy)),
+      onPanResponderTerminate: () => latest.current.onEnd(latest.current.index),
+    });
+  });
+
+  const held = drag?.from === index;
+  let shift = 0;
+  if (drag && !held) {
+    if (drag.from < drag.to && index > drag.from && index <= drag.to) shift = -H;
+    if (drag.from > drag.to && index >= drag.to && index < drag.from) shift = H;
+  }
+  const first = index === 0;
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      style={({ pressed }) => ({
-        width: minTouch,
-        height: minTouch,
-        alignItems: "center",
-        justifyContent: "center",
-        borderRadius: radius.pill,
-        backgroundColor: pressed ? colors.line : colors.sunk,
-        opacity: disabled ? opacity.disabled : 1,
-      })}
+    <Animated.View
+      style={[
+        {
+          height: H,
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 12,
+          borderTopWidth: first || held ? 0 : 1,
+          borderTopColor: colors.line,
+          transform: [{ translateY: held ? dy : shift }],
+          zIndex: held ? 2 : 0,
+        },
+        held && {
+          marginLeft: -routinePage.side,
+          marginRight: -12,
+          paddingLeft: routinePage.side,
+          paddingRight: 12,
+          borderRadius: radius.panel,
+          backgroundColor: colors.card,
+          shadowColor: colors.ink,
+          shadowOpacity: 0.14,
+          shadowRadius: 12,
+          shadowOffset: { width: 0, height: 8 },
+          elevation: 8,
+        },
+      ]}
     >
-      <Ionicons name={icon} size={20} color={colors.ink} />
-    </Pressable>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text numberOfLines={2} style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.body, lineHeight: lineHeight.label }}>
+          {row.name}
+        </Text>
+        <Text numberOfLines={1} tone="muted" style={{ fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}>
+          {setupSubtitle(row)}
+        </Text>
+      </View>
+      <View
+        {...pan.panHandlers}
+        accessible
+        accessibilityRole="button"
+        accessibilityLabel={`Move ${row.name}`}
+                accessibilityActions={[
+          ...(canMoveExercise(count, index, "up") ? [{ name: "moveUp", label: "Move up" }] : []),
+          ...(canMoveExercise(count, index, "down") ? [{ name: "moveDown", label: "Move down" }] : []),
+        ]}
+        onAccessibilityAction={(e) => {
+          if (e.nativeEvent.actionName === "moveUp") onStep(index - 1);
+          if (e.nativeEvent.actionName === "moveDown") onStep(index + 1);
+        }}
+        style={{ width: minTouch, height: minTouch, marginRight: -10, alignItems: "center", justifyContent: "center" }}
+      >
+        <Ionicons name="reorder-two-outline" size={22} color={colors.iconFaint} />
+      </View>
+    </Animated.View>
   );
 }
