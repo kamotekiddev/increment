@@ -259,6 +259,14 @@ export function exerciseRecords(exerciseId: number, unit: Unit): ExerciseRecords
   return recordsOfSessions(sessionsOf(exerciseId, loadType), loadType, unit);
 }
 
+/** An exercise's Records and the date of its last finished Workout, read once (Exercise detail's stats row). */
+export function exerciseHistory(exerciseId: number, unit: Unit): { records: ExerciseRecords | null; lastDate: string | null } {
+  const loadType = loadTypeOf(exerciseId);
+  if (!loadType) return { records: null, lastDate: null };
+  const sessions = sessionsOf(exerciseId, loadType);
+  return { records: recordsOfSessions(sessions, loadType, unit), lastDate: sessions[sessions.length - 1]?.date ?? null };
+}
+
 /** `exerciseRecords` from sessions already loaded (earliest first). Pure. */
 export function recordsOfSessions(sessions: Session[], loadType: "weighted" | "bodyweight", unit: Unit): ExerciseRecords | null {
   if (sessions.length === 0) return null;

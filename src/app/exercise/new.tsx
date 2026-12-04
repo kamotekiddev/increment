@@ -2,22 +2,17 @@ import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import { ScrollView, View } from "react-native";
 
-import { Button, Pill, RoundButton, ScreenHeader } from "@/components";
 import { db } from "@/db/client";
 import { afterSaveTarget } from "@/library/createFlow";
-import { ChoiceChips } from "@/library/ChoiceChips";
 import { canSubmit, newExerciseRow, type ExerciseDraft } from "@/library/customExerciseDraft";
-import { EQUIPMENT_CHOICES } from "@/library/customExerciseEquipment";
 import { exerciseNameMessage, validateExerciseName } from "@/library/customExerciseName";
 import { exerciseNameRefs, insertCustomExercise } from "@/library/customExerciseQueries";
-import { MUSCLE_GROUPS, type MuscleGroup } from "@/library/muscleGroups";
+import { ExerciseFormCard, FormTitle } from "@/library/ExerciseFormCard";
 import { StepsField } from "@/library/StepsField";
 import { useSaveButtonKind } from "@/library/useSaveButtonKind";
-import { BOTTOM_ACTION_CLEARANCE, BottomAction } from "@/routines/BottomAction";
-import { NameField } from "@/routines/NameField";
-import { fontSize, spacing, useColors } from "@/theme";
-
-const MUSCLE_CHOICES = MUSCLE_GROUPS.map((group) => ({ label: group, value: group }));
+import { PAYWALL_PATH } from "@/pro/proRoutes";
+import { PinnedAction, TopBar, TopIcon } from "@/routines/RoutineChrome";
+import { routinePage, useColors } from "@/theme";
 
 /**
  * New exercise. Opens for everyone; for a free lifter the bottom button is Unlock Pro and opens the Paywall,
@@ -57,46 +52,23 @@ export default function NewExerciseScreen() {
     <>
       <Stack.Screen options={{ headerShown: false }} />
       <View style={{ flex: 1, backgroundColor: colors.bg }}>
-        <ScreenHeader
-          left={<RoundButton icon="close" label="Cancel" onPress={() => router.back()} />}
-          title="New exercise"
-          right={<Pill label="Pro" tone="solid" />}
-        />
+        <TopBar left={<TopIcon icon="close" label="Cancel" onPress={() => router.back()} />} />
         <ScrollView
-          contentContainerStyle={{ padding: spacing.xl, gap: spacing.lg, paddingBottom: BOTTOM_ACTION_CLEARANCE + spacing.xl }}
+          contentContainerStyle={{ paddingHorizontal: routinePage.side, paddingBottom: routinePage.pinnedClearance }}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
         >
-          <NameField
-            value={draft.name}
-            onChangeText={(name) => setDraft({ ...draft, name })}
-            placeholder="e.g. Landmine press"
-            error={nameError}
-            inputSize={fontSize.lead}
-            accessibilityLabel="Exercise name"
-            autoFocus={!initialName}
-          />
-          <ChoiceChips
-            label="Main muscle"
-            options={MUSCLE_CHOICES}
-            value={draft.group}
-            onChange={(group: MuscleGroup) => setDraft({ ...draft, group })}
-          />
-          <ChoiceChips
-            label="Equipment"
-            options={EQUIPMENT_CHOICES}
-            value={draft.equipment}
-            onChange={(equipment) => setDraft({ ...draft, equipment })}
-          />
-          <StepsField steps={draft.steps} onChange={(steps) => setDraft({ ...draft, steps })} />
+          <FormTitle title="New exercise" tag="Pro" tone="progress" />
+          <View style={{ marginTop: 18, gap: 18 }}>
+            <ExerciseFormCard draft={draft} onChange={setDraft} nameError={nameError} autoFocus={!initialName} />
+            <StepsField steps={draft.steps} onChange={(steps) => setDraft({ ...draft, steps })} />
+          </View>
         </ScrollView>
-        <BottomAction>
-          {button === "save" ? (
-            <Button label="Save exercise" large disabled={!ready || saving} onPress={save} />
-          ) : (
-            <Button label="Unlock Pro" icon="lock-closed" large onPress={() => router.push("/paywall")} />
-          )}
-        </BottomAction>
+        {button === "save" ? (
+          <PinnedAction label="Save exercise" disabled={!ready || saving} onPress={save} />
+        ) : (
+          <PinnedAction label="Unlock Pro" icon="lock-closed" onPress={() => router.push(PAYWALL_PATH)} />
+        )}
       </View>
     </>
   );

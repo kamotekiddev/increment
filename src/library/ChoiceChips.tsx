@@ -1,7 +1,7 @@
 import { Pressable, View } from "react-native";
 
 import { Text } from "@/components";
-import { fontFamily, fontSize, minTouch, radius, size, spacing, useColors } from "@/theme";
+import { fontFamily, fontSize, libraryPage, lineHeight, minTouch, radius, spacing, useColors } from "@/theme";
 
 export interface ChoiceChipsProps<T extends string> {
   /** The field label above the chips, also spoken for the group. */
@@ -15,22 +15,19 @@ export interface ChoiceChipsProps<T extends string> {
   note?: string;
 }
 
-/** Touch padding that lifts the 40 pt chip to the 44 pt minimum target. */
-const CHIP_SLOP = (minTouch - size.chip) / 2;
+/** The chip's height; hitSlop takes its target to `minTouch`. */
+const CHIP_HEIGHT = libraryPage.chipHeight;
+const CHIP_SLOP = (minTouch - CHIP_HEIGHT) / 2;
 
-/** A wrapping single-choice chip group (New exercise: Main muscle, Equipment). The chosen chip is accent-filled. */
+/** A wrapping single-choice chip group, drawn as a row of the form card (Main muscle, Equipment). The chosen chip is accent-filled. */
 export function ChoiceChips<T extends string>({ label, options, value, onChange, disabledValues = [], note }: ChoiceChipsProps<T>) {
   const colors = useColors();
   return (
     <View style={{ gap: spacing.sm }}>
-      <Text
-        variant="caption"
-        tone="muted"
-        style={{ fontSize: fontSize.small, fontFamily: fontFamily.medium, paddingHorizontal: spacing.xs }}
-      >
+      <Text tone="muted" style={{ fontFamily: fontFamily.medium, fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}>
         {label}
       </Text>
-      <View accessibilityRole="radiogroup" accessibilityLabel={label} style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
+      <View accessibilityRole="radiogroup" accessibilityLabel={label} style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.snug }}>
         {options.map((option) => {
           const selected = option.value === value;
           const disabled = disabledValues.includes(option.value);
@@ -43,19 +40,15 @@ export function ChoiceChips<T extends string>({ label, options, value, onChange,
               hitSlop={CHIP_SLOP}
               onPress={() => onChange(option.value)}
               style={{
-                height: size.chip,
+                minHeight: CHIP_HEIGHT,
                 justifyContent: "center",
-                paddingHorizontal: spacing.lg,
+                paddingHorizontal: spacing.md,
                 borderRadius: radius.pill,
-                backgroundColor: selected ? colors.accent : colors.card,
+                backgroundColor: selected ? colors.accent : colors.bg,
                 opacity: disabled ? 0.4 : 1,
               }}
             >
-              <Text
-                variant="label"
-                tone={selected ? "onAccent" : "soft"}
-                style={{ fontFamily: selected ? fontFamily.semibold : fontFamily.medium }}
-              >
+              <Text tone={selected ? "onAccent" : "soft"} style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.small }}>
                 {option.label}
               </Text>
             </Pressable>
@@ -63,7 +56,7 @@ export function ChoiceChips<T extends string>({ label, options, value, onChange,
         })}
       </View>
       {note ? (
-        <Text variant="caption" tone="muted" style={{ paddingHorizontal: spacing.xs }}>
+        <Text tone="muted" style={{ fontSize: fontSize.caption, lineHeight: 17 }}>
           {note}
         </Text>
       ) : null}

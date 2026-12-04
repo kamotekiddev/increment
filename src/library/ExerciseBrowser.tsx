@@ -1,150 +1,220 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { useMemo, useState } from "react";
-import { Pressable, TextInput, View } from "react-native";
+import { useMemo, useState, type ReactNode } from "react";
+import { Pressable, SectionList, TextInput, View } from "react-native";
 
 import { Button, Text } from "@/components";
-import { fontFamily, fontSize, minTouch, radius, size, spacing, useColors } from "@/theme";
+import { pickerSections } from "@/routines/pickerGroups";
+import { fontFamily, fontSize, lineHeight, opacity, radius, routinePage, spacing, useColors } from "@/theme";
 
-import { createRowName, emptyMessage, isFiltering, NO_FILTERS, resultCount, toggleChip } from "./browseState";
+import { createRowLabel, createRowName, emptyMessage, exerciseRowLabel, isFiltering, NO_FILTERS, resultCount, routineCountLabel, toggleChip } from "./browseState";
 import { ChipRow } from "./ChipRow";
-import { CreateRow } from "./CreateRow";
-import { ExerciseList } from "./ExerciseList";
-import { filterExercises, type ExerciseFilter, type ExerciseSummary } from "./filterExercises";
-import { MUSCLE_GROUPS } from "./muscleGroups";
+import { didYouMean } from "./didYouMean";
+import { exerciseMeta } from "./exerciseMeta";
+import { filterExercises, type ExerciseFilter } from "./filterExercises";
+import type { LibraryExercise } from "./exerciseQueries";
+import { capitalise, MUSCLE_GROUPS } from "./muscleGroups";
 
-export interface ExerciseBrowserProps<T extends ExerciseSummary = ExerciseSummary> {
-  exercises: T[];
-  /** What happens when a row is tapped. */
-  onSelect: (exercise: T) => void;
-  /** Ids shown as "Added" and not tappable (the routine picker). */
-  disabledIds?: ReadonlySet<number>;
-  /** How many routines each exercise is in (the Library's trailing pill). */
-  routineCounts?: ReadonlyMap<number, number>;
-  /** The routine picker look (see `ExerciseList`): a slimmer search box and no result count. */
-  picker?: boolean;
-  /** Extra space under the last row, for a fixed action bar. */
-  bottomInset?: number;
-  /** Opens New exercise with this name. When given, the no-match card is followed by a "Create “{search}”" row. */
-  onCreate?: (name: string) => void;
+export interface ExerciseBrowserProps {
+  exercises: LibraryExercise[];
+  /** What happens when a row (or a suggestion) is tapped. */
+  onSelect: (exercise: LibraryExercise) => void;
+  /** How many routines each exercise is in (the trailing "2 routines"). */
+  routineCounts: ReadonlyMap<number, number>;
+  /** Opens New exercise with this name ("" for none). */
+  onCreate: (name: string) => void;
+  /** The title row, scrolling with the list. */
+  topBar: ReactNode;
 }
 
-/** Search box, muscle group chips, the A-Z list and the no-match card with Clear filters. */
-export function ExerciseBrowser<T extends ExerciseSummary = ExerciseSummary>({
-  exercises,
-  onSelect,
-  disabledIds,
-  routineCounts,
-  picker = false,
-  bottomInset,
-  onCreate,
-}: ExerciseBrowserProps<T>) {
+/** The Library: search, muscle chips, then the exercises in a white card per muscle group; or the no-match card with Create and "Did you mean". */
+export function ExerciseBrowser({ exercises, onSelect, routineCounts, onCreate, topBar }: ExerciseBrowserProps) {
   const colors = useColors();
   const [filter, setFilter] = useState<ExerciseFilter>(NO_FILTERS);
 
   const visible = useMemo(() => filterExercises(exercises, filter), [exercises, filter]);
-  const showCount = !picker && isFiltering(filter) && visible.length > 0;
+  const sections = useMemo(() => pickerSections(visible, "").map((s) => ({ title: s.title, data: s.items })), [visible]);
+  const createName = createRowName(filter);
+  const suggestions = useMemo(() => (visible.length === 0 ? didYouMean(filterExercises(exercises, { search: "", group: filter.group }), filter.search) : []), [exercises, filter.search, filter.group, visible.length]);
 
   const header = (
-    <View style={{ gap: spacing.md, paddingBottom: spacing.md }}>
-      <SearchField
-        value={filter.search}
-        onChange={(search) => setFilter({ ...filter, search })}
-        compact={picker}
-      />
-      <ChipRow
-        label="Muscle group"
-        options={MUSCLE_GROUPS}
-        active={filter.group}
-        onToggle={(group) => setFilter({ ...filter, group: toggleChip(filter.group, group) })}
-        onClear={() => setFilter({ ...filter, group: null })}
-      />
-      {showCount ? (
-        <Text variant="caption" tone="muted" style={{ paddingHorizontal: spacing.xl, fontSize: fontSize.small, fontFamily: fontFamily.medium }}>
+    <View>
+      {topBar}
+      <SearchField value={filter.search} onChange={(search) => setFilter({ ...filter, search })} />
+      <View style={{ marginHorizontal: -routinePage.side, marginTop: spacing.sm }}>
+        <ChipRow
+          label="Muscle group"
+          inset={routinePage.side}
+          options={MUSCLE_GROUPS}
+          active={filter.group}
+          onToggle={(group) => setFilter({ ...filter, group: toggleChip(filter.group, group) })}
+          onClear={() => setFilter({ ...filter, group: null })}
+        />
+      </View>
+      {isFiltering(filter) && visible.length > 0 ? (
+        <Text tone="muted" style={{ marginTop: spacing.xs, marginHorizontal: 2, fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}>
           {resultCount(visible.length)}
         </Text>
       ) : null}
     </View>
   );
 
-  const noMatchCard =
+  const empty =
     exercises.length === 0 ? undefined : (
-      <View
-        style={{
-          marginHorizontal: spacing.xl,
-          paddingTop: spacing.xl,
-          paddingBottom: spacing.xl,
-          paddingHorizontal: spacing.xl,
-          gap: spacing.md,
-          alignItems: "center",
-          borderRadius: radius.card,
-          backgroundColor: colors.card,
-        }}
-      >
-        <View
-          style={{
-            width: size.emptyIcon,
-            height: size.emptyIcon,
-            borderRadius: radius.inset,
-            alignItems: "center",
-            justifyContent: "center",
-            backgroundColor: colors.accentTint,
-          }}
-        >
-          <Ionicons name="search" size={28} color={colors.accent} />
+      <View>
+        <View style={{ marginTop: spacing.lg, padding: spacing.lg, gap: 6, borderRadius: radius.panel, backgroundColor: colors.card }}>
+          <Text accessibilityRole="header" style={{ fontFamily: fontFamily.bold, fontSize: fontSize.titleLg, lineHeight: 26, letterSpacing: -0.4 }}>
+            {emptyMessage(filter)}
+          </Text>
+          <Text tone="muted" style={{ fontSize: fontSize.label, lineHeight: 21 }}>
+            {createName ? "Add it as your own exercise and use it in any routine." : "Check the spelling, or clear the filters."}
+          </Text>
+          {createName ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${createRowLabel(createName)}, Pro`}
+              onPress={() => onCreate(createName)}
+              style={({ pressed }) => ({
+                marginTop: spacing.md,
+                minHeight: 50,
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: spacing.sm,
+                paddingHorizontal: spacing.lg,
+                borderRadius: radius.button,
+                backgroundColor: colors.accent,
+                opacity: pressed ? opacity.pressed : 1,
+              })}
+            >
+              <Text tone="onAccent" style={{ flexShrink: 1, fontFamily: fontFamily.semibold, fontSize: fontSize.lead }}>
+                {createRowLabel(createName)}
+              </Text>
+              <View style={{ paddingHorizontal: 7, paddingVertical: 2, borderRadius: radius.pill, backgroundColor: colors.accentTint }}>
+                <Text tone="accent" style={{ fontSize: routinePage.tagText, lineHeight: routinePage.tagLine }}>
+                  Pro
+                </Text>
+              </View>
+            </Pressable>
+          ) : null}
+          {filter.group ? (
+            <View style={{ marginTop: spacing.sm }}>
+              <Button label="Clear filters" variant="outlined" stretch onPress={() => setFilter(NO_FILTERS)} />
+            </View>
+          ) : null}
         </View>
-        <Text variant="title" style={{ fontFamily: fontFamily.semibold, textAlign: "center" }}>
-          {emptyMessage(filter)}
-        </Text>
-        <Text tone="muted" style={{ fontSize: fontSize.label, textAlign: "center" }}>
-          Check the spelling, or clear the filters.
-        </Text>
-        <Button label="Clear filters" variant="outlined" stretch onPress={() => setFilter(NO_FILTERS)} />
+        {suggestions.length > 0 ? (
+          <View>
+            <Text tone="muted" accessibilityRole="header" style={{ marginTop: 22, marginBottom: spacing.sm, marginHorizontal: 2, fontFamily: fontFamily.semibold, fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}>
+              Did you mean
+            </Text>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.snug }}>
+              {suggestions.map((exercise) => (
+                <Pressable
+                  key={exercise.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Did you mean ${exercise.name}`}
+                  onPress={() => onSelect(exercise)}
+                  style={({ pressed }) => ({ minHeight: 44, justifyContent: "center", paddingHorizontal: spacing.lg, borderRadius: radius.pill, backgroundColor: colors.card, opacity: pressed ? opacity.pressed : 1 })}
+                >
+                  <Text style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.small }}>{exercise.name}</Text>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        ) : null}
       </View>
     );
-  const createName = onCreate ? createRowName(filter) : null;
-  const empty = noMatchCard && (
-    <>
-      {noMatchCard}
-      {createName && onCreate ? <CreateRow name={createName} onPress={() => onCreate(createName)} /> : null}
-    </>
-  );
 
   return (
-    <ExerciseList
-      exercises={visible}
-      onSelect={onSelect}
-      disabledIds={disabledIds}
-      routineCounts={routineCounts}
-      picker={picker}
-      bottomInset={bottomInset}
+    <SectionList
+      sections={sections}
+      keyExtractor={(item) => String(item.id)}
+      keyboardShouldPersistTaps="handled"
+      stickySectionHeadersEnabled={false}
+      contentContainerStyle={{ paddingHorizontal: routinePage.side, paddingBottom: spacing.xxl * 3 }}
       ListHeaderComponent={header}
       ListEmptyComponent={empty}
+      renderSectionHeader={({ section }) => (
+        <Text
+          tone="muted"
+          accessibilityRole="header"
+          style={{ marginTop: 14, marginBottom: spacing.snug, marginHorizontal: 2, fontFamily: fontFamily.semibold, fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}
+        >
+          {section.title}
+        </Text>
+      )}
+      renderItem={({ item, index, section }) => {
+        const routines = routineCounts.get(item.id) ?? 0;
+        const first = index === 0;
+        const last = index === section.data.length - 1;
+        return (
+          <View
+            style={{
+              paddingLeft: routinePage.side,
+              paddingRight: 14,
+              backgroundColor: colors.card,
+              borderTopLeftRadius: first ? radius.panel : 0,
+              borderTopRightRadius: first ? radius.panel : 0,
+              borderBottomLeftRadius: last ? radius.panel : 0,
+              borderBottomRightRadius: last ? radius.panel : 0,
+            }}
+          >
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={exerciseRowLabel({ name: item.name, meta: exerciseMeta(item), routines, added: false })}
+              onPress={() => onSelect(item)}
+              style={({ pressed }) => ({
+                minHeight: 56,
+                paddingVertical: 8,
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 10,
+                borderTopWidth: first ? 0 : 1,
+                borderTopColor: colors.line,
+                opacity: pressed ? opacity.pressed : 1,
+              })}
+            >
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.body, lineHeight: lineHeight.label }}>{item.name}</Text>
+                <Text tone="muted" style={{ fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}>
+                  {capitalise(item.equipment)}
+                </Text>
+              </View>
+              {routines > 0 ? (
+                <Text tone="muted" style={{ fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}>
+                  {routineCountLabel(routines)}
+                </Text>
+              ) : null}
+              <Ionicons name="chevron-forward" size={16} color={colors.iconFaint} />
+            </Pressable>
+          </View>
+        );
+      }}
     />
   );
 }
 
-/** The white pill search box with a search icon, an accent ring while focused, and a clear button. */
-function SearchField({ value, onChange, compact }: { value: string; onChange: (text: string) => void; compact: boolean }) {
+/** The white search box with a search icon, an accent ring while focused, and a clear button. */
+function SearchField({ value, onChange }: { value: string; onChange: (text: string) => void }) {
   const colors = useColors();
   const [focused, setFocused] = useState(false);
-  const height = compact ? size.searchCompact : size.search;
   return (
     <View
       style={{
-        marginHorizontal: spacing.xl,
-        height,
+        marginTop: spacing.lg,
+        minHeight: routinePage.searchHeight,
         flexDirection: "row",
         alignItems: "center",
         gap: spacing.sm,
-        paddingLeft: spacing.lg,
-        paddingRight: value.length > 0 ? spacing.xs : spacing.lg,
-        borderRadius: radius.pill,
+        paddingLeft: 14,
+        paddingRight: value.length > 0 ? 2 : 14,
+        borderRadius: radius.panel,
         borderWidth: 1.5,
         borderColor: focused ? colors.accent : "transparent",
         backgroundColor: colors.card,
       }}
     >
-      <Ionicons name="search" size={20} color={colors.inkMuted} />
+      <Ionicons name="search" size={18} color={colors.iconFaint} />
       <TextInput
         value={value}
         onChangeText={onChange}
@@ -156,22 +226,11 @@ function SearchField({ value, onChange, compact }: { value: string; onChange: (t
         autoCapitalize="none"
         autoCorrect={false}
         returnKeyType="search"
-        style={{
-          flex: 1,
-          alignSelf: "stretch",
-          color: colors.ink,
-          fontFamily: fontFamily.medium,
-          fontSize: compact ? fontSize.body : fontSize.lead,
-        }}
+        style={{ flex: 1, minWidth: 0, alignSelf: "stretch", color: colors.ink, fontFamily: fontFamily.regular, fontSize: fontSize.body }}
       />
       {value.length > 0 ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Clear search"
-          onPress={() => onChange("")}
-          style={{ width: minTouch, height: minTouch, alignItems: "center", justifyContent: "center" }}
-        >
-          <Ionicons name="close-circle" size={20} color={colors.iconFaint} />
+        <Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => onChange("")} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
+          <Ionicons name="close-circle" size={18} color={colors.iconFaint} />
         </Pressable>
       ) : null}
     </View>

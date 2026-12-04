@@ -108,10 +108,11 @@ export function SectionHeader({ title, right, top = 24 }: { title: string; right
 }
 
 /** A small accent text button (Reorder, + Add exercise): at least 44 pt tall. */
-export function TextLink({ label, onPress, disabled, size = fontSize.small }: { label: string; onPress: () => void; disabled?: boolean; size?: number }) {
+export function TextLink({ label, onPress, disabled, size = fontSize.small, accessibilityLabel }: { label: string; onPress: () => void; disabled?: boolean; size?: number; accessibilityLabel?: string }) {
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       onPress={onPress}

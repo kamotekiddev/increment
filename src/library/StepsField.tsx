@@ -2,8 +2,9 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useEffect, useRef } from "react";
 import { Pressable, TextInput, View } from "react-native";
 
+import { TextLink, Card, CardRow, SectionHeader } from "@/routines/RoutineChrome";
 import { Text } from "@/components";
-import { fontFamily, fontSize, minTouch, radius, size, spacing, useColors } from "@/theme";
+import { fontFamily, fontSize, minTouch, spacing, useColors } from "@/theme";
 
 import { addStep, MAX_STEP_LENGTH, MAX_STEPS, removeStep, setStep } from "./exerciseSteps";
 
@@ -12,7 +13,7 @@ export interface StepsFieldProps {
   onChange: (steps: string[]) => void;
 }
 
-/** The "How to do it" step boxes: a numbered badge, a remove button per box, and "+ Add step" that focuses the new box. */
+/** "How to (optional)": one card of numbered step rows, each with a remove button, and "+ Add step" that focuses the new row. */
 export function StepsField({ steps, onChange }: StepsFieldProps) {
   const colors = useColors();
   const inputs = useRef<({ focus: () => void } | null)[]>([]);
@@ -27,90 +28,53 @@ export function StepsField({ steps, onChange }: StepsFieldProps) {
   }, [steps.length]);
 
   return (
-    <View style={{ gap: spacing.sm }}>
-      <View style={{ flexDirection: "row", alignItems: "baseline", gap: spacing.snug, paddingHorizontal: spacing.xs }}>
-        <Text variant="caption" tone="muted" style={{ fontSize: fontSize.small, fontFamily: fontFamily.medium }}>
-          How to do it
-        </Text>
-        <Text variant="caption" tone="muted" style={{ fontSize: fontSize.small }}>
-          (optional)
-        </Text>
-      </View>
-      {steps.map((step, index) => (
-        <View key={index} style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-          <View
-            style={{
-              width: size.stepNumber + 2,
-              height: size.stepNumber + 2,
-              borderRadius: radius.pill,
-              alignItems: "center",
-              justifyContent: "center",
-              backgroundColor: colors.accentTint,
-            }}
-          >
-            <Text variant="caption" tone="accent" style={{ fontFamily: fontFamily.bold }}>
-              {index + 1}
-            </Text>
-          </View>
-          <TextInput
-            ref={(node) => {
-              inputs.current[index] = node;
-            }}
-            value={step}
-            onChangeText={(text) => onChange(setStep(steps, index, text))}
-            accessibilityLabel={`Step ${index + 1}`}
-            maxLength={MAX_STEP_LENGTH}
-            multiline
-            placeholderTextColor={colors.inkMuted}
-            style={{
-              flex: 1,
-              minHeight: 46,
-              borderRadius: radius.md,
-              paddingHorizontal: spacing.lg,
-              paddingVertical: spacing.md,
-              backgroundColor: colors.card,
-              color: colors.ink,
-              fontFamily: fontFamily.regular,
-              fontSize: fontSize.label,
+    <View>
+      <SectionHeader title="How to (optional)" top={2} />
+      {steps.length > 0 ? (
+        <Card style={{ paddingRight: 6 }}>
+          {steps.map((step, index) => (
+            <CardRow key={index} first={index === 0} style={{ flexDirection: "row", alignItems: "center", gap: 10, minHeight: 50 }}>
+              <Text tone="accent" style={{ width: 16, fontFamily: fontFamily.bold, fontSize: fontSize.label }}>
+                {index + 1}
+              </Text>
+              <TextInput
+                ref={(node) => {
+                  inputs.current[index] = node;
+                }}
+                value={step}
+                onChangeText={(text) => onChange(setStep(steps, index, text))}
+                accessibilityLabel={`Step ${index + 1}`}
+                maxLength={MAX_STEP_LENGTH}
+                multiline
+                placeholderTextColor={colors.inkMuted}
+                style={{ flex: 1, minWidth: 0, minHeight: 40, paddingVertical: 8, color: colors.ink, fontFamily: fontFamily.regular, fontSize: fontSize.label }}
+              />
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Remove step ${index + 1}`}
+                onPress={() => onChange(removeStep(steps, index))}
+                style={{ width: minTouch, height: minTouch, alignItems: "center", justifyContent: "center" }}
+              >
+                <Ionicons name="close" size={16} color={colors.iconFaint} />
+              </Pressable>
+            </CardRow>
+          ))}
+        </Card>
+      ) : null}
+      {steps.length < MAX_STEPS ? (
+        <View style={{ alignSelf: "flex-start", marginTop: spacing.xs, paddingHorizontal: 2 }}>
+          <TextLink
+            label="+ Add step"
+            accessibilityLabel="Add step"
+            size={fontSize.label}
+            onPress={() => {
+              const next = addStep(steps);
+              if (next.index === null) return;
+              focusNext.current = next.index;
+              onChange(next.steps);
             }}
           />
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Remove step ${index + 1}`}
-            onPress={() => onChange(removeStep(steps, index))}
-            style={{ width: minTouch, height: minTouch, alignItems: "center", justifyContent: "center" }}
-          >
-            <Ionicons name="close" size={18} color={colors.iconFaint} />
-          </Pressable>
         </View>
-      ))}
-      {steps.length < MAX_STEPS ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Add step"
-          onPress={() => {
-            const next = addStep(steps);
-            if (next.index === null) return;
-            focusNext.current = next.index;
-            onChange(next.steps);
-          }}
-          style={{
-            height: minTouch,
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: spacing.snug,
-            borderRadius: radius.row,
-            borderWidth: 1.5,
-            borderStyle: "dashed",
-            borderColor: colors.lineStrong,
-          }}
-        >
-          <Ionicons name="add" size={size.icon} color={colors.accent} />
-          <Text variant="label" tone="accent">
-            Add step
-          </Text>
-        </Pressable>
       ) : null}
     </View>
   );

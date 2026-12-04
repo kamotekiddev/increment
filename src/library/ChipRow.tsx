@@ -12,20 +12,22 @@ export interface ChipRowProps<T extends string> {
   onClear?: () => void;
   /** Spoken label for the row, e.g. "Muscle". */
   label: string;
+  /** The space before the first chip and after the last (default 24). */
+  inset?: number;
 }
 
 /** Touch padding that lifts the 40 pt chip to the 44 pt minimum target. */
 const CHIP_SLOP = (minTouch - size.chip) / 2;
 
 /** Sideways-scrolling single-select chips; the active chip uses the accent fill. */
-export function ChipRow<T extends string>({ options, active, onToggle, onClear, label }: ChipRowProps<T>) {
+export function ChipRow<T extends string>({ options, active, onToggle, onClear, label, inset = spacing.xl }: ChipRowProps<T>) {
   return (
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
       accessibilityLabel={label}
-      contentContainerStyle={{ paddingHorizontal: spacing.xl, paddingVertical: CHIP_SLOP, gap: spacing.sm }}
+      contentContainerStyle={{ paddingHorizontal: inset, paddingVertical: CHIP_SLOP, gap: spacing.sm }}
     >
       {onClear ? <Chip label="All" selected={active === null} onPress={onClear} /> : null}
       {options.map((option) => (
