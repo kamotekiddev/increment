@@ -42,7 +42,7 @@ export const spacing = {
   xxl: 32,
 } as const;
 
-export const radius = { button: 12, sm: 10, md: 16, lg: 24, tile: 14, tileLg: 16, inset: 20, row: 22, card: 26, hero: 30, pill: 999 } as const;
+export const radius = { button: 12, panel: 12, sm: 10, md: 16, lg: 24, tile: 14, tileLg: 16, inset: 20, row: 22, card: 26, hero: 30, pill: 999 } as const;
 
 /** Sora weights. Names match what useFonts registers. */
 export const fontFamily = {
@@ -139,28 +139,62 @@ export const counterCard = { paddingX: 14 } as const;
 /** Border widths. */
 export const borderWidth = { outline: 2 } as const;
 
-/** The Today routine deck: sizes in points, drag distances and scales. */
-export const deck = {
-  cardHeight: 200,
-  /** Each card underneath sits this far lower than the one above. */
-  offset: 14,
-  /** Scale of the second and third card (the top card is 1). */
-  scales: [1, 0.95, 0.9],
-  /** A drag past this, or a quick flick, sends the top card away. */
-  swipeDistance: 70,
-  flickVelocity: 0.6,
-  /** A drag must be this far sideways before the deck takes the gesture, so Start still taps. */
-  panStart: 8,
-  /** Drag distance at which the next card is fully revealed. */
-  revealDistance: 150,
-  /** Where a flung card flies to, and how long it takes (ms). */
-  flyDistance: 420,
-  flyDuration: 160,
-  /** Tilt in degrees at `tiltDistance` of drag. */
-  tilt: 6,
-  tiltDistance: 200,
-  /** Page dots: the current one is a wider pill. */
-  dotActiveWidth: 18,
+/** The Today routine carousel: card height and gap in points, and how much of the next card peeks in. */
+export const deck = { cardHeight: 190, gap: 10, peek: 30 } as const;
+
+/** The redrawn Train screens (Today, live workout, rest, Offer, Summary, their sheets): sizes in points. */
+export const train = {
+  /** Side margin of every Train screen. */
+  side: 16,
+  /** The week strip's day name and its line height. */
+  stripDay: 11,
+  stripDayLine: 14,
+  /** A row of the "In this workout" list and of the rest-day list, and its "No exercises yet" row. */
+  listRow: 48,
+  restDayRow: 50,
+  emptyRow: 44,
+  /** The rest-day progress bars (one per planned workout). */
+  weekBar: 6,
+  /** The live workout: title, thin progress bar, set rows and their columns. */
+  title: 30,
+  titleLine: 36,
+  progressBar: 3,
+  setHeader: 36,
+  setRow: 60,
+  setCol: 28,
+  weightCol: 70,
+  repsCol: 48,
+  setNumber: 19,
+  setNumberLine: 24,
+  setTile: 44,
+  tileCorner: 8,
+  checkCircle: 36,
+  /** The full-screen rest timer. */
+  restRing: 260,
+  restStroke: 10,
+  restTime: 64,
+  restTimeLine: 68,
+  restAdjustWidth: 88,
+  /** The Offer: progress bars, the big Target number. */
+  offerBar: 4,
+  bigNumber: 64,
+  bigNumberLine: 68,
+  /** The Summary: stat numbers and a "Next time" row. */
+  stat: 28,
+  statLine: 32,
+  summaryRow: 68,
+  /** The "Workout in progress" bar above the tab bar. */
+  inProgressBar: 60,
+  /** The bottom tab bar: top padding, a tab's height, its icon and label sizes. */
+  tabPadTop: 6,
+  tabItem: 48,
+  tabIcon: 22,
+  tabLabel: 11,
+  tabLabelLine: 14,
+  /** A sheet's text link under its button. */
+  sheetLink: 46,
+  sheetButton: 50,
+  sheetCorner: 16,
 } as const;
 
 /** Minimum touch target, in points. */

@@ -2,6 +2,7 @@ import {
   adjustRest,
   msUntilTextChanges,
   nextUp,
+  nextUpCard,
   onSetToggled,
   resolveExpiry,
   workoutComplete,
@@ -245,5 +246,23 @@ describe("workoutComplete", () => {
   });
   it("is false while any exercise has an open set", () => {
     expect(workoutComplete([ex("Bench", 90, [set(60, true)]), ex("Row", 60, [set(50)])])).toBe(false);
+  });
+});
+
+describe("nextUpCard", () => {
+  it("names the next open set of the exercise being worked", () => {
+    const exs = [ex("Bench", 90, [set(62.5, true), set(62.5, true), set(62.5, false, 8)]), ex("Overhead press", 90, [set(42.5)])];
+    expect(nextUpCard(exs, 0, "kg")).toEqual({ kicker: "Up next · Set 3", name: "Bench", value: "62.5 kg × 8" });
+  });
+  it("names the next exercise once this one is done", () => {
+    const exs = [ex("Bench", 90, [set(60, true)]), ex("Overhead press", 90, [set(42.5)])];
+    expect(nextUpCard(exs, 0, "kg")).toEqual({ kicker: "Up next · Exercise 2 of 2", name: "Overhead press", value: "42.5 kg" });
+  });
+  it("shows reps for a bodyweight exercise", () => {
+    const exs = [ex("Pull-up", 90, [set(0, true), set(0, false, 6)], true)];
+    expect(nextUpCard(exs, 0, "kg")).toEqual({ kicker: "Up next · Set 2", name: "Pull-up", value: "6 reps" });
+  });
+  it("is null when nothing is open", () => {
+    expect(nextUpCard([ex("Bench", 90, [set(60, true)])], 0, "kg")).toBeNull();
   });
 });

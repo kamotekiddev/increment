@@ -2,43 +2,45 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { Pressable, View } from "react-native";
 
 import { Text } from "@/components";
-import { minTouch, opacity, radius, size, spacing, useColors } from "@/theme";
+import { deck, fontFamily, fontSize, minTouch, opacity, radius, size, spacing, useColors } from "@/theme";
 
 import type { TodayCard } from "./todayState";
 import { exerciseCountText, heroCardLabel } from "./todayText";
 
-const CAPTION: Record<TodayCard["status"], string> = { start: "TODAY", done: "FINISHED", inProgress: "RUNNING" };
-
 /**
  * A Today card. A Routine still to do is an accent "hero" with a white Start pill; Done and In
- * progress are white cards with the name in ink and no button. `fill` stretches it to its parent's
- * height (inside the deck) and pins the Start pill to the bottom.
+ * progress are white cards with the name in ink and no button. In a carousel the second line adds
+ * the card's place ("5 exercises · 1 of 2"). It keeps at least the carousel's card height.
  */
 export function RoutineHeroCard({
   card,
   onStart,
-  fill,
   deckPosition,
   onNext,
+  width,
 }: {
   card: TodayCard;
   onStart: () => void;
-  fill?: boolean;
-  /** Set inside a deck: read as "Routine N of M". */
+  /** Set inside a carousel: read as "Routine N of M". */
   deckPosition?: { position: number; total: number };
-  /** Set inside a deck: the screen reader action that moves to the next Routine. */
+  /** Set inside a carousel: the screen reader action that moves to the next Routine. */
   onNext?: () => void;
+  /** A fixed width inside a carousel; a single card fills its parent. */
+  width?: number;
 }) {
   const colors = useColors();
   const live = card.status === "start";
+  const detail = deckPosition ? `${exerciseCountText(card.exerciseCount)} · ${deckPosition.position} of ${deckPosition.total}` : exerciseCountText(card.exerciseCount);
   return (
     <View
       style={{
+        width,
+        minHeight: deck.cardHeight,
         backgroundColor: live ? colors.accent : colors.card,
-        borderRadius: radius.card,
-        padding: spacing.xl,
+        borderRadius: radius.panel,
+        padding: spacing.xl - spacing.xs,
         gap: spacing.lg,
-        ...(fill ? { height: "100%", justifyContent: "space-between" } : null),
+        justifyContent: "space-between",
       }}
     >
       <View
@@ -46,16 +48,17 @@ export function RoutineHeroCard({
         accessibilityLabel={heroCardLabel(card, deckPosition)}
         accessibilityActions={onNext ? [{ name: "next", label: "Next routine" }] : undefined}
         onAccessibilityAction={onNext}
-        style={{ gap: spacing.xs }}
+        style={{ gap: 2 }}
       >
-        <Text variant="caption" tone={live ? "onAccent" : "muted"} style={live ? { opacity: opacity.onAccentSoft } : null}>
-          {CAPTION[card.status]}
-        </Text>
-        <Text variant="heading" tone={live ? "onAccent" : "ink"} numberOfLines={1}>
+        <Text
+          tone={live ? "onAccent" : "ink"}
+          numberOfLines={1}
+          style={{ fontFamily: fontFamily.bold, fontSize: fontSize.heading, lineHeight: 34, letterSpacing: -0.8 }}
+        >
           {card.name}
         </Text>
         <Text tone={live ? "onAccent" : "muted"} style={live ? { opacity: opacity.onAccentSoft } : null}>
-          {exerciseCountText(card.exerciseCount)}
+          {detail}
         </Text>
       </View>
       {live ? (
@@ -65,9 +68,8 @@ export function RoutineHeroCard({
           onPress={onStart}
           style={({ pressed }) => ({
             backgroundColor: colors.onAccent,
-            borderRadius: radius.pill,
-            minHeight: minTouch,
-            paddingVertical: spacing.md,
+            borderRadius: radius.sm,
+            minHeight: minTouch + 4,
             alignItems: "center",
             flexDirection: "row",
             justifyContent: "center",
@@ -75,8 +77,8 @@ export function RoutineHeroCard({
             opacity: pressed ? opacity.pressed : 1,
           })}
         >
-          <Ionicons name="play" size={size.icon} color={colors.accent} />
-          <Text variant="label" tone="accent">
+          <Ionicons name="play" size={size.check} color={colors.accent} />
+          <Text tone="accent" style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.lead }}>
             Start workout
           </Text>
         </Pressable>

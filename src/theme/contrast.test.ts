@@ -39,9 +39,8 @@ const NON_TEXT_PAIRS: Record<string, Token[]> = {
 
 /*
  * Left out on purpose (decorative, no text on them at rest):
- * - accentLayer1 / accentLayer2: the second and third Today deck cards. RoutineDeck draws the next card's
- *   text inside layer 1 only at opacity `p` (0 at rest, so none shows), and the layer's colour moves to
- *   `accent` as it rises. White on layer 1 is about 2.8:1, so no text may be added there.
+ * - accentLayer1 / accentLayer2: the bars of the Exercise detail hero. No text sits on them.
+ *   White on layer 1 is about 2.8:1, so no text may be added there.
  * - lineStrong, line, accentTintLine: dashed outlines, dots and dividers (not information).
  * - The disabled "Checking…" label on the Paywall uses iconFaint (3.7:1); disabled text is exempt.
  */

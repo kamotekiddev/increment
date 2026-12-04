@@ -4,6 +4,7 @@ import {
   nextTimeLabel,
   offerPositionLabel,
   stayLabel,
+  summarySubline,
   summaryStatLabel,
   workoutCompleteLabel,
 } from "./offerLabels";
@@ -67,5 +68,15 @@ describe("Summary labels", () => {
     expect(exerciseCardLabel({ name: "Squat", outcomeText: "Held", records: [], line: "Held.", nextText: null })).toBe(
       "Squat. Held. Held. Next time, no Target yet.",
     );
+  });
+});
+
+describe("summarySubline", () => {
+  it("puts the outcome word before a line that does not start with it", () => {
+    expect(summarySubline("Clean", "2 more at 60 kg × 8 to earn 62.5 kg × 8.")).toBe("Clean · 2 more at 60 kg × 8 to earn 62.5 kg × 8.");
+  });
+  it("leaves a line that already starts with the word alone", () => {
+    expect(summarySubline("Held", "Held: short of the Target but inside the rep range.")).toBe("Held: short of the Target but inside the rep range.");
+    expect(summarySubline("Deload", "Deload workout. It does not count toward your Streak.")).toBe("Deload workout. It does not count toward your Streak.");
   });
 });

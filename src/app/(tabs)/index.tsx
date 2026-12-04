@@ -3,9 +3,9 @@ import { useState } from "react";
 import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { RoundButton, Text } from "@/components";
+import { Text } from "@/components";
 import { buildToday, DeckPreview, dateLine, NoDaysCard, NoRoutineCard, RestDay, RoutineDeck, screenTitle, useDayRollover, useNextPreview, useTodayData, WeekStrip } from "@/today";
-import { spacing, textStyle, useColors } from "@/theme";
+import { fontFamily, fontSize, spacing, textStyle, train, useColors } from "@/theme";
 import { useStartWorkout } from "@/workout/useStartWorkout";
 
 export default function TodayScreen() {
@@ -25,28 +25,25 @@ export default function TodayScreen() {
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <ScrollView
         contentContainerStyle={{
-          paddingTop: insets.top + spacing.xl,
-          paddingHorizontal: spacing.xl,
+          paddingTop: insets.top + spacing.lg,
+          paddingHorizontal: train.side,
           paddingBottom: spacing.xxl * 4,
-          gap: spacing.lg,
+          gap: spacing.xl,
         }}
       >
-        <View style={{ flexDirection: "row", alignItems: "flex-start", gap: spacing.md }}>
-          <View style={{ flex: 1 }}>
-            {data ? (
-              <Text tone="muted" variant="label">
-                {dateLine(data.now)}
-              </Text>
-            ) : null}
-            <Text variant="heading" accessibilityRole="header" style={textStyle.screenTitle}>
-              {screenTitle(today?.state.kind ?? "")}
+        <View>
+          {data ? (
+            <Text tone="muted" style={{ fontFamily: fontFamily.medium, fontSize: fontSize.label, paddingHorizontal: 2 }}>
+              {dateLine(data.now)}
             </Text>
-          </View>
-          <RoundButton icon="settings-outline" label="Settings" onPress={() => router.push("/settings")} />
+          ) : null}
+          <Text accessibilityRole="header" style={[textStyle.screenTitle, { fontFamily: fontFamily.bold, paddingHorizontal: 2 }]}>
+            {screenTitle(today?.state.kind ?? "")}
+          </Text>
         </View>
         {today ? (
           <>
-            <WeekStrip days={today.strip} restDay={today.state.kind === "rest"} />
+            <WeekStrip days={today.strip} />
             {today.state.kind === "cards" ? (
               <>
                 <RoutineDeck cards={today.state.cards} onStart={(card) => start(card.routineId, card.name)} onTopChange={(card) => setTopId(card.routineId)} />

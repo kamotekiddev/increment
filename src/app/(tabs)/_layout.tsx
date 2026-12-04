@@ -6,13 +6,13 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { TabButton } from "@/components/TabButton";
 import { useProUnlockedOnLaunch } from "@/pro";
-import { minTouch, radius, spacing, useColors } from "@/theme";
+import { spacing, train, useColors } from "@/theme";
 import { InProgressBar } from "@/workout/InProgressBar";
 import { useInProgressOnFocus, useNow } from "@/workout/inProgressQueries";
 import { useResumeOnLaunch } from "@/workout/resumeQueries";
 
-/** Tab list height before it is measured: a tab button plus its padding and 1 pt border either side. */
-const TAB_LIST_HEIGHT = minTouch + spacing.sm * 2 + 2;
+/** Tab bar height before it is measured: a tab, its top padding, the 1 pt top border and a bottom margin. */
+const TAB_LIST_HEIGHT = train.tabItem + train.tabPadTop + spacing.xl;
 
 export default function TabsLayout() {
   const colors = useColors();
@@ -22,7 +22,6 @@ export default function TabsLayout() {
   useProUnlockedOnLaunch();
   const workout = useInProgressOnFocus();
   const now = useNow(workout !== null);
-  const tabBottom = Math.max(insets.bottom, spacing.lg);
   const [tabHeight, setTabHeight] = useState(TAB_LIST_HEIGHT);
   return (
     <Tabs>
@@ -31,9 +30,9 @@ export default function TabsLayout() {
         <View
           style={{
             position: "absolute",
-            bottom: tabBottom + tabHeight + spacing.sm,
-            left: spacing.xl,
-            right: spacing.xl,
+            bottom: tabHeight,
+            left: 0,
+            right: 0,
           }}
         >
           <InProgressBar
@@ -47,35 +46,33 @@ export default function TabsLayout() {
         onLayout={(e) => setTabHeight(e.nativeEvent.layout.height)}
         style={{
           position: "absolute",
-          bottom: tabBottom,
-          left: spacing.xl,
-          right: spacing.xl,
+          bottom: 0,
+          left: 0,
+          right: 0,
           flexDirection: "row",
-          justifyContent: "space-around",
-          alignItems: "center",
-          padding: spacing.sm,
-          borderRadius: radius.pill,
+          alignItems: "flex-start",
+          paddingTop: train.tabPadTop,
+          paddingHorizontal: spacing.sm,
+          paddingBottom: Math.max(insets.bottom, spacing.sm),
           backgroundColor: colors.card,
-          borderWidth: 1,
-          borderColor: colors.line,
-          shadowColor: colors.ink,
-          shadowOpacity: 0.08,
-          shadowRadius: 16,
-          shadowOffset: { width: 0, height: 4 },
-          elevation: 3,
+          borderTopWidth: 1,
+          borderTopColor: colors.line,
         }}
       >
         <TabTrigger name="index" href="/" asChild>
           <TabButton icon="calendar-outline" label="Today" />
         </TabTrigger>
-        <TabTrigger name="routines" href="/routines" asChild>
-          <TabButton icon="albums-outline" label="Routines" />
-        </TabTrigger>
         <TabTrigger name="library" href="/library" asChild>
-          <TabButton icon="barbell-outline" label="Library" />
+          <TabButton icon="search-outline" label="Library" />
+        </TabTrigger>
+        <TabTrigger name="routines" href="/routines" asChild>
+          <TabButton icon="list-outline" label="Routines" />
         </TabTrigger>
         <TabTrigger name="progress" href="/progress" asChild>
           <TabButton icon="stats-chart-outline" label="Progress" />
+        </TabTrigger>
+        <TabTrigger name="settings" href="/settings" asChild>
+          <TabButton icon="settings-outline" label="Settings" />
         </TabTrigger>
       </TabList>
     </Tabs>
