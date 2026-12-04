@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRestorePicker } from "@/backup/RestoreCard";
 import { DataRow } from "@/backup/DataRow";
 import { Button, Card, Text } from "@/components";
-import { fontSize, lineHeight, onboardingGutter, radius, spacing, useColors, yourPlan } from "@/theme";
+import { fontSize, lineHeight, onboardingGutter, question, spacing, useColors, yourPlan } from "@/theme";
 
 import { OnboardingFooter, OnboardingTitle, useFooterSpace } from "./OnboardingParts";
 import { WelcomeBackProRow } from "./WelcomeBackProRow";
@@ -40,7 +40,7 @@ export function WelcomeBackScreen() {
           </Text>
         </View>
         <WelcomeBackProRow />
-        <Card style={{ borderRadius: radius.card, paddingVertical: 0 }}>
+        <Card style={{ borderRadius: question.cardCorner, paddingVertical: 0 }}>
           <DataRow icon="download-outline" title="Restore from a backup file" subtitle="Your workouts, routines and settings" onPress={pick} />
         </Card>
       </ScrollView>

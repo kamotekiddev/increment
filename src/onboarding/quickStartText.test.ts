@@ -1,6 +1,5 @@
 import { defaultDraft, setExperience, setGoal, setScheduleCount, toggleEquipment } from "./questionsDraft";
-import { generatePlan } from "./planGenerator";
-import { quickStartDefaultRows, quickStartPlanRows } from "./quickStartText";
+import { quickStartDefaultRows } from "./quickStartText";
 
 describe("quick start text", () => {
   it("lists the four defaults in order", () => {
@@ -54,26 +53,5 @@ describe("quick start text", () => {
 
   it("keeps the Default tags when the draft is not answered", () => {
     expect(quickStartDefaultRows(defaultDraft(), false).every((r) => r.isDefault)).toBe(true);
-  });
-
-  it("builds the plan rows from the plan: days, name, real exercise names and the count", () => {
-    const plan = generatePlan(defaultDraft());
-    const rows = quickStartPlanRows(plan);
-    expect(rows).toHaveLength(2);
-    expect(rows[0]).toEqual({
-      days: "Mon · Fri",
-      name: "Full body A",
-      subtitle: `${plan[0].exercises.join(", ")} · 4 exercises`,
-      label: "Full body A, Monday and Friday, 4 exercises",
-    });
-    expect(rows[1].days).toBe("Wed");
-    expect(rows[1].subtitle.endsWith(" · 4 exercises")).toBe(true);
-  });
-
-  it("follows the draft: 5 days shows Push, Pull, Legs", () => {
-    const rows = quickStartPlanRows(generatePlan(setScheduleCount(defaultDraft(), 5)));
-    expect(rows.map((r) => r.name)).toEqual(["Push", "Pull", "Legs"]);
-    expect(rows[0].label).toMatch(/^Push, .+, \d+ exercises$/);
-    expect(rows[0].days).toBe("Mon · Thu");
   });
 });

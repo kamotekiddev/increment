@@ -14,7 +14,7 @@ import { fontFamily, fontSize, letterSpacing, lineHeight, onboardingGutter, radi
 export function WelcomeScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const shadow = { shadowColor: colors.ink, shadowOpacity: welcomeHero.shadowOpacity, shadowRadius: welcomeHero.shadowRadius, shadowOffset: { width: 0, height: welcomeHero.shadowOffsetY }, elevation: welcomeHero.shadowElevation } as const;
+  const shadow = { shadowColor: welcomeHero.shadowColor, shadowOpacity: welcomeHero.shadowOpacity, shadowRadius: welcomeHero.shadowRadius, shadowOffset: { width: 0, height: welcomeHero.shadowOffsetY }, elevation: welcomeHero.shadowElevation } as const;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>

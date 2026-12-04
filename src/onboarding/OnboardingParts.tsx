@@ -11,6 +11,7 @@ import { footerPadding } from "./footerSpace";
 const TITLE_LOOKS = {
   welcome: { fontSize: welcomeHero.title, lineHeight: welcomeHero.titleLine, letterSpacing: welcomeHero.titleTracking },
   quickStart: { fontSize: quickStart.title, lineHeight: quickStart.titleLine, letterSpacing: quickStart.titleTracking },
+  heading: { fontSize: quickStart.heading, lineHeight: quickStart.headingLine, letterSpacing: quickStart.headingTracking },
 } as const;
 
 /** The heading of an onboarding screen. */

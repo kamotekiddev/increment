@@ -6,21 +6,21 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button, Text } from "@/components";
 import { Segmented } from "@/settings/Segmented";
-import { fontFamily, fontSize, lineHeight, minTouch, onboardingGutter, opacity, quickStart, radius, size, spacing, useColors } from "@/theme";
+import { fontFamily, fontSize, lineHeight, minTouch, onboardingGutter, opacity, question, quickStart, size, spacing, useColors } from "@/theme";
 import type { Unit } from "@/units";
 
 import { OnboardingFooter, OnboardingTitle, useFooterSpace } from "./OnboardingParts";
 import { answerInstead } from "./questionFlow";
 import { setUnits } from "./questionsDraft";
 import { generatePlan } from "./planGenerator";
-import { canStartTraining } from "./yourPlanText";
-import { quickStartDefaultRows, quickStartPlanRows } from "./quickStartText";
+import { canStartTraining, exerciseCountLabel, yourPlanWeek } from "./yourPlanText";
+import { quickStartDefaultRows } from "./quickStartText";
 import { onboardingStore } from "./useOnboarded";
 import { questionsStore, useQuestions } from "./useQuestions";
 
 const UNIT_OPTIONS = [
-  { value: "kg", label: "Kilograms" },
-  { value: "lb", label: "Pounds" },
+  { value: "kg", label: "Kilograms", short: "kg" },
+  { value: "lb", label: "Pounds", short: "lb" },
 ] as const;
 
 /**
@@ -35,13 +35,13 @@ export function QuickStartScreen() {
   const footer = useFooterSpace(quickStart.footerSpace + quickStart.alternativeHeight);
   const { draft, answered, update } = useQuestions();
   // Finishing resets the draft before the gate unmounts this screen, so once the lifter commits, keep showing what they saw.
-  const [frozen, setFrozen] = useState<{ defaults: ReturnType<typeof quickStartDefaultRows>; planRows: ReturnType<typeof quickStartPlanRows>; unit: Unit; answered: boolean } | null>(null);
+  const [frozen, setFrozen] = useState<{ defaults: ReturnType<typeof quickStartDefaultRows>; week: ReturnType<typeof yourPlanWeek>; unit: Unit; answered: boolean } | null>(null);
   const unit = frozen?.unit ?? draft.units;
   const setUnit = (u: Unit) => update((d) => setUnits(d, u));
   const [error, setError] = useState<string | null>(null);
   const defaults = frozen?.defaults ?? quickStartDefaultRows(draft, answered);
   const plan = generatePlan(draft);
-  const planRows = frozen?.planRows ?? quickStartPlanRows(plan);
+  const week = (frozen?.week ?? yourPlanWeek(plan)).filter((d) => d.routine);
   const shownAnswered = frozen?.answered ?? answered;
 
   const starting = useRef(false);
@@ -68,7 +68,7 @@ export function QuickStartScreen() {
     try {
       setError(null);
       onboardingStore.getState().finishWithPlan(plan, unit);
-      setFrozen({ defaults, planRows, unit, answered: shownAnswered });
+      setFrozen({ defaults, week, unit, answered: shownAnswered });
     } catch {
       starting.current = false;
       setError("Couldn't set up your plan. Try again.");
@@ -86,104 +86,84 @@ export function QuickStartScreen() {
         }}
       >
         <View style={{ gap: spacing.snug, paddingHorizontal: quickStart.headingInset }}>
-          <View
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-            style={{
-              width: quickStart.heroTile,
-              height: quickStart.heroTile,
-              borderRadius: radius.md,
-              backgroundColor: colors.accentTint,
-              alignItems: "center",
-              justifyContent: "center",
-              marginBottom: spacing.snug,
-            }}
-          >
-            <Ionicons name="sparkles" size={quickStart.heroGlyph} color={colors.accent} />
-          </View>
-          <OnboardingTitle look="quickStart">You’re all set</OnboardingTitle>
+          <OnboardingTitle look="heading">You’re all set</OnboardingTitle>
           <Text tone="muted" style={{ fontSize: fontSize.body, lineHeight: lineHeight.action }}>
-            {shownAnswered ? "Here’s what you picked. Tap any of them to change it. The plan below is a starting point you can change later." : "We filled in simple defaults. Tap any of them to change it."}
+            {shownAnswered ? "Here’s what you picked. Tap any of them to change it. The plan below is a starting point you can change later." : "We picked simple defaults. Tap any to change it."}
           </Text>
-        </View>
-
-        <View style={{ backgroundColor: colors.card, borderRadius: radius.lg, paddingLeft: spacing.lg, paddingRight: quickStart.defaultPadRight }}>
-          {defaults.map((row, i) => (
-            <Pressable
-              key={row.label}
-              accessibilityRole="button"
-              accessibilityLabel={`${row.label}: ${row.value}${row.isDefault ? ", default" : ""}`}
-              accessibilityHint="Opens this question"
-              onPress={() => {
-                questionsStore.getState().setEditingFromRow(true);
-                router.push(row.route);
-              }}
-              style={({ pressed }) => ({
-                flexDirection: "row",
-                alignItems: "center",
-                gap: quickStart.defaultGap,
-                minHeight: quickStart.defaultRow,
-                borderTopWidth: i === 0 ? 0 : 1,
-                borderTopColor: colors.line,
-                opacity: pressed ? opacity.pressed : 1,
-              })}
-            >
-              <Text tone="muted" style={{ width: quickStart.labelWidth, fontSize: fontSize.small }}>
-                {row.label}
-              </Text>
-              <Text variant="label" style={{ flex: 1, fontSize: quickStart.valueText }}>
-                {row.value}
-              </Text>
-              {row.isDefault ? (
-                <View style={{ borderWidth: 1, borderStyle: "dashed", borderColor: colors.iconFaint, borderRadius: radius.pill, paddingHorizontal: spacing.sm, paddingVertical: quickStart.tagPadV }}>
-                  <Text tone="muted" style={{ fontSize: quickStart.tag, fontFamily: fontFamily.medium }}>
-                    Default
-                  </Text>
-                </View>
-              ) : null}
-              <Ionicons name="chevron-forward" size={size.check} color={colors.iconFaint} />
-            </Pressable>
-          ))}
         </View>
 
         <View style={{ gap: spacing.sm }}>
-          <Text tone="muted" style={{ fontSize: fontSize.small, fontFamily: fontFamily.medium, paddingHorizontal: spacing.xs }}>
-            Which weights do you usually use?
+          <Text accessibilityRole="header" tone="muted" style={{ fontSize: fontSize.small, fontFamily: fontFamily.semibold, paddingHorizontal: quickStart.headingInset }}>
+            Your settings
           </Text>
-          <Segmented options={UNIT_OPTIONS} value={unit} onChange={setUnit} size="wide" track="sunk" accessibilityLabel="Weight unit" />
+          <View style={{ backgroundColor: colors.card, borderRadius: question.cardCorner, paddingHorizontal: spacing.lg }}>
+            {defaults.map((row, i) => (
+              <Pressable
+                key={row.label}
+                accessibilityRole="button"
+                accessibilityLabel={`${row.label}: ${row.value}${row.isDefault ? ", default" : ""}`}
+                accessibilityHint="Opens this question"
+                onPress={() => {
+                  questionsStore.getState().setEditingFromRow(true);
+                  router.push(row.route);
+                }}
+                style={({ pressed }) => ({
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: spacing.sm,
+                  minHeight: quickStart.defaultRow,
+                  borderTopWidth: i === 0 ? 0 : 1,
+                  borderTopColor: colors.line,
+                  opacity: pressed ? opacity.pressed : 1,
+                })}
+              >
+                <Text tone="muted" style={{ flex: 1, fontSize: fontSize.label }}>
+                  {row.label}
+                </Text>
+                <Text variant="label" style={{ flexShrink: 1, textAlign: "right", fontSize: fontSize.label }}>
+                  {row.value}
+                </Text>
+                <Ionicons name="chevron-forward" size={size.check} color={colors.iconFaint} />
+              </Pressable>
+            ))}
+            <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: quickStart.unitRow, borderTopWidth: 1, borderTopColor: colors.line }}>
+              <Text tone="muted" style={{ flex: 1, fontSize: fontSize.label }}>
+                Weights
+              </Text>
+              <Segmented options={UNIT_OPTIONS} value={unit} onChange={setUnit} size="compact" track="sunk" accessibilityLabel="Weight unit" />
+            </View>
+          </View>
         </View>
 
-        <View style={{ backgroundColor: colors.card, borderRadius: radius.lg, paddingVertical: quickStart.planPadV, paddingHorizontal: spacing.lg }}>
-          {planRows.map((row, i) => (
-            <View
-              key={row.name}
-              accessible
-              accessibilityLabel={row.label}
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                gap: spacing.md,
-                minHeight: quickStart.planRow,
-                paddingVertical: spacing.sm,
-                borderTopWidth: i === 0 ? 0 : 1,
-                borderTopColor: colors.line,
-              }}
-            >
-              <View style={{ minWidth: quickStart.badgeWidth, height: quickStart.badgeHeight, paddingHorizontal: spacing.xs, borderRadius: quickStart.badgeCorner, backgroundColor: colors.accentTint, alignItems: "center", justifyContent: "center" }}>
-                <Text tone="accent" style={{ fontSize: quickStart.badgeText, fontFamily: fontFamily.bold }}>
-                  {row.days}
+        <View style={{ gap: spacing.sm }}>
+          <Text accessibilityRole="header" tone="muted" style={{ fontSize: fontSize.small, fontFamily: fontFamily.semibold, paddingHorizontal: quickStart.headingInset }}>
+            Your week
+          </Text>
+          <View style={{ backgroundColor: colors.card, borderRadius: question.cardCorner, paddingHorizontal: spacing.lg }}>
+            {week.map((d, i) => (
+              <View
+                key={d.day}
+                accessible
+                accessibilityLabel={d.routine?.label}
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: quickStart.weekGap,
+                  minHeight: quickStart.planRow,
+                  borderTopWidth: i === 0 ? 0 : 1,
+                  borderTopColor: colors.line,
+                }}
+              >
+                <Text tone="accent" style={{ width: quickStart.dayWidth, fontSize: fontSize.label, fontFamily: fontFamily.semibold }}>
+                  {d.label}
+                </Text>
+                <Text style={{ flex: 1, fontSize: fontSize.body, fontFamily: fontFamily.semibold }}>{d.routine?.name}</Text>
+                <Text tone="muted" style={{ fontSize: fontSize.small }}>
+                  {exerciseCountLabel(d.routine?.exerciseCount ?? 0)}
                 </Text>
               </View>
-              <View style={{ flex: 1 }}>
-                <Text variant="label" style={{ fontSize: fontSize.body, lineHeight: lineHeight.label }}>
-                  {row.name}
-                </Text>
-                <Text tone="muted" style={{ fontSize: quickStart.subtitleText, lineHeight: lineHeight.detail }}>
-                  {row.subtitle}
-                </Text>
-              </View>
-            </View>
-          ))}
+            ))}
+          </View>
         </View>
       </ScrollView>
 

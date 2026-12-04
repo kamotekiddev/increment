@@ -96,7 +96,3 @@ export function splitFor(days: number): Split {
   if (days === 3) return "Full body A/B";
   return days >= 5 ? "Push/Pull/Legs" : "Upper/Lower";
 }
-
-export function scheduleHint(days: number): string {
-  return `${days} days a week suits a ${splitFor(days)} split.`;
-}

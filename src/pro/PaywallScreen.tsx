@@ -175,8 +175,8 @@ function UnlockButton({ state, onPress }: { state: PaywallButtonState; onPress: 
       onPress={onPress}
       style={({ pressed }) => ({
         alignSelf: "stretch",
-        height: size.control,
-        borderRadius: radius.pill,
+        height: size.buttonLarge,
+        borderRadius: radius.button,
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "center",

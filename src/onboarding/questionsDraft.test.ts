@@ -11,7 +11,6 @@ import { createOnboardingStore } from "./onboardingStore";
 import {
   defaultDraft,
   scheduleCount,
-  scheduleHint,
   setExperience,
   setGoal,
   setScheduleCount,
@@ -103,8 +102,6 @@ describe("questions draft", () => {
       "Push/Pull/Legs",
       "Push/Pull/Legs",
     ]);
-    expect(scheduleHint(3)).toBe("3 days a week suits a Full body A/B split.");
-    expect(scheduleHint(5)).toBe("5 days a week suits a Push/Pull/Legs split.");
   });
 });
 

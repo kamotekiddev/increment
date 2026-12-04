@@ -3,10 +3,10 @@
 The full system lives at https://claude.ai/artifact/2eEe2GhySr9xx6LqTbmGhs. This is the summary the app's theme file is built from.
 
 ## Principles
-- **Neutral base, purple accent.** White cards on a warm off-white. Near-black is used for text only, never for big blocks.
+- **Neutral base, green accent.** White cards on a warm off-white. Near-black is used for text only, never for big blocks.
 - **One loud block per screen.** At most one accent-filled area, usually the main action.
 - **Progress uses the accent tint.** Records, targets and increases appear as accent-tint pills.
-- Minimal and modern: pill buttons, a floating tab bar, and bottom sheets over a dimmed backdrop.
+- Minimal and modern: 12 pt-corner buttons, a floating tab bar, and bottom sheets over a dimmed backdrop.
 
 ## Color (light theme)
 | Token | Hex | Use |
@@ -19,16 +19,16 @@ The full system lives at https://claude.ai/artifact/2eEe2GhySr9xx6LqTbmGhs. This
 | ink-soft | `#3A3A3F` | Secondary text |
 | ink-muted | `#6B6B70` | Labels, hints |
 | icon-faint | `#85858B` | Inactive icons |
-| accent | `#5B3DF5` | Actions, active tab, progress |
-| accent-tint | `#EFEAFF` | Progress pills, highlights (alias: `pr`) |
-| accent-tint-line | `#E2DAFF` | A divider on the accent tint (the Paywall table's Pro column) |
-| accent-layer-1 | `#9D8BF9` | Second card in the Today deck, under the top card |
-| accent-layer-2 | `#CEC5FC` | Third card in the Today deck |
+| accent | `#157A3B` | Actions, active tab, progress |
+| accent-tint | `#E8F5EC` | Progress pills, highlights (alias: `pr`) |
+| accent-tint-line | `#D3EBDB` | A divider on the accent tint (the Paywall table's Pro column) |
+| accent-layer-1 | `#73AF89` | Second card in the Today deck, under the top card |
+| accent-layer-2 | `#B9D7C4` | Third card in the Today deck |
 | danger | `#C62828` | Destructive actions |
 | danger-tint | `#FDECEC` | Icon circle on the delete and remove sheets |
 | line-strong | `#C9C9CC` | Dashed outline of an empty state |
 
-Other accent shades explored: `#7C3AED`, `#6D28D9`, `#9333EA`. A dark theme is defined in the design system's `tokens.json`.
+The accent moved from purple `#5B3DF5` to green `#157A3B` on 2026-12-04 (owner redesign, the canvas frames). The canvas also offers `#166534`, `#047857` and `#0F766E` as accent options. The tint line and the two deck layers are derived from the green (the old layers were 40% and 70% of the way to white); the canvas does not define them, so confirm them with the owner. A dark theme is defined in the design system's `tokens.json`.
 
 ## Opacity
 | Token | Value | Use |
@@ -45,7 +45,7 @@ Other accent shades explored: `#7C3AED`, `#6D28D9`, `#9333EA`. A dark theme is d
 Line heights that a component sets itself come from `lineHeight` in `src/theme` (`lineHeight.title` = 24, for the title-size header glyph; `lineHeight.body` = 21 for a paragraph at body size; `lineHeight.small` = 19 for a note at small size; `lineHeight.screenHeader` = 30 for the large title of an in-page screen header; `lineHeight.action` = 22 for an empty state's heading; `lineHeight.label` = 20 for a row's main line at label size; `lineHeight.subtitle` = 18 for a muted subtitle or month title at small size; `lineHeight.detail` = 17 for a detail line at caption size; `lineHeight.caption` = 16 for a chip's text; `lineHeight.sheetTitle` = 26 for a bottom sheet's title). Tracking a component sets itself comes from `letterSpacing` (`letterSpacing.value` = -0.3, for a weight shown as a value). A bottom sheet's title (the Exercise setup sheet, the Overload rule panel) is the `title` text variant with `textStyle.sheetTitle` (line height 26, tracking -0.4).
 
 ## Components
-- **Button**: pill-shaped; the primary uses the accent fill, the secondary is white, `danger` is the red destructive action and `dashed` is the outlined "add" action. `large` stretches it to full width at 56 pt (the main action of a screen).
+- **Button**: 12 pt corners (`radius.button`); the primary uses the accent fill, the secondary is white, `danger` is the red destructive action and `dashed` is the outlined "add" action. `large` stretches it to full width at 50 pt, 48 pt for a secondary, which also has a 1 pt border (the main action of a screen).
 - **Round button**: 48 pt white circle with an icon (back, close, more); accent-filled for add.
 - **Set row**: set number, previous set, weight, reps and a done check. The overload target appears in `ink-muted` so it's visible at a glance.
 - **Overload badge**: describes a routine exercise's overload rule.
@@ -56,9 +56,9 @@ Line heights that a component sets itself come from `lineHeight` in `src/theme` 
 - **Settings rows and the Default rest − / +**: sizes come from `size` too (`size.settingsRow`, `size.stepper`, `size.stepperValue`); the 36 pt − / + reach 44 pt with hitSlop.
 - **History rows**: a History row is at least `size.historyRow` (64 pt) tall.
 - **Radio cards** (the Overload rule panel's rule types): a `size.radio` (22 pt) circle at the end of the card, accent-filled with a `size.radioDot` (8 pt) white dot when selected.
-- **Paywall and Pro unlocked**: both are modal screens. The Paywall's Free/Pro table is a white card whose Pro column sits on the accent tint, divided by `accent-tint-line`. Its main button is 56 pt like a large Button; while a payment is pending it turns accent tint with accent text and a clock. Pro unlocked opens with an accent hero (`size.hero`, `radius.hero`) holding a white check circle inside two faint rings. Their sizes come from `pro` in `src/theme`.
+- **Paywall and Pro unlocked**: both are modal screens. The Paywall's Free/Pro table is a white card whose Pro column sits on the accent tint, divided by `accent-tint-line`. Its main button is a large Button (50 pt); while a payment is pending it turns accent tint with accent text and a clock. Pro unlocked opens with an accent hero (`size.hero`, `radius.hero`) holding a white check circle inside two faint rings. Their sizes come from `pro` in `src/theme`.
 - **Increment Pro card** (top of Settings): a white `radius.card` row, `size.pickerRow` (62 pt) tall, with a `pro.cardIcon` (38 pt) accent circle holding a white star, then "Increment Pro". Free ends in an accent "Unlock" and a faint chevron, and opens the Paywall; Pro ends in a muted "Unlocked" and an accent check, and can't be tapped.
-- **Welcome and Quick start** (the onboarding screens): both use a `onboardingGutter` (20 pt) side margin and a pinned footer of buttons (`OnboardingFooter`) under it, with the big heading in one shared style (`OnboardingTitle`). Welcome's hero illustration (a `welcomeHero.corner` box holding an accent disc, a faint ring and two floating cards) takes its sizes, paddings, tracking and card shadow (`shadowOpacity`, `shadowRadius`, `shadowOffsetY`, `shadowElevation`) from `welcomeHero` in `src/theme`. Quick start takes its sparkle tile, row heights, day badge, half-point text sizes, gaps and footer space from `quickStart`.
+- **Welcome and Quick start** (the onboarding screens): both use a `onboardingGutter` (16 pt) side margin and a pinned footer of buttons (`OnboardingFooter`) under it, with the big heading in one shared style (`OnboardingTitle`). Welcome's hero illustration (a `welcomeHero.corner` (16 pt) box holding an accent disc, a faint ring and two floating cards) takes its sizes, paddings, tracking and card shadow (`shadowOpacity`, `shadowRadius`, `shadowOffsetY`, `shadowElevation`) from `welcomeHero` in `src/theme`. Quick start and Your plan take their heading (`quickStart.heading*`), row heights (`defaultRow`, `unitRow`, `planRow`), day label width and gaps, and footer space from `quickStart` and `yourPlan`.
 - Touch targets are at least 44 pt.
 
 ## Accessibility
@@ -73,13 +73,13 @@ Feature 5 (spec `.scratch/phase-4/accessibility/spec.md`) applies these rules to
 
 ## Logo and app icon
 
-The mark is **Steps**: three rounded bars rising in equal steps, the shape of progressive overload (owner pick, 2026-11-27). Sources are in `assets/brand/`: `increment-symbol.svg` (accent), `increment-symbol-white.svg`, `increment-symbol-dark.svg` (the dark splash mark, `#8F7BFF`), and `increment-app-icon.svg` (white bars on an accent tile).
+The mark is **Steps**: three bars rising in equal steps, the shape of progressive overload (owner pick, 2026-11-27; redrawn 2026-12-04 as logo option C). Sources are in `assets/brand/`: `increment-symbol.svg` (accent), `increment-symbol-white.svg`, `increment-symbol-dark.svg` (the dark splash mark, `#4FB377`), and `increment-app-icon.svg` (white bars on an accent tile).
 
-- Bars sit on a 100 grid: 16 wide, 4 apart, fully rounded (radius 8), sharing a baseline, 24, 40 and 56 tall.
-- The app icon is white bars on accent `#5B3DF5`, bars about 55% of the tile. The Android adaptive foreground keeps them inside the 66 dp safe circle, and the monochrome layer drives Android 13+ themed icons.
-- The splash is the plain Steps mark, no wordmark, 76 pt wide, centred (owner approved, 2026-12-01). Light: `#EFEAFF` (accent-tint) background with the accent `#5B3DF5` mark. Dark: `#2A2250` background with a `#8F7BFF` mark. **The splash deliberately no longer matches the icon** (white bars on accent): it is the accent mark on a tint, not white on accent. Android 12+ draws the same colours in its system splash.
-- Splash files: `assets/images/splash-icon.png` (light, from `increment-symbol.svg`) and `splash-icon-dark.png` (dark, from `increment-symbol-dark.svg`, the bars in `#8F7BFF`), set in the `expo-splash-screen` entry of `app.json` with a `dark` variant. A Jest test (`src/splash/splash.test.ts`) checks the entry, both backgrounds and the image files.
+- Bars sit on a 100 grid: 16 wide, 4 apart, small corners (radius 3), sharing a baseline, 24, 40 and 56 tall. The first two bars are the mark colour at 45% opacity and the tallest is solid, so the next step up leads and the mark doesn't read as a signal-strength icon.
+- The app icon is white bars on the accent `#157A3B` (owner approved, 2026-12-04), bars about 55% of the tile. The Android adaptive background is the same green, also set as `adaptiveIcon.backgroundColor` in `app.json`; the iOS layer's fill in `assets/expo.icon/icon.json` is the same green. The Android adaptive foreground keeps them inside the 66 dp safe circle, and the monochrome layer drives Android 13+ themed icons.
+- The splash is the plain Steps mark, no wordmark, 76 pt wide, centred (owner approved, 2026-12-01). Light: `#E8F5EC` (accent-tint) background with the accent `#157A3B` mark. Dark: `#10291A` background with a `#4FB377` mark (the `SplashDark` frame). **The splash deliberately no longer matches the icon** (white bars on accent): it is the accent mark on a tint, not white on accent. Android 12+ draws the same colours in its system splash.
+- Splash files: `assets/images/splash-icon.png` (light, from `increment-symbol.svg`) and `splash-icon-dark.png` (dark, from `increment-symbol-dark.svg`, the bars in `#4FB377`), set in the `expo-splash-screen` entry of `app.json` with a `dark` variant. A Jest test (`src/splash/splash.test.ts`) checks the entry, both backgrounds and the image files.
 - The splash stays up until the root layout (`src/app/_layout.tsx`) hides it, once fonts and the database are ready. It then shows Welcome on a fresh install and Today after onboarding.
-- The app has no dark theme yet. `#2A2250` (dark accent-tint) and `#8F7BFF` (dark accent) are not tokens in `src/theme/tokens.ts`; they exist only in `app.json` and `increment-symbol-dark.svg`. They are the dark counterparts of accent-tint and accent, so the mark-colour rule below holds in dark: the mark sits on the accent-tint or accent family. Add them as dark tokens when dark mode is built.
+- The app has no dark theme yet. `#10291A` (dark accent-tint) and `#4FB377` (dark accent) are not tokens in `src/theme/tokens.ts`; they exist only in `app.json` and `increment-symbol-dark.svg`. They are the dark counterparts of accent-tint and accent, so the mark-colour rule below holds in dark: the mark sits on the accent-tint or accent family. Add them as dark tokens when dark mode is built.
 - Generated files Expo reads: `assets/images/icon.png`, `android-icon-foreground.png`, `android-icon-background.png`, `android-icon-monochrome.png`, `splash-icon.png`, `splash-icon-dark.png`, `favicon.png`, and the iOS layer `assets/expo.icon/Assets/increment-steps.svg`. Re-export them from the brand SVGs when the mark changes.
-- Don't recolor the bars individually, add a fourth bar, or put the mark on a color other than white, `bg`, `accent-tint` or accent (the dark splash uses the dark counterparts, see above).
+- Don't recolor the bars individually (the 45% fade is the only difference between them), add a fourth bar, or put the mark on a color other than white, `bg`, `accent-tint` or accent (the dark splash uses the dark counterparts, see above).

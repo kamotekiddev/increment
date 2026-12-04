@@ -1,19 +1,18 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { AccessibilityInfo, Platform, Pressable, View } from "react-native";
 
 import { Text } from "@/components";
 import { haptic } from "@/haptics";
-import { DAY_LABELS, DISPLAY_ORDER, dayName } from "@/routines/routineDays";
-import { borderWidth, fontFamily, fontSize, minTouch, opacity, question, radius, useColors } from "@/theme";
+import { DISPLAY_ORDER, dayName } from "@/routines/routineDays";
+import { fontFamily, fontSize, opacity, question, spacing, useColors } from "@/theme";
 
-import { MAX_DAYS, MIN_DAYS, scheduleCount, scheduleHint, setScheduleCount, toggleScheduleDay } from "./questionsDraft";
-import { choiceChangesValue } from "./choiceTick";
-import { InfoNote, QuestionShell } from "./QuestionParts";
+import { MAX_DAYS, MIN_DAYS, scheduleCount, splitFor, toggleScheduleDay } from "./questionsDraft";
+import { generatePlan } from "./planGenerator";
+import { QuestionShell } from "./QuestionParts";
 import { questionsStore, useQuestions } from "./useQuestions";
 
-const COUNTS = Array.from({ length: MAX_DAYS - MIN_DAYS + 1 }, (_, i) => MIN_DAYS + i);
-
-/** Schedule (`OnbSchedule`), question 3 of 5: a 2 to 6 count grid and a Sun to Sat picker; the count follows the ticked days. */
+/** Schedule (`OnbSchedule`), question 3 of 5: a Sun to Sat list in one card, each ticked day showing the routine it gets; the summary under it follows the ticked days. */
 export function ScheduleScreen() {
   const colors = useColors();
   const { draft, update } = useQuestions();
@@ -38,97 +37,89 @@ export function ScheduleScreen() {
     noticeAnnounced.current = true;
     if (Platform.OS === "ios") AccessibilityInfo.announceForAccessibility(text);
   };
-  const hint = `${scheduleHint(count)} You can move days around anytime.`;
-  // The hint changes with the count. Android reads it as a live region; iOS has none, so announce it (not on first show).
+  const split = splitFor(count);
+  const summary = `${count} days a week, ${split}. You can move days around anytime.`;
+  // The routine each ticked day gets, from the plan these answers would make.
+  const routineByDay = useMemo(() => {
+    const map = new Map<number, string>();
+    for (const routine of generatePlan(draft)) {
+      for (let day = 0; day < 7; day++) if (routine.days & (1 << day)) map.set(day, routine.name);
+    }
+    return map;
+  }, [draft]);
+  // The summary changes with the count. Android reads it as a live region; iOS has none, so announce it (not on first show).
   const shownCount = useRef(count);
   useEffect(() => {
     if (shownCount.current === count) return;
     shownCount.current = count;
     if (noticeAnnounced.current) return;
-    if (Platform.OS === "ios") AccessibilityInfo.announceForAccessibility(hint);
-  }, [count, hint]);
+    if (Platform.OS === "ios") AccessibilityInfo.announceForAccessibility(summary);
+  }, [count, summary]);
   return (
-    <QuestionShell step="schedule" title="How many days a week can you train?" lead="Pick what you can keep up, not your best week.">
-      <View accessibilityRole="radiogroup" accessibilityLabel="Days per week" style={{ flexDirection: "row", gap: question.countGap }}>
-        {COUNTS.map((n) => {
-          const selected = n === count;
+    <QuestionShell step="schedule" title="Which days can you train?" lead="Pick what you can keep up, not your best week.">
+      <View accessibilityRole="list" accessibilityLabel="Training days" style={{ backgroundColor: colors.card, borderRadius: question.cardCorner, overflow: "hidden" }}>
+        {DISPLAY_ORDER.map((day, i) => {
+          const checked = draft.days.includes(day);
+          const routine = routineByDay.get(day);
           return (
             <Pressable
-              key={n}
-              accessibilityRole="radio"
-              accessibilityState={{ selected, checked: selected }}
-              accessibilityLabel={`${n} days`}
-              onPress={() => {
-                noticeAnnounced.current = false;
-                setNotice(null);
-                update((d) => setScheduleCount(d, n));
-                if (choiceChangesValue(selected, false)) haptic("choiceChanged");
-              }}
+              key={day}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked }}
+              accessibilityLabel={checked && routine ? `${dayName(day)}, ${routine}` : dayName(day)}
+              onPress={() => toggleDay(day)}
               style={({ pressed }) => ({
-                flex: 1,
-                height: question.countHeight,
-                borderRadius: question.countCorner,
+                flexDirection: "row",
                 alignItems: "center",
-                justifyContent: "center",
-                backgroundColor: selected ? colors.accent : colors.card,
+                gap: question.dayRowGap,
+                minHeight: question.dayRowHeight,
+                paddingHorizontal: question.dayRowPadH,
+                borderTopWidth: i === 0 ? 0 : 1,
+                borderTopColor: colors.line,
                 opacity: pressed ? opacity.pressed : 1,
               })}
             >
-              <Text style={{ fontSize: fontSize.screen, fontFamily: fontFamily.semibold, color: selected ? colors.onAccent : colors.ink }}>{n}</Text>
+              <View
+                style={{
+                  width: question.dayCheck,
+                  height: question.dayCheck,
+                  borderRadius: question.dayCheckCorner,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  backgroundColor: checked ? colors.accent : "transparent",
+                  borderWidth: checked ? 0 : 2,
+                  borderColor: colors.lineStrong,
+                }}
+              >
+                {checked ? <Ionicons name="checkmark" size={question.dayCheckGlyph} color={colors.onAccent} /> : null}
+              </View>
+              <Text numberOfLines={1} style={{ flex: 1, fontSize: fontSize.lead, fontFamily: checked ? fontFamily.semibold : fontFamily.medium, color: checked ? colors.ink : colors.inkSoft }}>
+                {dayName(day)}
+              </Text>
+              <Text numberOfLines={1} style={{ flexShrink: 1, maxWidth: "50%", fontSize: fontSize.small, fontFamily: checked ? fontFamily.semibold : fontFamily.medium, color: checked ? colors.accent : colors.inkMuted }}>
+                {checked ? (routine ?? split) : "Rest"}
+              </Text>
             </Pressable>
           );
         })}
       </View>
-      <View style={{ gap: question.daysLabelGap, paddingTop: question.daysPadTop }}>
-        <Text accessibilityRole="header" style={{ fontSize: fontSize.body, fontFamily: fontFamily.semibold, paddingHorizontal: question.daysLabelInset }}>
-          Which days?
-        </Text>
-        {/* No gap between the buttons: each one is a full 1/7 of the row (about 45 dp on a 360 dp phone, over the 44 dp minimum) and the visible pill is inset by half the old gap. */}
-        <View style={{ flexDirection: "row" }}>
-          {DISPLAY_ORDER.map((day) => {
-            const checked = draft.days.includes(day);
-            return (
-              <Pressable
-                key={day}
-                accessibilityRole="checkbox"
-                accessibilityState={{ checked }}
-                accessibilityLabel={dayName(day)}
-                onPress={() => toggleDay(day)}
-                style={({ pressed }) => ({
-                  flex: 1,
-                  minHeight: minTouch,
-                  paddingHorizontal: question.dayGap / 2,
-                  opacity: pressed ? opacity.pressed : 1,
-                })}
-              >
-                <View
-                  style={{
-                    height: question.dayHeight,
-                    borderRadius: radius.pill,
-                    alignItems: "center",
-                    justifyContent: "center",
-                    backgroundColor: checked ? colors.accentTint : colors.card,
-                    borderWidth: borderWidth.outline,
-                    borderColor: checked ? colors.accent : colors.card,
-                  }}
-                >
-                  <Text
-                    numberOfLines={1}
-                    style={{ fontSize: fontSize.label, fontFamily: fontFamily.semibold, color: checked ? colors.accent : colors.inkMuted }}
-                  >
-                    {DAY_LABELS[day]}
-                  </Text>
-                </View>
-              </Pressable>
-            );
-          })}
+      <View style={{ gap: spacing.xs, paddingTop: spacing.xs, paddingHorizontal: question.daysLabelInset }}>
+        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" }}>
+          <Text accessibilityLiveRegion="polite" style={{ fontSize: fontSize.body, fontFamily: fontFamily.semibold }}>
+            {`${count} days a week`}
+          </Text>
+          <Text tone="accent" style={{ fontSize: fontSize.small, fontFamily: fontFamily.semibold }}>
+            {split}
+          </Text>
         </View>
+        <Text tone="muted" style={{ fontSize: fontSize.small }}>
+          You can move days around anytime.
+        </Text>
         {/* Always mounted, so TalkBack reads a change to it (a live region mounted with its text may stay silent). The invisible mark on every other refusal makes a repeat a change too. */}
-        <Text tone="muted" accessibilityLiveRegion="polite" style={{ fontSize: fontSize.small, paddingHorizontal: question.daysLabelInset }}>
+        <Text tone="muted" accessibilityLiveRegion="polite" style={{ fontSize: fontSize.small }}>
           {notice ? `${notice.text}${notice.id % 2 === 0 ? "\u200B" : ""}` : ""}
         </Text>
       </View>
-      <InfoNote live>{hint}</InfoNote>
     </QuestionShell>
   );
 }

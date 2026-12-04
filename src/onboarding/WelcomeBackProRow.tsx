@@ -7,7 +7,7 @@ import { useIsPro } from "@/pro";
 import type { StoreAnswer } from "@/pro/entitlementDecision";
 import { proStore } from "@/pro/usePro";
 import { welcomeBackPro, type WelcomeBackProState } from "@/pro/welcomeBackPro";
-import { fontFamily, fontSize, lineHeight, radius, size, spacing, useColors } from "@/theme";
+import { fontFamily, fontSize, lineHeight, question, radius, size, spacing, useColors } from "@/theme";
 
 /** First-draft copy for the owner to approve. */
 const COPY: Record<WelcomeBackProState, { title: string; subtitle: string }> = {
@@ -53,7 +53,7 @@ export function WelcomeBackProRow() {
   const found = row.state === "found";
 
   return (
-    <Card style={{ borderRadius: radius.card, gap: spacing.md }}>
+    <Card style={{ borderRadius: question.cardCorner, gap: spacing.md }}>
       <View
         accessible
         accessibilityRole="summary"

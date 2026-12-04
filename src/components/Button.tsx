@@ -14,7 +14,7 @@ export interface ButtonProps extends Omit<PressableProps, "children" | "style"> 
    * is not the main action).
    */
   variant?: "primary" | "secondary" | "danger" | "dangerText" | "dashed" | "outlined";
-  /** Stretches to the full width and uses the taller 56 pt height of the main screen action. */
+  /** Stretches to the full width and uses the taller 50 pt height of the main screen action (48 pt for secondary). */
   large?: boolean;
   /** Stretches to the full width at 52 pt: the secondary buttons under a large one in a sheet. */
   stretch?: boolean;
@@ -34,7 +34,7 @@ export function Button({ label, variant = "primary", large = false, stretch = fa
           ? colors.card
           : "transparent";
   const fullWidth = large || stretch;
-  const height = large ? 56 : stretch ? 52 : minTouch;
+  const height = large ? (variant === "secondary" ? size.buttonLargeSecondary : size.buttonLarge) : stretch ? 52 : minTouch;
   return (
     <Pressable
       accessibilityRole="button"
@@ -50,11 +50,11 @@ export function Button({ label, variant = "primary", large = false, stretch = fa
         gap: spacing.sm,
         paddingHorizontal: spacing.xxl,
         paddingVertical: spacing.md,
-        borderRadius: radius.pill,
+        borderRadius: radius.button,
         backgroundColor: background,
-        borderWidth: variant === "dashed" ? 1.5 : variant === "outlined" ? 2 : 0,
+        borderWidth: variant === "dashed" ? 1.5 : variant === "outlined" ? 2 : variant === "secondary" ? 1 : 0,
         borderStyle: variant === "dashed" ? "dashed" : "solid",
-        borderColor: variant === "outlined" ? colors.lineStrong : colors.iconFaint,
+        borderColor: variant === "outlined" ? colors.lineStrong : variant === "secondary" ? colors.line : colors.iconFaint,
         opacity: disabled ? opacity.disabled : pressed ? opacity.pressed : 1,
       })}
     >
