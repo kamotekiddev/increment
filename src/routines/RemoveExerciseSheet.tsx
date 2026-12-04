@@ -18,6 +18,7 @@ export function RemoveExerciseSheet({ visible, exerciseName, routineName, onConf
       title={text.title}
       body={text.body}
       confirmLabel="Remove"
+      plain
       onConfirm={onConfirm}
       onDismiss={onDismiss}
     />

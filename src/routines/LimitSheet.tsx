@@ -5,11 +5,9 @@ import { View } from "react-native";
 
 import { BottomSheet, Button, Text } from "@/components";
 import { PAYWALL_PATH } from "@/pro/proRoutes";
-import { fontSize, radius, size, spacing, useColors } from "@/theme";
+import { fontFamily, fontSize, radius, size, spacing, useColors } from "@/theme";
 
-import { LimitMeter } from "./LimitMeter";
 import { LIMIT_SHEET_BENEFITS, LIMIT_SHEET_BODY, limitSheetTitle } from "./limitSheetText";
-import { FREE_ROUTINE_LIMIT } from "./routineLimit";
 
 /** How long the sheet gets to slide away before the Paywall opens, so the two never overlap. */
 const SHEET_CLOSE_MS = 350;
@@ -50,36 +48,22 @@ export function LimitSheet({ visible, onDismiss, backTo }: LimitSheetProps) {
 
   return (
     <BottomSheet visible={visible} onDismiss={onDismiss}>
-      <View style={{ alignItems: "center", gap: spacing.md, paddingTop: spacing.md }}>
-        <View
-          style={{
-            width: 64,
-            height: 64,
-            borderRadius: radius.row,
-            alignItems: "center",
-            justifyContent: "center",
-            backgroundColor: colors.accentTint,
-          }}
-        >
-          <Ionicons name="lock-closed-outline" size={30} color={colors.accent} />
-        </View>
-        <Text variant="title" style={{ fontSize: fontSize.titleLg, textAlign: "center" }}>
+      <View style={{ gap: spacing.sm }}>
+        <Text accessibilityRole="header" style={{ fontFamily: fontFamily.bold, fontSize: fontSize.titleLg, lineHeight: 28, letterSpacing: -0.4 }}>
           {limitSheetTitle()}
         </Text>
-        <Text tone="muted" style={{ textAlign: "center" }}>
+        <Text tone="muted" style={{ fontSize: fontSize.body, lineHeight: 22 }}>
           {LIMIT_SHEET_BODY}
         </Text>
-        <View style={{ width: 110, paddingVertical: spacing.xs }}>
-          <LimitMeter used={FREE_ROUTINE_LIMIT} total={FREE_ROUTINE_LIMIT} height={6} gap={5} />
-        </View>
       </View>
-      <View style={{ gap: 10, padding: spacing.lg, borderRadius: radius.inset, backgroundColor: colors.card }}>
-        {LIMIT_SHEET_BENEFITS.map((benefit) => (
-          <View key={benefit} style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-            <Ionicons name="checkmark" size={size.check} color={colors.accent} />
-            <Text tone="soft" style={{ flex: 1, fontSize: fontSize.label }}>
-              {benefit}
-            </Text>
+      <View accessibilityLabel="With Pro" style={{ paddingHorizontal: spacing.lg, borderRadius: radius.panel, backgroundColor: colors.card }}>
+        {LIMIT_SHEET_BENEFITS.map((benefit, i) => (
+          <View
+            key={benefit}
+            style={{ minHeight: 50, flexDirection: "row", alignItems: "center", gap: 10, borderTopWidth: i === 0 ? 0 : 1, borderTopColor: colors.line }}
+          >
+            <Ionicons name="checkmark" size={size.icon - 2} color={colors.accent} />
+            <Text style={{ flex: 1, fontSize: fontSize.body, lineHeight: 22 }}>{benefit}</Text>
           </View>
         ))}
       </View>
