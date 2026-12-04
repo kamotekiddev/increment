@@ -1,86 +1,154 @@
 import { router, Stack } from "expo-router";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ScrollView, View } from "react-native";
 
-import { Button, RoundButton, ScreenHeader, Text } from "@/components";
-import { BOTTOM_ACTION_CLEARANCE, BottomAction } from "@/routines/BottomAction";
-import { DayPicker } from "@/routines/DayPicker";
+import { exerciseMeta } from "@/library/exerciseMeta";
+import { db } from "@/db/client";
+import { checkDraftSave } from "@/routines/draftSaveCheck";
+import { isProNow } from "@/routines/lockedRoutines";
 import { EmptyExercises } from "@/routines/EmptyExercises";
+import { ExerciseSetupSheet } from "@/routines/ExerciseSetupSheet";
 import { LimitSheet } from "@/routines/LimitSheet";
-import { NameField } from "@/routines/NameField";
-import { canCreateRoutine } from "@/routines/routineLimit";
-import { validateRoutineName } from "@/routines/routineName";
+import { PageTitle, PinnedAction, SectionHeader, TextLink, TopBar, TopIcon } from "@/routines/RoutineChrome";
+import { emptyDraft, removeFromDraft, renameDraft, toggleDraftDay, updateInDraft } from "@/routines/routineDraft";
+import { useRoutineDraft } from "@/routines/routineDraftStore";
+import { RoutineExerciseCard } from "@/routines/RoutineExerciseCard";
+import { RoutineFormCard } from "@/routines/RoutineFormCard";
 import { routineNameMessage } from "@/routines/routineNameMessage";
-import { toggleDay } from "@/routines/routineDays";
-import { useIsPro } from "@/pro";
-import { createRoutine, loadRoutines } from "@/routines/routineQueries";
-import { fontFamily, fontSize, spacing, useColors } from "@/theme";
+import { loadRoutines, saveRoutineDraft } from "@/routines/routineQueries";
+import { RemoveExerciseSheet } from "@/routines/RemoveExerciseSheet";
+import type { ExerciseSetup } from "@/routines/routineSetup";
+import { fontSize, routinePage, spacing, useColors } from "@/theme";
+import type { OverloadRule } from "@/engine";
+import type { Jumps } from "@/units";
+import { findInProgressWorkout } from "@/workout/inProgressQueries";
+import { pastExercises } from "@/workout/workoutQueries";
 
+/** New routine. Nothing is saved until Create routine; the picker and the setup sheet work on the routine draft. */
 export default function NewRoutineScreen() {
   const colors = useColors();
-  const isPro = useIsPro();
-  const [name, setName] = useState("");
-  const [days, setDays] = useState(0);
-  const [error, setError] = useState<string | null>(null);
+  const draft = useRoutineDraft((s) => s.draft);
+  const change = useRoutineDraft((s) => s.change);
+  const [nameError, setNameError] = useState<string | null>(null);
   const [limitOpen, setLimitOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [editingKey, setEditingKey] = useState<string | null>(null);
+  const [confirmingRemove, setConfirmingRemove] = useState(false);
 
-  /** Saves the routine, then opens it; with `thenAdd` the exercise picker opens on top of it. */
-  async function save(thenAdd: boolean) {
-    if (saving) return;
+  useEffect(() => {
+    useRoutineDraft.getState().begin(emptyDraft());
+    return () => useRoutineDraft.getState().clear();
+  }, []);
+
+  const editing = draft?.exercises.find((e) => e.key === editingKey) ?? null;
+  const editingPast = useMemo(() => (editing ? pastExercises(db, 0, editing.exerciseId) : []), [editing]);
+
+  async function create() {
+    if (!draft || saving) return;
     setSaving(true);
     try {
       // Read fresh, so the limit and the duplicate check use what is saved now.
-      const existing = await loadRoutines();
-      if (!canCreateRoutine(existing.length, isPro)) {
-        setLimitOpen(true);
+      const check = checkDraftSave(draft, await loadRoutines(), isProNow(), findInProgressWorkout());
+      if (!check.ok) {
+        if (check.reason === "limit") setLimitOpen(true);
+        else if (check.reason === "name") setNameError(routineNameMessage(check.name));
         return;
       }
-      const result = validateRoutineName(name, existing);
-      if (!result.ok) {
-        setError(routineNameMessage(result.reason));
-        return;
-      }
-      const id = createRoutine(result.name, days);
+      const id = saveRoutineDraft({ ...draft, name: check.name });
       router.replace({ pathname: "/routines/[id]", params: { id: String(id) } });
-      if (thenAdd) router.push({ pathname: "/routines/add-exercises", params: { routineId: String(id) } });
     } finally {
       setSaving(false);
     }
   }
 
+  function saveExercise(setup: ExerciseSetup, jumps: Partial<Jumps>, rule?: OverloadRule) {
+    if (!editing) return;
+    change((d) => updateInDraft(d, editing.key, setup, jumps, rule));
+    setEditingKey(null);
+  }
+
+  function addExercises() {
+    router.push({ pathname: "/routines/add-exercises", params: { routineId: "0" } });
+  }
+
+  const rows = draft?.exercises ?? [];
   return (
     <>
       <Stack.Screen options={{ headerShown: false }} />
       <View style={{ flex: 1, backgroundColor: colors.bg }}>
-        <ScreenHeader left={<RoundButton icon="close" label="Cancel" onPress={() => router.back()} />} title="New routine" />
-        <ScrollView
-          contentContainerStyle={{ padding: spacing.xl, gap: spacing.lg, paddingBottom: BOTTOM_ACTION_CLEARANCE }}
-          keyboardShouldPersistTaps="handled"
-        >
-          <NameField
-            value={name}
-            onChangeText={(text) => {
-              setName(text);
-              setError(null);
-            }}
-            placeholder="e.g. Upper body"
-            error={error}
-            inputSize={fontSize.input}
-            autoFocus
-          />
-          <View style={{ gap: 6 }}>
-            <Text variant="caption" tone="muted" style={{ fontSize: fontSize.small, fontFamily: fontFamily.medium }}>
-              Repeat on (optional)
-            </Text>
-            <DayPicker value={days} onToggle={(i) => setDays(toggleDay(days, i))} />
-          </View>
-          <EmptyExercises onAdd={() => save(true)} disabled={saving || name.trim() === ""} />
-        </ScrollView>
-        <BottomAction>
-          <Button label="Create routine" large disabled={saving || name.trim() === ""} onPress={() => save(false)} />
-        </BottomAction>
+        <TopBar left={<TopIcon icon="close" label="Cancel" onPress={() => router.back()} />} />
+        {draft ? (
+          <ScrollView
+            contentContainerStyle={{ paddingHorizontal: routinePage.side, paddingBottom: routinePage.pinnedClearance, flexGrow: 1 }}
+            keyboardShouldPersistTaps="handled"
+          >
+            <View style={{ marginHorizontal: -routinePage.side }}>
+              <PageTitle top={20}>New routine</PageTitle>
+            </View>
+            <View style={{ marginTop: 22 }}>
+              <RoutineFormCard
+                name={draft.name}
+                onChangeName={(text) => {
+                  change((d) => renameDraft(d, text));
+                  setNameError(null);
+                }}
+                days={draft.days}
+                onToggleDay={(i) => change((d) => toggleDraftDay(d, i))}
+                placeholder="e.g. Upper body"
+                error={nameError}
+                autoFocus
+              />
+            </View>
+            {rows.length > 0 ? (
+              <>
+                <SectionHeader
+                  title="Exercises"
+                  top={22}
+                  right={rows.length > 1 ? <TextLink label="Reorder" onPress={() => router.push("/routines/reorder")} /> : undefined}
+                />
+                <RoutineExerciseCard rows={rows} onPress={(row) => setEditingKey(row.key)} />
+                <View style={{ alignSelf: "flex-start", marginTop: spacing.xs, paddingHorizontal: 2 }}>
+                  <TextLink label="+ Add exercise" size={fontSize.label} onPress={addExercises} />
+                </View>
+              </>
+            ) : (
+              <View style={{ flex: 1, justifyContent: "center" }}>
+                <EmptyExercises onAdd={addExercises} />
+              </View>
+            )}
+          </ScrollView>
+        ) : null}
+        <PinnedAction label="Create routine" disabled={saving || !draft || draft.name.trim() === ""} onPress={() => void create()} />
       </View>
+      {editing ? (
+        <>
+          <ExerciseSetupSheet
+            visible={!confirmingRemove}
+            exerciseName={editing.name}
+            subtitle={exerciseMeta(editing)}
+            initial={editing}
+            rule={editing.rule}
+            loadType={editing.loadType}
+            jumps={editing}
+            past={editingPast}
+            primaryLabel="Save"
+            onSubmit={saveExercise}
+            onDismiss={() => setEditingKey(null)}
+            onRemove={() => setConfirmingRemove(true)}
+          />
+          <RemoveExerciseSheet
+            visible={confirmingRemove}
+            exerciseName={editing.name}
+            routineName={draft?.name.trim() || "this routine"}
+            onConfirm={() => {
+              change((d) => removeFromDraft(d, editing.key));
+              setConfirmingRemove(false);
+              setEditingKey(null);
+            }}
+            onDismiss={() => setConfirmingRemove(false)}
+          />
+        </>
+      ) : null}
       <LimitSheet visible={limitOpen} onDismiss={() => setLimitOpen(false)} backTo="/(tabs)/routines" />
     </>
   );

@@ -4,7 +4,7 @@ import { Pressable, View } from "react-native";
 import { dayPickerCue } from "@/a11y/stateCues";
 import { Text } from "@/components";
 import { haptic } from "@/haptics";
-import { fontFamily, opacity, radius, size, useColors } from "@/theme";
+import { fontFamily, fontSize, opacity, routinePage, useColors } from "@/theme";
 
 import { DAY_LABELS, DISPLAY_ORDER, dayName, isDaySet } from "./routineDays";
 
@@ -18,7 +18,7 @@ export interface DayPickerProps {
   disabled?: boolean;
 }
 
-/** Seven round day buttons, Sunday first (Sun Mon Tue …), 46 pt tall. Selected days use the accent fill. */
+/** Seven day buttons in a row, Sunday first (Sun Mon Tue …), 44 pt tall with a small corner. Selected days use the accent fill. */
 export function DayPicker({ value, onToggle, disabled }: DayPickerProps) {
   const colors = useColors();
   // The day last tapped and whether it was on, so the tick waits for the parent to actually apply the toggle.
@@ -30,11 +30,7 @@ export function DayPicker({ value, onToggle, disabled }: DayPickerProps) {
     if (t && Date.now() - t.at < TAP_WINDOW_MS && isDaySet(value, t.index) !== t.wasOn) haptic("choiceChanged");
   }, [value]);
   return (
-    <View
-      role="group"
-      accessibilityLabel="Repeat on"
-      style={{ flexDirection: "row", opacity: disabled ? opacity.disabled : 1 }}
-    >
+    <View role="group" accessibilityLabel="Repeat on" style={{ flexDirection: "row", gap: routinePage.dayGap, opacity: disabled ? opacity.disabled : 1 }}>
       {DISPLAY_ORDER.map((index) => {
         const label = DAY_LABELS[index];
         const on = isDaySet(value, index);
@@ -51,28 +47,23 @@ export function DayPicker({ value, onToggle, disabled }: DayPickerProps) {
             }}
             style={{
               flex: 1,
-              minHeight: size.day,
-              paddingHorizontal: 3,
+              height: routinePage.dayHeight,
+              alignItems: "center",
+              justifyContent: "center",
+              borderRadius: routinePage.dayRadius,
+              backgroundColor: on ? colors.accent : colors.bg,
             }}
           >
-            <View
+            <Text
+              tone={on ? "onAccent" : "soft"}
               style={{
-                flex: 1,
-                minHeight: size.day,
-                alignItems: "center",
-                justifyContent: "center",
-                borderRadius: radius.pill,
-                backgroundColor: on ? colors.accent : colors.card,
+                fontFamily: fontFamily.semibold,
+                fontSize: fontSize.caption,
+                textDecorationLine: dayPickerCue(on).underline ? "underline" : "none",
               }}
             >
-              <Text
-                variant="label"
-                tone={on ? "onAccent" : "muted"}
-                style={{ fontFamily: fontFamily.semibold, textDecorationLine: dayPickerCue(on).underline ? "underline" : "none" }}
-              >
-                {label}
-              </Text>
-            </View>
+              {label}
+            </Text>
           </Pressable>
         );
       })}

@@ -8,6 +8,8 @@ import { defaultRule, type LoadType, type OverloadRule } from "@/engine";
 import type { Jumps } from "@/units";
 import { exercises, routineExercises, routines, workouts } from "@/db/schema";
 
+import { writeDraft } from "./routineDraftSave";
+import type { RoutineDraft } from "./routineDraft";
 import { insertRoutine, insertRoutineExercise } from "./routineInsert";
 import { jumpColumns } from "@/workout/workoutQueries";
 
@@ -237,4 +239,11 @@ export function removeRoutineExercise(routineExerciseId: number): void {
     });
   });
   void refreshReminders();
+}
+
+/** Writes a draft (a new routine or the changes to one) in one transaction and returns the routine id. The caller has checked it (`checkDraftSave`). */
+export function saveRoutineDraft(draft: RoutineDraft): number {
+  const id = db.transaction((tx) => writeDraft(tx, draft));
+  void refreshReminders();
+  return id;
 }

@@ -17,7 +17,8 @@ export function DeleteRoutineSheet({ visible, routineName, workoutCount, onConfi
       visible={visible}
       title={text.title}
       body={text.body}
-      confirmLabel="Delete routine"
+      confirmLabel="Delete"
+      plain
       onConfirm={onConfirm}
       onDismiss={onDismiss}
     />
