@@ -56,7 +56,7 @@ export function ChoiceChips<T extends string>({ label, options, value, onChange,
         })}
       </View>
       {note ? (
-        <Text tone="muted" style={{ fontSize: fontSize.caption, lineHeight: 17 }}>
+        <Text tone="muted" style={{ fontSize: fontSize.caption, lineHeight: lineHeight.detail }}>
           {note}
         </Text>
       ) : null}

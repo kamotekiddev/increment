@@ -97,6 +97,15 @@ export default function EditRoutineScreen() {
   }, [id]);
 
   // Read-only (locked, or its workout started since Add to routine opened this) never opens the setup sheet.
+  // Opened by "Add to routine", but the routine turned out Locked or in a workout: the seeded exercise goes out again.
+  useEffect(() => {
+    if (draft && seededKey.current && (blockedByWorkout || locked)) {
+      const key = seededKey.current;
+      seededKey.current = null;
+      useRoutineDraft.getState().change((d) => removeFromDraft(d, key));
+    }
+  }, [draft, blockedByWorkout, locked]);
+
   const editing = readOnly ? null : (draft?.exercises.find((e) => e.key === editingKey) ?? null);
   const editingPast = useMemo(() => (editing ? pastExercises(db, id, editing.exerciseId) : []), [editing, id]);
 

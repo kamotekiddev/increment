@@ -23,24 +23,29 @@ export function BottomSheet({ visible, onDismiss, children }: BottomSheetProps) 
   const { height } = useWindowDimensions();
   const sheetRef = useRef<ModalBottomSheetRef>(null);
   const [mounted, setMounted] = useState(visible);
+  // Bumped when a hide is cut short by a reopen: the half-hidden Material sheet is dropped and a fresh one shown.
+  const [generation, setGeneration] = useState(0);
 
   // Mount as soon as it is asked for; on hide, let the sheet slide out first (below), then unmount.
   if (visible && !mounted) setMounted(true);
   useEffect(() => {
     if (visible) return;
     let cancelled = false;
+    let finished = false;
     sheetRef.current?.hide().then(() => {
+      finished = true;
       if (!cancelled) setMounted(false);
     });
     return () => {
       cancelled = true;
+      if (!finished) setGeneration((g) => g + 1);
     };
   }, [visible]);
 
   if (!mounted) return null;
   return (
     <Host style={StyleSheet.absoluteFill} pointerEvents="none">
-      <ModalBottomSheet ref={sheetRef} onDismissRequest={onDismiss} skipPartiallyExpanded containerColor={colors.bg}>
+      <ModalBottomSheet key={generation} ref={sheetRef} onDismissRequest={onDismiss} skipPartiallyExpanded containerColor={colors.bg}>
         <Column modifiers={[padding(0, 0, 0, 0)]}>
           <RNHostView matchContents={{ vertical: true }}>
             {/* At large text the content can be taller than the screen: it scrolls so every button stays reachable. */}

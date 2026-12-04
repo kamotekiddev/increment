@@ -33,12 +33,17 @@ export default function ExerciseDetailScreen() {
     if (chooser) return;
     const mine = ++opening.current;
     setChooser({ rows: undefined });
-    const routines = await loadRoutines();
-    const lockedIds = await loadLockedRoutineIds();
-    if (mine !== opening.current) return;
-    setChooser({
-      rows: chooserRows(routines, { lockedIds, containing: routineIdsWith(exerciseId), workoutRoutineId: findInProgressWorkout()?.routineId ?? null }),
-    });
+    try {
+      const routines = await loadRoutines();
+      const lockedIds = await loadLockedRoutineIds();
+      if (mine !== opening.current) return;
+      setChooser({
+        rows: chooserRows(routines, { lockedIds, containing: routineIdsWith(exerciseId), workoutRoutineId: findInProgressWorkout()?.routineId ?? null }),
+      });
+    } catch {
+      // The routines could not be read: close the sheet rather than show it empty.
+      if (mine === opening.current) setChooser(null);
+    }
   }
 
   const routines = routineCounts.get(exerciseId) ?? 0;

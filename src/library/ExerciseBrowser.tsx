@@ -4,12 +4,13 @@ import { Pressable, SectionList, TextInput, View } from "react-native";
 
 import { Button, Text } from "@/components";
 import { pickerSections } from "@/routines/pickerGroups";
-import { fontFamily, fontSize, lineHeight, opacity, radius, routinePage, spacing, useColors } from "@/theme";
+import { fontFamily, fontSize, libraryPage, lineHeight, opacity, radius, routinePage, spacing, useColors } from "@/theme";
 
 import { createRowLabel, createRowName, emptyMessage, exerciseRowLabel, isFiltering, NO_FILTERS, resultCount, routineCountLabel, toggleChip } from "./browseState";
 import { ChipRow } from "./ChipRow";
 import { didYouMean } from "./didYouMean";
 import { exerciseMeta } from "./exerciseMeta";
+import { useSaveButtonKind } from "./useSaveButtonKind";
 import { filterExercises, type ExerciseFilter } from "./filterExercises";
 import type { LibraryExercise } from "./exerciseQueries";
 import { capitalise, MUSCLE_GROUPS } from "./muscleGroups";
@@ -30,9 +31,15 @@ export interface ExerciseBrowserProps {
 export function ExerciseBrowser({ exercises, onSelect, routineCounts, onCreate, topBar }: ExerciseBrowserProps) {
   const colors = useColors();
   const [filter, setFilter] = useState<ExerciseFilter>(NO_FILTERS);
+  // A lifter with Pro sees no Pro tag; a free lifter can open New exercise but its Save is Unlock Pro.
+  const showProTag = useSaveButtonKind() === "unlock";
 
   const visible = useMemo(() => filterExercises(exercises, filter), [exercises, filter]);
-  const sections = useMemo(() => pickerSections(visible, "").map((s) => ({ title: s.title, data: s.items })), [visible]);
+  // With a chip set the list is that one group (an exercise can match it by a secondary muscle); otherwise one card per main muscle group.
+  const sections = useMemo(
+    () => (filter.group ? (visible.length > 0 ? [{ title: filter.group as string, data: visible }] : []) : pickerSections(visible, "").map((s) => ({ title: s.title, data: s.items }))),
+    [visible, filter.group],
+  );
   const createName = createRowName(filter);
   const suggestions = useMemo(() => (visible.length === 0 ? didYouMean(filterExercises(exercises, { search: "", group: filter.group }), filter.search) : []), [exercises, filter.search, filter.group, visible.length]);
 
@@ -62,16 +69,16 @@ export function ExerciseBrowser({ exercises, onSelect, routineCounts, onCreate, 
     exercises.length === 0 ? undefined : (
       <View>
         <View style={{ marginTop: spacing.lg, padding: spacing.lg, gap: 6, borderRadius: radius.panel, backgroundColor: colors.card }}>
-          <Text accessibilityRole="header" style={{ fontFamily: fontFamily.bold, fontSize: fontSize.titleLg, lineHeight: 26, letterSpacing: -0.4 }}>
+          <Text accessibilityRole="header" style={{ fontFamily: fontFamily.bold, fontSize: fontSize.titleLg, lineHeight: libraryPage.emptyTitleLine, letterSpacing: -0.4 }}>
             {emptyMessage(filter)}
           </Text>
-          <Text tone="muted" style={{ fontSize: fontSize.label, lineHeight: 21 }}>
+          <Text tone="muted" style={{ fontSize: fontSize.label, lineHeight: lineHeight.body }}>
             {createName ? "Add it as your own exercise and use it in any routine." : "Check the spelling, or clear the filters."}
           </Text>
           {createName ? (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`${createRowLabel(createName)}, Pro`}
+              accessibilityLabel={showProTag ? `${createRowLabel(createName)}, Pro` : createRowLabel(createName)}
               onPress={() => onCreate(createName)}
               style={({ pressed }) => ({
                 marginTop: spacing.md,
@@ -89,11 +96,13 @@ export function ExerciseBrowser({ exercises, onSelect, routineCounts, onCreate, 
               <Text tone="onAccent" style={{ flexShrink: 1, fontFamily: fontFamily.semibold, fontSize: fontSize.lead }}>
                 {createRowLabel(createName)}
               </Text>
-              <View style={{ paddingHorizontal: 7, paddingVertical: 2, borderRadius: radius.pill, backgroundColor: colors.accentTint }}>
-                <Text tone="accent" style={{ fontSize: routinePage.tagText, lineHeight: routinePage.tagLine }}>
-                  Pro
-                </Text>
-              </View>
+              {showProTag ? (
+                <View style={{ paddingHorizontal: 7, paddingVertical: 2, borderRadius: radius.pill, backgroundColor: colors.accentTint }}>
+                  <Text tone="accent" style={{ fontSize: routinePage.tagText, lineHeight: routinePage.tagLine }}>
+                    Pro
+                  </Text>
+                </View>
+              ) : null}
             </Pressable>
           ) : null}
           {filter.group ? (

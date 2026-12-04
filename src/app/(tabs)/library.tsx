@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "@/components";
 import { newExerciseParams } from "@/library/createFlow";
 import { ExerciseBrowser } from "@/library/ExerciseBrowser";
+import { useSaveButtonKind } from "@/library/useSaveButtonKind";
 import { useExercises, useRoutineCounts } from "@/library/exerciseQueries";
 import { fontFamily, fontSize, libraryPage, opacity, radius, routinePage, spacing, useColors } from "@/theme";
 
@@ -13,6 +14,7 @@ export default function LibraryScreen() {
   const insets = useSafeAreaInsets();
   const exercises = useExercises();
   const routineCounts = useRoutineCounts();
+  const showProTag = useSaveButtonKind() === "unlock";
 
   const topBar = (
     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
@@ -24,7 +26,7 @@ export default function LibraryScreen() {
       </Text>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Create custom exercise, Pro"
+        accessibilityLabel={showProTag ? "Create custom exercise, Pro" : "Create custom exercise"}
         onPress={() => router.push("/exercise/new")}
         hitSlop={spacing.sm}
         style={({ pressed }) => ({
@@ -42,11 +44,13 @@ export default function LibraryScreen() {
         <Text tone="onAccent" style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.small }}>
           Create
         </Text>
-        <View style={{ paddingHorizontal: spacing.snug, paddingVertical: 2, borderRadius: radius.pill, backgroundColor: colors.accentTint }}>
-          <Text tone="accent" style={{ fontSize: libraryPage.createTag, lineHeight: libraryPage.createTagLine }}>
-            Pro
-          </Text>
-        </View>
+        {showProTag ? (
+          <View style={{ paddingHorizontal: spacing.snug, paddingVertical: 2, borderRadius: radius.pill, backgroundColor: colors.accentTint }}>
+            <Text tone="accent" style={{ fontSize: libraryPage.createTag, lineHeight: libraryPage.createTagLine }}>
+              Pro
+            </Text>
+          </View>
+        ) : null}
       </Pressable>
     </View>
   );

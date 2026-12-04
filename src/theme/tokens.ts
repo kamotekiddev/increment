@@ -42,7 +42,7 @@ export const spacing = {
   xxl: 32,
 } as const;
 
-export const radius = { button: 12, panel: 12, sm: 10, md: 16, lg: 24, tile: 14, tileLg: 16, inset: 20, row: 22, card: 26, hero: 30, pill: 999 } as const;
+export const radius = { button: 12, panel: 12, sm: 10, md: 16, lg: 24, tile: 14, inset: 20, row: 22, card: 26, hero: 30, pill: 999 } as const;
 
 /** Sora weights. Names match what useFonts registers. */
 export const fontFamily = {
@@ -94,7 +94,6 @@ export const size = {
   heroIcon: 32,
   bannerCircle: 44,
   smallTile: 32,
-  tileLg: 46,
   chip: 40,
   emptyIcon: 60,
   hero: 190,
@@ -169,6 +168,8 @@ export const libraryPage = {
   createHeight: 34,
   createTag: 10,
   createTagLine: 12,
+  /** The no-match card's title line. */
+  emptyTitleLine: 26,
 } as const;
 
 /** Border widths. */
