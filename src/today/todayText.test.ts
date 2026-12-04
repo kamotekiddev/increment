@@ -1,4 +1,4 @@
-import { dateLine, deckPositionLabel, exerciseCountText, heroCardLabel, previewHeaderLabel, previewRowLabel, previewTitle, restBannerText, screenTitle, stripLabel } from "./todayText";
+import { dateLine, deckPositionLabel, exerciseCountText, heroCardLabel, previewHeaderLabel, previewRowLabel, previewTitle, restBannerText, screenTitle, stripLabel, weekBarLabel, weekBarSegments } from "./todayText";
 import type { StripDay } from "./todayState";
 
 const day = (over: Partial<StripDay>): StripDay => ({
@@ -60,7 +60,7 @@ describe("stripLabel", () => {
 });
 
 describe("deck preview header", () => {
-  it("names the routine", () => expect(previewTitle("Push")).toBe("Today: Push"));
+  it("names the routine", () => expect(previewTitle("Push")).toBe("In this workout: Push"));
   it("counts exercises", () => {
     expect(exerciseCountText(5)).toBe("5 exercises");
     expect(exerciseCountText(1)).toBe("1 exercise");
@@ -82,5 +82,15 @@ describe("deck and preview labels", () => {
     expect(previewRowLabel("Bench press", "65 kg")).toBe("Bench press, 65 kg");
     expect(previewRowLabel("Bench press", "")).toBe("Bench press");
     expect(previewHeaderLabel("Today: Push", "5 exercises")).toBe("Today: Push, 5 exercises");
+  });
+});
+
+describe("weekBarSegments", () => {
+  it("fills one segment per workout done", () => expect(weekBarSegments(3, 2)).toEqual({ total: 3, filled: 2 }));
+  it("never fills more than planned", () => expect(weekBarSegments(3, 5)).toEqual({ total: 3, filled: 3 }));
+  it("has no segments when nothing is planned", () => expect(weekBarSegments(0, 2)).toEqual({ total: 0, filled: 0 }));
+  it("is read as a phrase", () => {
+    expect(weekBarLabel(3, 3)).toBe("3 of 3 workouts done");
+    expect(weekBarLabel(1, 0)).toBe("0 of 1 workout done");
   });
 });

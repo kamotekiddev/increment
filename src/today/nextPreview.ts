@@ -2,9 +2,6 @@ import type { LoadType, Target } from "../engine";
 import { formatWithUnit, type Unit } from "../units";
 import { repsText } from "../workout/repsText";
 
-/** How many exercises the rest-day Next card lists. */
-export const PREVIEW_LIMIT = 3;
-
 /** One exercise of the Next Routine, with the Target the engine would give at Start. */
 export interface PreviewExercise {
   name: string;
@@ -21,9 +18,8 @@ export interface PreviewRow {
 }
 
 export interface NextPreview {
+  /** Every exercise of the Routine, in order. */
   rows: PreviewRow[];
-  /** Exercises beyond the listed ones. */
-  more: number;
 }
 
 /** The Target as the card writes it: weight and unit only, or the reps for a bodyweight exercise. */
@@ -33,11 +29,16 @@ export function previewTargetText(loadType: LoadType, target: Target | null, uni
   return formatWithUnit(target.weightKg, unit);
 }
 
-/** Pure: the first exercises of the Next Routine as card rows, and how many more there are. */
-export function toNextPreview(items: PreviewExercise[], unit: Unit, total: number = items.length): NextPreview {
-  const shown = items.slice(0, PREVIEW_LIMIT);
+/** Pure: every exercise of the Routine as a list row, in order. */
+export function toNextPreview(items: PreviewExercise[], unit: Unit): NextPreview {
   return {
-    rows: shown.map((e) => ({ name: e.name, equipment: e.equipment, targetText: previewTargetText(e.loadType, e.target, unit) })),
-    more: Math.max(0, total - shown.length),
+    rows: items.map((e) => ({ name: e.name, equipment: e.equipment, targetText: previewTargetText(e.loadType, e.target, unit) })),
   };
+}
+
+/** A row's Target split for display: "62.5 kg" is the value "62.5" and the unit " kg"; "9 reps" is "9" and " reps". No Target is two empty strings. */
+export function splitTarget(text: string): { value: string; unit: string } {
+  const space = text.indexOf(" ");
+  if (space < 0) return { value: text, unit: "" };
+  return { value: text.slice(0, space), unit: text.slice(space) };
 }

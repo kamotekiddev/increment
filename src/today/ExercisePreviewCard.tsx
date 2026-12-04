@@ -1,45 +1,55 @@
-import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { View } from "react-native";
 
 import { Text } from "@/components";
-import { equipmentIcon } from "@/library/exerciseMeta";
-import { fontFamily, radius, size, spacing, useColors } from "@/theme";
+import { fontFamily, fontSize, spacing, radius, train, useColors } from "@/theme";
 
-import type { NextPreview } from "./nextPreview";
+import { splitTarget, type NextPreview } from "./nextPreview";
 import { previewRowLabel } from "./todayText";
 
-/** A white card of a Routine's first exercises with each Target and "+ N more", or "No exercises yet". Empty until the preview is read. */
-export function ExercisePreviewCard({ preview }: { preview: NextPreview | undefined }) {
+/**
+ * A white list of every exercise of a Routine, each with its Target (value in ink, unit muted),
+ * or "No exercises yet". Nothing shows until the preview is read.
+ */
+export function ExercisePreviewCard({ preview, rowHeight = train.listRow }: { preview: NextPreview | undefined; rowHeight?: number }) {
   const colors = useColors();
+  if (preview === undefined) return null;
   return (
-    <View style={{ padding: spacing.lg, gap: spacing.md, borderRadius: radius.card, backgroundColor: colors.card }}>
-      {preview === undefined ? null : preview.rows.length === 0 ? (
-        <Text tone="muted">No exercises yet</Text>
+    <View style={{ paddingHorizontal: spacing.lg, borderRadius: radius.panel, backgroundColor: colors.card }}>
+      {preview.rows.length === 0 ? (
+        <View style={{ minHeight: train.emptyRow, justifyContent: "center" }}>
+          <Text tone="muted">No exercises yet</Text>
+        </View>
       ) : (
         <>
-          {preview.rows.map((row, i) => (
-            <View key={`${i}-${row.name}`} accessible accessibilityLabel={previewRowLabel(row.name, row.targetText)} style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
+          {preview.rows.map((row, i) => {
+            const target = splitTarget(row.targetText);
+            return (
               <View
+                key={`${i}-${row.name}`}
+                accessible
+                accessibilityLabel={previewRowLabel(row.name, row.targetText)}
                 style={{
-                  width: size.smallTile,
-                  height: size.smallTile,
-                  borderRadius: radius.sm,
+                  minHeight: rowHeight,
+                  flexDirection: "row",
                   alignItems: "center",
-                  justifyContent: "center",
-                  backgroundColor: colors.accentTint,
+                  justifyContent: "space-between",
+                  gap: spacing.md,
+                  borderTopWidth: i === 0 ? 0 : 1,
+                  borderTopColor: colors.line,
                 }}
               >
-                <MaterialCommunityIcons name={equipmentIcon(row.equipment)} size={size.icon} color={colors.accent} />
+                <Text variant="label" numberOfLines={1} style={{ flex: 1, fontSize: fontSize.body }}>
+                  {row.name}
+                </Text>
+                <Text style={{ fontFamily: fontFamily.semibold, letterSpacing: -0.3 }}>
+                  {target.value}
+                  <Text tone="muted" style={{ fontFamily: fontFamily.medium, fontSize: fontSize.caption, letterSpacing: 0 }}>
+                    {target.unit}
+                  </Text>
+                </Text>
               </View>
-              <Text variant="label" style={{ flex: 1 }}>
-                {row.name}
-              </Text>
-              <Text tone="muted" style={{ fontFamily: fontFamily.semibold }}>
-                {row.targetText}
-              </Text>
-            </View>
-          ))}
-          {preview.more > 0 ? <Text tone="muted">{`+ ${preview.more} more`}</Text> : null}
+            );
+          })}
         </>
       )}
     </View>

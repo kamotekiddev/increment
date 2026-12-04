@@ -1,4 +1,4 @@
-import { previewTargetText, toNextPreview, type PreviewExercise } from "./nextPreview";
+import { previewTargetText, splitTarget, toNextPreview, type PreviewExercise } from "./nextPreview";
 
 const ex = (name: string, over: Partial<PreviewExercise> = {}): PreviewExercise => ({
   name,
@@ -34,17 +34,18 @@ describe("previewTargetText", () => {
 });
 
 describe("toNextPreview", () => {
-  it("lists the first three and counts the rest", () => {
-    const p = toNextPreview([ex("A"), ex("B"), ex("C"), ex("D")], "kg", 5);
-    expect(p.rows.map((r) => r.name)).toEqual(["A", "B", "C"]);
-    expect(p.more).toBe(2);
-  });
-
-  it("has nothing more when three or fewer", () => {
-    expect(toNextPreview([ex("A"), ex("B")], "kg")).toMatchObject({ more: 0, rows: [{ name: "A" }, { name: "B" }] });
+  it("lists every exercise in order", () => {
+    const p = toNextPreview([ex("A"), ex("B"), ex("C"), ex("D"), ex("E")], "kg");
+    expect(p.rows.map((r) => r.name)).toEqual(["A", "B", "C", "D", "E"]);
   });
 
   it("is empty for a Routine with no exercises", () => {
-    expect(toNextPreview([], "kg")).toEqual({ rows: [], more: 0 });
+    expect(toNextPreview([], "kg")).toEqual({ rows: [] });
   });
+});
+
+describe("splitTarget", () => {
+  it("splits a weight from its unit", () => expect(splitTarget("62.5 kg")).toEqual({ value: "62.5", unit: " kg" }));
+  it("splits reps from the word", () => expect(splitTarget("9 reps")).toEqual({ value: "9", unit: " reps" }));
+  it("has nothing to split without a Target", () => expect(splitTarget("")).toEqual({ value: "", unit: "" }));
 });

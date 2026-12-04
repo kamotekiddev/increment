@@ -14,7 +14,7 @@ import { toHistory } from "@/workout/historyInputs";
 import { jumpColumns, pastExercises } from "@/workout/workoutQueries";
 
 import { toTodayInput } from "./todayInput";
-import { PREVIEW_LIMIT, toNextPreview, type NextPreview } from "./nextPreview";
+import { toNextPreview, type NextPreview } from "./nextPreview";
 import type { FinishedWorkout, TodayInput } from "./todayState";
 import { weekEnd, weekStart } from "./week";
 
@@ -57,7 +57,7 @@ export function useTodayData(refreshKey = 0): TodayInput | undefined {
 }
 
 /**
- * The first exercises of a Routine with the Target each would get if started now: the same history
+ * Every exercise of a Routine with the Target each would get if started now: the same history
  * and engine call Start uses (finished workouts of this Routine only, each routine exercise's Jump for
  * `unit`), without writing anything.
  */
@@ -79,7 +79,7 @@ export function loadNextPreview(routineId: number, unit: Unit): NextPreview {
     .where(eq(routineExercises.routineId, routineId))
     .orderBy(asc(routineExercises.position), asc(routineExercises.id))
     .all();
-  const first = planned.slice(0, PREVIEW_LIMIT).map((ex) => ({
+  const first = planned.map((ex) => ({
     name: ex.name,
     equipment: ex.equipment,
     loadType: ex.loadType,
@@ -92,7 +92,7 @@ export function loadNextPreview(routineId: number, unit: Unit): NextPreview {
       unit,
     }).target,
   }));
-  return toNextPreview(first, unit, planned.length);
+  return toNextPreview(first, unit);
 }
 
 /** The Next Routine's preview, re-read each time the screen gains focus (a finished workout moves the Targets). Undefined until read, or with no Routine. */

@@ -40,9 +40,9 @@ export function exerciseCountText(count: number): string {
   return `${count} ${count === 1 ? "exercise" : "exercises"}`;
 }
 
-/** The header above the deck preview card: "Today: Push". */
+/** The spoken name of the list under the carousel: "In this workout: Push" (the screen shows "In this workout"). */
 export function previewTitle(routineName: string): string {
-  return `Today: ${routineName}`;
+  return `In this workout: ${routineName}`;
 }
 
 /** "Routine 2 of 3, Pull". */
@@ -69,4 +69,15 @@ export function previewRowLabel(name: string, targetText: string): string {
 /** A header row's title and its detail as one phrase: "Today: Push, 5 exercises". */
 export function previewHeaderLabel(title: string, detail: string): string {
   return `${title}, ${detail}`;
+}
+
+/** The rest-day bar: one segment per planned workout this week, filled for each one done (never more than planned). No segments when none is planned. */
+export function weekBarSegments(planned: number, done: number): { total: number; filled: number } {
+  const total = Math.max(0, planned);
+  return { total, filled: Math.min(Math.max(0, done), total) };
+}
+
+/** The rest-day bar as one phrase: "3 of 3 workouts done". */
+export function weekBarLabel(total: number, filled: number): string {
+  return `${filled} of ${total} ${total === 1 ? "workout" : "workouts"} done`;
 }
