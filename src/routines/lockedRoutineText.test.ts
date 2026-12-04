@@ -1,7 +1,8 @@
-import { lockedRoutineBanner } from "./lockedRoutineText";
+import { LOCKED_ROUTINE_NOTE, WORKOUT_NOTE } from "./lockedRoutineText";
 
-describe("lockedRoutineBanner", () => {
-  it("names the routine", () => {
-    expect(lockedRoutineBanner("Leg day A")).toBe("Leg day A is locked. Unlock Pro to start or edit it.");
+describe("routine notes", () => {
+  it("read as in the design", () => {
+    expect(LOCKED_ROUTINE_NOTE).toBe("Locked. Unlock Pro to start or edit it.");
+    expect(WORKOUT_NOTE).toBe("Workout in progress. Finish or discard it to edit this routine.");
   });
 });
