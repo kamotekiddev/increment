@@ -8,15 +8,15 @@ import type { Unit } from "@/units";
 import { choiceChangesValue } from "./choiceTick";
 import { ChoiceIndicator } from "./ChoiceIndicator";
 import { setUnits } from "./questionsDraft";
-import { ChoiceGroup, InfoNote, QuestionShell } from "./QuestionParts";
+import { ChoiceGroup, QuestionShell } from "./QuestionParts";
 import { questionsStore, useQuestions } from "./useQuestions";
 
 const OPTIONS: { value: Unit; title: string; plate: string }[] = [
-  { value: "kg", title: "Kilograms", plate: "Metric" },
-  { value: "lb", title: "Pounds", plate: "Imperial" },
+  { value: "kg", title: "Kilograms", plate: "20 kg plates" },
+  { value: "lb", title: "Pounds", plate: "45 lb plates" },
 ];
 
-/** One big square: the unit in large type, its name, a short label and a radio top right. Announced as a radio. */
+/** One big card: the unit in large type, its name, the plate size and a radio top right. Announced as a radio. */
 function UnitSquare({ unit, title, plate, selected, onPress }: { unit: Unit; title: string; plate: string; selected: boolean; onPress: () => void }) {
   const colors = useColors();
   return (
@@ -29,12 +29,10 @@ function UnitSquare({ unit, title, plate, selected, onPress }: { unit: Unit; tit
         if (choiceChangesValue(selected, false)) haptic("choiceChanged");
       }}
       style={({ pressed }) => ({
-        flex: 1,
         minHeight: question.unitHeight,
         borderRadius: question.unitCorner,
         padding: question.unitPad,
-        gap: question.unitTextGap,
-        justifyContent: "flex-end",
+        justifyContent: "space-between",
         backgroundColor: colors.card,
         borderWidth: borderWidth.outline,
         borderColor: selected ? colors.accent : colors.card,
@@ -56,29 +54,33 @@ function UnitSquare({ unit, title, plate, selected, onPress }: { unit: Unit; tit
       >
         {unit}
       </Text>
-      <Text variant="label" style={{ fontSize: fontSize.body }}>
-        {title}
-      </Text>
-      <Text tone="muted" style={{ fontSize: fontSize.small }}>
-        {plate}
-      </Text>
+      <View style={{ gap: question.unitTextGap }}>
+        <Text variant="label" style={{ fontSize: fontSize.action }}>
+          {title}
+        </Text>
+        <Text tone="muted" style={{ fontSize: fontSize.small }}>
+          {plate}
+        </Text>
+      </View>
     </Pressable>
   );
 }
 
-/** Units (`OnbUnits`), question 5 of 5: Kilograms or Pounds as two big squares, kilograms first. Continue opens Quick start. */
+/** Units (`OnbUnits`), question 5 of 5: Kilograms or Pounds as two big cards, one above the other, kilograms first. Continue opens Quick start. */
 export function UnitsScreen() {
   const { draft, update } = useQuestions();
   return (
-    <QuestionShell step="units" onContinue={() => questionsStore.getState().markAnswered()} title="Which weights do you usually use?" lead="Pick the unit you read weights in.">
+    <QuestionShell step="units" onContinue={() => questionsStore.getState().markAnswered()} title="Which weights does your gym use?" lead="Look at the plates or the dumbbell rack.">
       <ChoiceGroup label="Weight unit">
-        <View style={{ flexDirection: "row", gap: question.unitGap }}>
+        <View style={{ gap: question.unitGap, marginTop: question.unitPadTop }}>
           {OPTIONS.map((o) => (
             <UnitSquare key={o.value} unit={o.value} title={o.title} plate={o.plate} selected={draft.units === o.value} onPress={() => update((d) => setUnits(d, o.value))} />
           ))}
         </View>
       </ChoiceGroup>
-      <InfoNote>Changed your mind? Switch anytime in Settings. Your history converts automatically.</InfoNote>
+      <Text tone="muted" style={{ fontSize: fontSize.small, lineHeight: question.unitNoteLine, paddingHorizontal: question.daysLabelInset }}>
+        Gym changes? Switch anytime in Settings. Your history converts automatically.
+      </Text>
     </QuestionShell>
   );
 }

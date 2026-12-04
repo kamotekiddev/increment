@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { BackHandler, ScrollView, View } from "react-native";
+import { BackHandler, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button, Text } from "@/components";
@@ -8,7 +8,7 @@ import { daysLabel } from "@/routines/routineDays";
 import { DEFAULT_REMINDER_TIME_MIN } from "@/settings/reminderSetting";
 import { formatReminderTime } from "@/settings/reminderTime";
 import { ReminderTimeSheet } from "@/settings/ReminderTimeSheet";
-import { fontSize, lineHeight, onboardingGutter, quickStart, spacing, useColors, yourPlan } from "@/theme";
+import { fontFamily, fontSize, lineHeight, minTouch, onboardingGutter, opacity, quickStart, spacing, useColors, yourPlan } from "@/theme";
 
 import { OnboardingFooter, OnboardingTitle, useFooterSpace } from "./OnboardingParts";
 import { ChoiceCard, ChoiceGroup } from "./QuestionParts";
@@ -116,9 +116,20 @@ export function RemindersScreen() {
         </ChoiceGroup>
       </ScrollView>
 
-      <OnboardingFooter gap={spacing.sm} onHeight={footer.onHeight}>
+      <OnboardingFooter gap={spacing.snug} onHeight={footer.onHeight}>
         <Button label="Turn on reminders" large disabled={busy} onPress={() => void turnOn()} />
-        <Button label="Not now" variant="secondary" stretch disabled={busy} onPress={notNow} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Not now"
+          accessibilityState={{ disabled: busy }}
+          disabled={busy}
+          onPress={notNow}
+          style={({ pressed }) => ({ alignSelf: "center", minHeight: minTouch, justifyContent: "center", paddingHorizontal: spacing.lg, opacity: pressed ? opacity.pressed : 1 })}
+        >
+          <Text tone="muted" style={{ fontSize: fontSize.label, fontFamily: fontFamily.medium }}>
+            Not now
+          </Text>
+        </Pressable>
       </OnboardingFooter>
 
       <ReminderTimeSheet

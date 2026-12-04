@@ -5,9 +5,9 @@ import { useCallback, useRef, type ComponentProps, type ReactNode } from "react"
 import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Button, RoundButton, Text } from "@/components";
+import { Button, Text } from "@/components";
 import { haptic } from "@/haptics";
-import { borderWidth, fontFamily, fontSize, minTouch, onboardingGutter, opacity, question, radius, spacing, useColors } from "@/theme";
+import { borderWidth, fontFamily, fontSize, minTouch, onboardingGutter, opacity, question, spacing, useColors } from "@/theme";
 
 import { choiceChangesValue } from "./choiceTick";
 import { ChoiceIndicator } from "./ChoiceIndicator";
@@ -66,33 +66,57 @@ export function QuestionShell({
           gap: question.sectionGap,
         }}
       >
-        <View style={{ flexDirection: "row", alignItems: "center", gap: question.headerGap, minHeight: question.headerHeight }}>
-          <RoundButton icon="chevron-back" label="Back" onPress={once(() => (router.canGoBack() ? router.back() : router.replace(backRoute(step))))} />
-          <View accessible accessibilityRole="progressbar" accessibilityLabel={label} style={{ flex: 1, flexDirection: "row", gap: question.segmentGap }}>
-            {Array.from({ length: QUESTION_COUNT }, (_, i) => (
-              <View
-                key={i}
-                style={{ flex: 1, height: question.segmentHeight, borderRadius: question.segmentCorner, backgroundColor: i < filled ? colors.accent : colors.line }}
-              />
-            ))}
-          </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Skip"
-            accessibilityHint="Skips the questions and opens Quick start with the default plan"
-            hitSlop={{ top: spacing.sm, bottom: spacing.sm, left: spacing.sm, right: spacing.sm }}
-            onPress={once(() => goToQuickStart(skipQuestions(questionsStore)))}
-            style={({ pressed }) => ({
-              minHeight: minTouch,
-              justifyContent: "center",
-              paddingHorizontal: question.skipPadH,
-              opacity: pressed ? opacity.pressed : 1,
-            })}
-          >
-            <Text tone="muted" style={{ fontSize: fontSize.label, fontFamily: fontFamily.medium }}>
-              Skip
+        <View style={{ gap: question.headerGap, marginBottom: question.headerMarginBottom }}>
+          <View style={{ flexDirection: "row", alignItems: "center", minHeight: question.headerHeight }}>
+            <View style={{ flex: 1, alignItems: "flex-start" }}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Back"
+                onPress={once(() => (router.canGoBack() ? router.back() : router.replace(backRoute(step))))}
+                style={({ pressed }) => ({
+                  width: minTouch,
+                  height: minTouch,
+                  marginLeft: -question.backInset,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  opacity: pressed ? opacity.pressed : 1,
+                })}
+              >
+                <Ionicons name="chevron-back" size={question.backGlyph} color={colors.ink} />
+              </Pressable>
+            </View>
+            <Text tone="muted" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ fontSize: fontSize.small, fontFamily: fontFamily.medium }}>
+              {label}
             </Text>
-          </Pressable>
+            <View style={{ flex: 1, alignItems: "flex-end" }}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Skip"
+                accessibilityHint="Skips the questions and opens Quick start with the default plan"
+                hitSlop={{ top: spacing.sm, bottom: spacing.sm, left: spacing.sm, right: spacing.sm }}
+                onPress={once(() => goToQuickStart(skipQuestions(questionsStore)))}
+                style={({ pressed }) => ({
+                  minHeight: minTouch,
+                  minWidth: minTouch,
+                  justifyContent: "center",
+                  alignItems: "flex-end",
+                  opacity: pressed ? opacity.pressed : 1,
+                })}
+              >
+                <Text tone="accent" style={{ fontSize: fontSize.body, fontFamily: fontFamily.semibold }}>
+                  Skip
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+          <View
+            accessible
+            accessibilityRole="progressbar"
+            accessibilityLabel={label}
+            style={{ height: question.segmentHeight, borderRadius: question.segmentCorner, backgroundColor: colors.line }}
+          >
+            <View style={{ width: `${(filled / QUESTION_COUNT) * 100}%`, height: question.segmentHeight, borderRadius: question.segmentCorner, backgroundColor: colors.accent }} />
+          </View>
         </View>
         <View style={{ gap: spacing.snug, paddingTop: question.headingPadTop, paddingBottom: question.headingPadBottom, paddingHorizontal: question.headingInset }}>
           <OnboardingTitle look="quickStart">{title}</OnboardingTitle>
@@ -164,7 +188,7 @@ export function ChoiceCard({
         paddingVertical: question.cardPadV,
         paddingLeft: question.cardPadLeft,
         paddingRight: question.cardPadRight,
-        borderRadius: radius.lg,
+        borderRadius: question.cardCorner,
         backgroundColor: colors.card,
         borderWidth: borderWidth.outline,
         borderColor: selected ? colors.accent : colors.card,
@@ -175,7 +199,7 @@ export function ChoiceCard({
         style={{
           width: question.tile,
           height: question.tile,
-          borderRadius: radius.tileLg,
+          borderRadius: question.tileCorner,
           backgroundColor: selected ? colors.accentTint : colors.sunk,
           alignItems: "center",
           justifyContent: "center",

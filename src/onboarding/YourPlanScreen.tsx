@@ -1,24 +1,24 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
 import { useRef, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Button, RoundButton, Text } from "@/components";
-import { fontFamily, fontSize, lineHeight, minTouch, onboardingGutter, opacity, question, quickStart, radius, spacing, useColors, yourPlan } from "@/theme";
+import { Button, Text } from "@/components";
+import { fontFamily, fontSize, lineHeight, minTouch, onboardingGutter, opacity, question, quickStart, spacing, useColors, yourPlan } from "@/theme";
+
+import { dayName } from "@/routines/routineDays";
 
 import { OnboardingFooter, OnboardingTitle, useFooterSpace } from "./OnboardingParts";
 import { cancelRoutinesLanding, requestRoutinesLanding } from "./landing";
 import { generatePlan } from "./planGenerator";
-import { InfoNote } from "./QuestionParts";
 import { onboardingStore } from "./useOnboarded";
 import { useQuestions } from "./useQuestions";
-import { BUILD_OWN_LABEL, canStartTraining, START_TRAINING_LABEL, YOUR_PLAN_NOTE, yourPlanChips, yourPlanRows, yourPlanSummary } from "./yourPlanText";
+import { BUILD_OWN_LABEL, canStartTraining, START_TRAINING_LABEL, YOUR_PLAN_NOTE, yourPlanChips, yourPlanSummary, yourPlanWeek } from "./yourPlanText";
 
 /**
  * Your plan (`OnbPlan`): the plan the answers built, read from the in-memory draft and the generator. Nothing is written
  * until Start training, which creates the plan, saves the unit and marks onboarding done; the root layout's gate then
- * moves to Today. "I'll build my own routines" does the same with no plan, then opens the Routines tab. Back is the stack's back (Android back too), so Units keeps the draft.
+ * moves to Today. "I'll build my own routines" does the same with no plan, then opens the Routines tab. There is no Back button on the screen; Android back and the swipe gesture are the stack's back, so Units keeps the draft.
  */
 export function YourPlanScreen() {
   const colors = useColors();
@@ -28,18 +28,17 @@ export function YourPlanScreen() {
   const [error, setError] = useState<string | null>(null);
   const plan = generatePlan(draft);
   // Finishing resets the draft before the gate unmounts this screen, so once the lifter commits, keep showing what they saw.
-  const [frozen, setFrozen] = useState<{ rows: ReturnType<typeof yourPlanRows>; chips: string[]; summary: string } | null>(null);
-  const rows = frozen?.rows ?? yourPlanRows(plan);
+  const [frozen, setFrozen] = useState<{ week: ReturnType<typeof yourPlanWeek>; chips: string[]; summary: string } | null>(null);
+  const week = frozen?.week ?? yourPlanWeek(plan);
   const chips = frozen?.chips ?? yourPlanChips(draft);
   const summary = frozen?.summary ?? yourPlanSummary(draft);
-  const freeze = () => setFrozen({ rows, chips, summary });
+  const freeze = () => setFrozen({ week, chips, summary });
 
   const starting = useRef(false);
-  const leaving = useRef(false);
 
   function start() {
     // The gate unmounts this screen a moment after the write, so a second tap must not run it again.
-    if (starting.current || leaving.current) return;
+    if (starting.current) return;
     // The generator has no plan for this schedule: refuse rather than finish with nothing.
     if (!canStartTraining(plan)) {
       setError("Couldn't set up your plan. Try again.");
@@ -57,8 +56,8 @@ export function YourPlanScreen() {
   }
 
   function buildOwn() {
-    // Same guard as Start training: the gate unmounts this screen a moment after the write, and a Back already under way wins.
-    if (starting.current || leaving.current) return;
+    // Same guard as Start training: the gate unmounts this screen a moment after the write.
+    if (starting.current) return;
     starting.current = true;
     // The gate unmounts this screen when the flag flips, so the root layout opens Routines once the tabs are mounted.
     requestRoutinesLanding();
@@ -73,92 +72,70 @@ export function YourPlanScreen() {
     }
   }
 
+  // No Back button in the frame: Android back and the swipe go back, and the VoiceOver escape gesture does too.
   function back() {
-    if (leaving.current || starting.current) return;
-    leaving.current = true;
+    if (starting.current) return;
     if (router.canGoBack()) router.back();
     else router.replace("/units");
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+    <View accessible={false} onAccessibilityEscape={back} style={{ flex: 1, backgroundColor: colors.bg }}>
       <ScrollView
         contentContainerStyle={{
-          paddingTop: Math.max(insets.top, spacing.xl),
+          paddingTop: Math.max(insets.top, yourPlan.topInset),
           paddingHorizontal: onboardingGutter,
           paddingBottom: footer.paddingBottom,
           gap: quickStart.contentGap,
         }}
       >
-        <View style={{ minHeight: question.headerHeight, alignItems: "flex-start", justifyContent: "center" }}>
-          <RoundButton icon="chevron-back" label="Back" onPress={back} />
-        </View>
         <View style={{ gap: spacing.snug, paddingHorizontal: quickStart.headingInset }}>
-          <View
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-            style={{
-              width: yourPlan.badge,
-              height: yourPlan.badge,
-              borderRadius: radius.pill,
-              backgroundColor: colors.accent,
-              alignItems: "center",
-              justifyContent: "center",
-              marginBottom: spacing.snug,
-            }}
-          >
-            <Ionicons name="checkmark" size={yourPlan.badgeGlyph} color={colors.onAccent} />
-          </View>
-          <OnboardingTitle look="quickStart">Your plan is ready</OnboardingTitle>
+          <OnboardingTitle look="heading">Your plan is ready</OnboardingTitle>
           <Text tone="muted" style={{ fontSize: fontSize.body, lineHeight: lineHeight.action }}>
             {summary}
           </Text>
+          <Text accessibilityLabel={`Based on: ${chips.join(", ")}`} tone="soft" style={{ fontSize: fontSize.small, lineHeight: yourPlan.chipsLine, marginTop: spacing.snug }}>
+            {chips.join(" · ")}
+          </Text>
         </View>
 
-        <View accessible accessibilityLabel={`Based on: ${chips.join(", ")}`} style={{ flexDirection: "row", flexWrap: "wrap", gap: yourPlan.chipGap }}>
-          {chips.map((chip) => (
-            <View key={chip} style={{ backgroundColor: colors.card, borderRadius: radius.pill, paddingVertical: yourPlan.chipPadV, paddingHorizontal: yourPlan.chipPadH }}>
-              <Text tone="soft" style={{ fontSize: yourPlan.chipText, fontFamily: fontFamily.medium }}>
-                {chip}
-              </Text>
-            </View>
-          ))}
-        </View>
-
-        <View style={{ backgroundColor: colors.card, borderRadius: radius.card, paddingVertical: quickStart.planPadV, paddingHorizontal: spacing.lg }}>
-          {rows.map((row, i) => (
+        <View style={{ backgroundColor: colors.card, borderRadius: question.cardCorner, paddingHorizontal: spacing.lg, marginTop: yourPlan.listMarginTop }}>
+          {week.map((d, i) => (
             <View
-              key={row.name}
+              key={d.day}
               accessible
-              accessibilityLabel={row.label}
+              accessibilityLabel={d.routine ? d.routine.label : `${dayName(d.day)}, rest`}
               style={{
                 flexDirection: "row",
                 alignItems: "center",
-                gap: spacing.md,
-                minHeight: yourPlan.row,
-                paddingVertical: spacing.sm,
+                gap: yourPlan.dayGap,
+                minHeight: d.routine ? yourPlan.row : yourPlan.restRow,
                 borderTopWidth: i === 0 ? 0 : 1,
                 borderTopColor: colors.line,
               }}
             >
-              <View style={{ minWidth: quickStart.badgeWidth, height: quickStart.badgeHeight, paddingHorizontal: spacing.sm, borderRadius: quickStart.badgeCorner, backgroundColor: colors.accentTint, alignItems: "center", justifyContent: "center" }}>
-                <Text tone="accent" style={{ fontSize: quickStart.badgeText, fontFamily: fontFamily.bold }}>
-                  {row.days}
+              <Text style={{ width: yourPlan.dayWidth, fontSize: fontSize.label, fontFamily: d.routine ? fontFamily.semibold : fontFamily.medium, color: d.routine ? colors.accent : colors.inkMuted }}>
+                {d.label}
+              </Text>
+              {d.routine ? (
+                <View style={{ flex: 1, gap: question.cardTextGap, paddingVertical: spacing.sm }}>
+                  <Text style={{ fontSize: fontSize.lead, lineHeight: yourPlan.nameLine, fontFamily: fontFamily.semibold }}>{d.routine.name}</Text>
+                  <Text tone="muted" style={{ fontSize: fontSize.small, lineHeight: lineHeight.detail }}>
+                    {d.routine.subtitle}
+                  </Text>
+                </View>
+              ) : (
+                <Text tone="muted" style={{ fontSize: fontSize.small }}>
+                  Rest
                 </Text>
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text variant="label" style={{ fontSize: fontSize.body, lineHeight: lineHeight.label }}>
-                  {row.name}
-                </Text>
-                <Text tone="muted" style={{ fontSize: quickStart.subtitleText, lineHeight: lineHeight.detail }}>
-                  {row.subtitle}
-                </Text>
-              </View>
+              )}
             </View>
           ))}
         </View>
 
-        <InfoNote>{YOUR_PLAN_NOTE}</InfoNote>
+        <Text tone="muted" style={{ fontSize: fontSize.small, lineHeight: yourPlan.noteLine, paddingHorizontal: quickStart.headingInset }}>
+          {YOUR_PLAN_NOTE}
+        </Text>
       </ScrollView>
 
       <OnboardingFooter gap={spacing.sm} onHeight={footer.onHeight}>

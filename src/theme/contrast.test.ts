@@ -6,7 +6,7 @@ type Token = keyof Colors;
 describe("contrastRatio", () => {
   it("is 21 for black on white and 1 for a colour on itself", () => {
     expect(contrastRatio("#000000", "#FFFFFF")).toBeCloseTo(21, 5);
-    expect(contrastRatio("#5B3DF5", "#5B3DF5")).toBeCloseTo(1, 5);
+    expect(contrastRatio("#157A3B", "#157A3B")).toBeCloseTo(1, 5);
   });
 
   it("does not depend on which colour is the text", () => {

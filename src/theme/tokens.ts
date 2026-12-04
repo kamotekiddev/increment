@@ -13,14 +13,14 @@ export const lightColors = {
   iconFaint: "#85858B",
   /** Dashed outlines of empty states. */
   lineStrong: "#C9C9CC",
-  accent: "#5B3DF5",
+  accent: "#157A3B",
   /** Progress pills and highlights (alias: pr). */
-  accentTint: "#EFEAFF",
+  accentTint: "#E8F5EC",
   /** A divider drawn on the accent tint (the Pro column of the Paywall table). */
-  accentTintLine: "#E2DAFF",
+  accentTintLine: "#D3EBDB",
   /** Second and third card of the Today deck: lighter than the accent, one step each. */
-  accentLayer1: "#9D8BF9",
-  accentLayer2: "#CEC5FC",
+  accentLayer1: "#73AF89",
+  accentLayer2: "#B9D7C4",
   onAccent: "#FFFFFF",
   danger: "#C62828",
   /** Soft red behind a destructive icon (delete and remove sheets). */
@@ -42,7 +42,7 @@ export const spacing = {
   xxl: 32,
 } as const;
 
-export const radius = { sm: 10, md: 16, lg: 24, tile: 14, tileLg: 16, inset: 20, row: 22, card: 26, hero: 30, pill: 999 } as const;
+export const radius = { button: 12, sm: 10, md: 16, lg: 24, tile: 14, tileLg: 16, inset: 20, row: 22, card: 26, hero: 30, pill: 999 } as const;
 
 /** Sora weights. Names match what useFonts registers. */
 export const fontFamily = {
@@ -80,6 +80,9 @@ export const sheetMaxHeightFraction = 0.9;
 export const size = {
   round: 48,
   control: 56,
+  /** The main action of a screen (a `large` Button, the Paywall's unlock button), and a large secondary. */
+  buttonLarge: 50,
+  buttonLargeSecondary: 48,
   row: 66,
   pickerRow: 62,
   day: 46,
@@ -179,7 +182,7 @@ export const chart = {
 } as const;
 
 /** Opacity for interactive states. One disabled value everywhere. */
-export const opacity = { pressed: 0.85, disabled: 0.4, locked: 0.5, onAccentSoft: 0.85 } as const;
+export const opacity = { pressed: 0.85, disabled: 0.4, locked: 0.5, onAccentSoft: 0.9 } as const;
 
 /** Line heights for text that sets its own size. */
 export const lineHeight = {
@@ -254,10 +257,10 @@ export const welcomeHero = {
   /** Room kept above the hero when the device has no top inset. */
   topInset: 36,
   /** Corner radius of the hero box. */
-  corner: 36,
+  corner: 16,
   /** Gap between the hero and the heading block, and inside it. */
-  sectionGap: 28,
-  textGap: 10,
+  sectionGap: 20,
+  textGap: 8,
   /** The muted line under the heading, at `fontSize.lead`. */
   leadLine: 23,
   /** Padding of the Target card and the Set card. */
@@ -272,7 +275,8 @@ export const welcomeHero = {
   badgePadRight: 9,
   numeralTracking: -0.8,
   titleTracking: -1.1,
-  /** The floating cards' shadow. */
+  /** The floating cards' shadow: a green-black at `shadowOpacity`. */
+  shadowColor: "#10321E",
   shadowOpacity: 0.12,
   shadowRadius: 16,
   shadowOffsetY: 8,
@@ -302,22 +306,17 @@ export const welcomeHero = {
   titleLine: 44,
 } as const;
 
-/** The Quick start screen (`OnbQuick`): row heights and tiles in points. */
+/** The Quick start screen (`OnbQuick`): row heights in points. */
 export const quickStart = {
-  /** The sparkle tile above the heading, and its glyph. */
-  heroTile: 48,
-  heroGlyph: 24,
   title: 30,
   titleLine: 36,
-  /** A default row, its label column, and the Default tag text. */
-  defaultRow: 48,
-  labelWidth: 92,
-  tag: 11,
-  /** A plan row, and the day badge at its start. */
-  planRow: 60,
-  badgeWidth: 52,
-  badgeHeight: 40,
-  badgeText: 12,
+  /** An answer row, and the Weights row that holds the kg / lb pill. */
+  defaultRow: 50,
+  unitRow: 56,
+  /** A week row, its day label's width and the gap after it. */
+  planRow: 56,
+  dayWidth: 36,
+  weekGap: 14,
   /** Room kept under the content for the pinned Start training button. */
   footerSpace: 120,
   /** Room for the "Answer the questions instead" link under Start training (it reaches a 44 pt target). */
@@ -325,63 +324,66 @@ export const quickStart = {
   titleTracking: -0.9,
   /** Gap between the blocks of the screen. */
   contentGap: 14,
-  /** The heading block's side inset, and the Default rows' right padding and inner gap. */
+  /** The heading block's side inset. */
   headingInset: 2,
-  defaultPadRight: 14,
-  defaultGap: 10,
-  /** The Default tag's vertical padding and the plan card's vertical padding. */
-  tagPadV: 1,
-  planPadV: 2,
-  /** Corner of a day badge. */
-  badgeCorner: 13,
-  /** Half-point text sizes of the Default value and the plan subtitle. */
-  valueText: 14.5,
-  subtitleText: 12.5,
+  /** The heading of Quick start and Your plan (the question screens use `title`). */
+  heading: 32,
+  headingLine: 38,
+  headingTracking: -1,
 } as const;
 
-/** Your plan (`OnbPlan`): the check badge, the answer chips and the routine rows, in points. Shares `quickStart` for the heading and the badges. */
+/** Your plan (`OnbPlan`): the answers line and the week list, in points. Shares `quickStart` for the heading. */
 export const yourPlan = {
-  /** The accent circle above the heading and its check. */
-  badge: 56,
-  badgeGlyph: 26,
-  /** An answer chip. */
-  chipPadV: 6,
-  chipPadH: 12,
-  chipText: 12.5,
-  chipGap: 6,
-  /** A routine row (a 44 pt target would need no more; the frame is 64). */
-  row: 64,
+  /** Top of the content when the device has no larger top inset (no Back button above the heading). */
+  topInset: 76,
+  /** The one line of answers under the summary. */
+  chipsLine: 19,
+  /** Space above the week list, and the note's line under it. */
+  listMarginTop: 10,
+  noteLine: 19,
+  /** A week row: a rest day, a day with a routine, the day label's width, the gap after it and the routine name's line. */
+  restRow: 38,
+  row: 68,
+  dayWidth: 36,
+  dayGap: 14,
+  nameLine: 20,
   /** Room kept under the content for the pinned Start training button and the link under it. */
   footerSpace: 130,
 } as const;
 
 /** Side margin of an onboarding screen and the pinned footer under it (`OnboardingFooter`). */
-export const onboardingGutter = 20;
+export const onboardingGutter = 16;
 
 /** The question screens (`OnbGoal`, `OnbExperience` and the rest): header, progress bar, choice cards and the fade, in points. */
 export const question = {
   /** Space between the header row, the heading block and the choices. */
   sectionGap: 12,
-  headerGap: 14,
-  headerHeight: 48,
-  /** The progress bar: segment height, gap and corner. */
-  segmentHeight: 5,
-  segmentGap: 5,
-  segmentCorner: 3,
-  /** Skip's text padding (it reaches a 44 pt target with it). */
-  skipPadH: 2,
+  headerGap: 6,
+  headerHeight: 44,
+  /** The progress bar: its height and corner. */
+  segmentHeight: 3,
+  segmentCorner: 2,
+  /** The Back chevron: glyph, and how far its 44 pt box hangs left so the glyph lines up with the gutter. */
+  backGlyph: 24,
+  backInset: 10,
+  /** Space between the header block (row and bar) and the heading. */
+  headerMarginBottom: 18,
   /** The heading block's padding and the line under the title. */
   headingPadTop: 8,
   headingPadBottom: 4,
   headingInset: 2,
   leadLine: 22,
   /** The choice list gap and a choice card: least height, padding, gap, icon tile, radio and their glyphs. */
-  choiceGap: 10,
+  choiceGap: 8,
   cardMinHeight: 76,
-  cardPadV: 12,
-  cardPadRight: 16,
-  cardPadLeft: 12,
-  cardGap: 14,
+  /** The frame's 10/12/10 padding, less the card's 2 pt border. */
+  cardPadV: 8,
+  cardPadRight: 10,
+  cardPadLeft: 8,
+  cardGap: 10,
+  /** Corner of a choice card and of its icon tile. */
+  cardCorner: 12,
+  tileCorner: 10,
   tile: 48,
   tileGlyph: 24,
   radio: 24,
@@ -398,25 +400,27 @@ export const question = {
   noteGap: 10,
   noteGlyph: 17,
   noteLine: 19,
-  /** Schedule: the day-count grid (height, corner, gap), the week picker (height, gap) and the space above "Which days?". */
-  countHeight: 64,
-  countCorner: 22,
-  countGap: 8,
-  dayHeight: 48,
-  dayGap: 6,
-  daysPadTop: 10,
-  daysLabelGap: 8,
+  /** Schedule: one row of the day list (height, side padding, gap), its checkbox (size, corner, tick) and the summary's inset. */
+  dayRowHeight: 52,
+  dayRowPadH: 14,
+  dayRowGap: 12,
+  dayCheck: 24,
+  dayCheckCorner: 6,
+  dayCheckGlyph: 14,
   daysLabelInset: 2,
-  /** Units: a kg / lb square (height, corner, padding, text gap, the radio's inset from the corner), the big "kg" / "lb" and the grid gap. */
+  /** Units: a kg / lb card (height, corner, padding, text gap, the radio's inset from the corner), the big "kg" / "lb" and the gap between the cards. */
   unitHeight: 170,
-  unitCorner: 28,
-  unitPad: 18,
+  unitCorner: 12,
+  unitPad: 20,
   unitTextGap: 4,
-  unitRadioInset: 16,
-  unitGlyph: 44,
-  unitGlyphLine: 46,
-  unitGlyphTracking: -1.8,
-  unitGap: 10,
+  unitRadioInset: 20,
+  unitGlyph: 64,
+  unitGlyphLine: 60,
+  unitGlyphTracking: -3.2,
+  unitGap: 12,
+  /** Space above the cards, and the line of the note under them. */
+  unitPadTop: 10,
+  unitNoteLine: 19,
   /** Height of the fade under the pinned Continue, and the room left under the content for it. */
   fadeHeight: 130,
   /** Where the fade's three colors (clear, bg, bg) sit: it is solid from the middle down. */

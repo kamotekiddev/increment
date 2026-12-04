@@ -65,8 +65,8 @@ function maxColourDistance(png: PNG, colour: string): number {
 // The light pair comes from the design tokens so a token change fails here instead of
 // silently drifting from app.json. The app has no dark theme, so the dark pair has no token:
 // when it is retuned, change app.json, assets/brand/increment-symbol-dark.svg, splash-icon-dark.png and these two together.
-const DARK_BACKGROUND = "#2A2250";
-const DARK_MARK = "#8F7BFF";
+const DARK_BACKGROUND = "#10291A";
+const DARK_MARK = "#4FB377";
 const LIGHT_BACKGROUND = lightColors.accentTint;
 const LIGHT_MARK = lightColors.accent;
 const IMAGE_SIZE = 288;
