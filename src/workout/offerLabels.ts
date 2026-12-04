@@ -48,3 +48,8 @@ export function exerciseCardLabel(card: {
   parts.push(`Next time, ${card.nextText ?? "no Target yet"}`);
   return `${parts.map((p) => p.replace(/\.$/, "")).join(". ")}.`;
 }
+
+/** A Summary row's second line: the outcome word, then the engine's line ("Clean · 2 more at 60 kg to earn 62.5 kg."). The word is left out when the line already starts with it ("Held: ..."). */
+export function summarySubline(outcomeText: string, line: string): string {
+  return line.toLowerCase().startsWith(outcomeText.toLowerCase()) ? line : `${outcomeText} · ${line}`;
+}

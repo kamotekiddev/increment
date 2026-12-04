@@ -5,10 +5,12 @@ import { BackHandler, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button, Text } from "@/components";
-import { fontFamily, fontSize, radius, spacing, useColors } from "@/theme";
+import { fontFamily, fontSize, radius, spacing, train, useColors } from "@/theme";
 import { haptic } from "@/haptics";
 import { useUnit } from "@/settings";
 import { goUpLabel, loadText, nextTimeLabel, offerHeading, offerPositionLabel, stayLabel, targetText } from "@/workout";
+import { repsText } from "@/workout/repsText";
+import { SheetLink } from "@/workout/TrainSheet";
 import { answerOffer, loadOffers } from "@/workout/summaryQueries";
 
 /**
@@ -49,34 +51,39 @@ export default function OfferScreen() {
     }
   }
 
+  // A weighted Target reads as a big weight with its reps under it; a bodyweight Target (weight 0) is just the reps.
+  const bodyweight = offer.stepped.weightKg === 0;
+
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: colors.bg }}
       // Grows to fill the screen so the buttons sit at the bottom at normal size, and scrolls when text is large.
       contentContainerStyle={{
         flexGrow: 1,
-        paddingHorizontal: spacing.xl,
-        paddingTop: insets.top + spacing.lg,
+        paddingHorizontal: train.side,
+        paddingTop: insets.top + spacing.md,
         paddingBottom: insets.bottom + spacing.lg,
       }}
     >
       <Stack.Screen options={{ headerShown: false, gestureEnabled: false }} />
-      <View style={{ gap: spacing.lg }}>
+      <View>
         <View
           accessible
           accessibilityRole="progressbar"
           accessibilityLabel={offerPositionLabel(index, offers.length)}
-          style={{ flexDirection: "row", gap: 6 }}
+          style={{ flexDirection: "row", gap: spacing.snug }}
         >
           {offers.map((o, i) => (
             <View
               key={o.workoutExerciseId}
-              style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: i <= index ? colors.accent : colors.lineStrong }}
+              style={{ flex: 1, height: train.offerBar, borderRadius: radius.pill, backgroundColor: i <= index ? colors.accent : colors.line }}
             />
           ))}
         </View>
-        <View style={{ gap: 2 }}>
-          <Text tone="muted" style={{ fontFamily: fontFamily.medium, fontSize: fontSize.label }}>
+        <View
+          style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", marginTop: 14, paddingHorizontal: 2, gap: spacing.md }}
+        >
+          <Text tone="muted" style={{ flex: 1, fontFamily: fontFamily.medium, fontSize: fontSize.small }}>
             {offerHeading(offer.current, offer.stepped)}
           </Text>
           <Text
@@ -88,7 +95,10 @@ export default function OfferScreen() {
             {index + 1} of {offers.length}
           </Text>
         </View>
-        <Text accessibilityRole="header" style={{ fontFamily: fontFamily.bold, fontSize: fontSize.display, letterSpacing: -1 }}>
+        <Text
+          accessibilityRole="header"
+          style={{ marginTop: spacing.xs, paddingHorizontal: 2, fontFamily: fontFamily.bold, fontSize: fontSize.display, lineHeight: 38, letterSpacing: -1 }}
+        >
           {offer.name}
         </Text>
         <View
@@ -97,44 +107,55 @@ export default function OfferScreen() {
             flexDirection: "row",
             alignItems: "center",
             gap: spacing.xs,
+            marginTop: 10,
             backgroundColor: colors.accentTint,
             borderRadius: radius.pill,
-            paddingHorizontal: spacing.md,
+            paddingHorizontal: 10,
             paddingVertical: spacing.xs,
           }}
         >
           <Ionicons name="checkmark" size={14} color={colors.accent} />
-          <Text variant="caption" tone="accent" style={{ fontFamily: fontFamily.semibold }}>
+          <Text tone="accent" style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.small }}>
             Clean {offer.streak} of {offer.streak}
           </Text>
         </View>
       </View>
 
-      <View style={{ flex: 1, justifyContent: "center", gap: spacing.md, paddingVertical: spacing.lg }}>
-        <View
-          accessible
-          accessibilityLabel={nextTimeLabel(offer.current, offer.stepped, unit)}
-          style={{ backgroundColor: colors.accentTint, borderRadius: radius.card, padding: spacing.xl, gap: 6 }}
-        >
+      <View style={{ flex: 1, marginTop: spacing.xxl + spacing.xl, paddingHorizontal: 2 }}>
+        <View accessible accessibilityLabel={nextTimeLabel(offer.current, offer.stepped, unit)}>
           <Text tone="accent" style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.small }}>
             Next time
           </Text>
-          <Text tone="muted" style={{ fontFamily: fontFamily.medium, fontSize: fontSize.title }}>
-            {targetText(offer.current, unit)}
+          <Text
+            tone="accent"
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.6}
+            style={{ marginTop: spacing.snug, fontFamily: fontFamily.bold, fontSize: train.bigNumber, lineHeight: train.bigNumberLine, letterSpacing: -3.2 }}
+          >
+            {loadText(offer.stepped, unit)}
           </Text>
-          <Ionicons name="arrow-down" size={26} color={colors.accent} />
-          <Text tone="accent" style={{ fontFamily: fontFamily.bold, fontSize: 42, lineHeight: 46, letterSpacing: -1.5 }}>
-            {targetText(offer.stepped, unit)}
-          </Text>
+          {bodyweight ? null : (
+            <Text style={{ marginTop: 2, fontFamily: fontFamily.semibold, fontSize: fontSize.titleLg, lineHeight: 28, letterSpacing: -0.4 }}>
+              {`× ${repsText(offer.stepped.reps)}`}
+            </Text>
+          )}
         </View>
-        <Text tone="muted" style={{ fontSize: fontSize.small, paddingHorizontal: spacing.xs }}>
+        <View style={{ height: 1, backgroundColor: colors.line, marginTop: spacing.xl, marginBottom: spacing.lg }} />
+        <View style={{ flexDirection: "row", justifyContent: "space-between", gap: spacing.md }}>
+          <Text tone="muted" style={{ fontSize: fontSize.label, lineHeight: 21 }}>
+            Last time
+          </Text>
+          <Text style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.label, lineHeight: 21 }}>{targetText(offer.current, unit)}</Text>
+        </View>
+        <Text tone="muted" style={{ marginTop: 14, fontSize: fontSize.label, lineHeight: 21 }}>
           Stay keeps {loadText(offer.current, unit)}. The offer comes back after your next clean workout.
         </Text>
       </View>
 
-      <View style={{ gap: spacing.sm + 2 }}>
-        <Button label={goUpLabel(offer.stepped, unit)} large onPress={() => answer(true)} />
-        <Button label={stayLabel(offer.current, unit)} variant="outlined" large onPress={() => answer(false)} />
+      <View style={{ gap: spacing.snug, paddingBottom: spacing.snug }}>
+        <Button label={goUpLabel(offer.stepped, unit)} stretch onPress={() => answer(true)} />
+        <SheetLink label={stayLabel(offer.current, unit)} onPress={() => answer(false)} />
       </View>
     </ScrollView>
   );

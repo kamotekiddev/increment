@@ -5,13 +5,13 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { scheduleAutoBackup } from "@/backup/autoBackupRun";
 import { summaryClosed, summaryOpened } from "@/backup/autoBackupTrigger";
-import { Button, Card, Pill, Text } from "@/components";
+import { Button, Text } from "@/components";
 import { workoutRecordTags, type RecordName } from "@/records/recordsQueries";
 import { useUnit } from "@/settings";
-import { fontFamily, fontSize, radius, spacing, useColors, useLargeText } from "@/theme";
+import { fontFamily, fontSize, radius, spacing, train, useColors, useLargeText } from "@/theme";
 import { formatWeight } from "@/units";
 import type { SummaryCard, SummaryHeader } from "@/workout";
-import { exerciseCardLabel, summaryStatLabel, targetText, workoutCompleteLabel } from "@/workout";
+import { exerciseCardLabel, summaryStatLabel, summarySubline, targetText, workoutCompleteLabel } from "@/workout";
 import { routineLabel } from "@/workout/routineLabel";
 import { useSummary } from "@/workout/summaryQueries";
 
@@ -23,63 +23,78 @@ const outcomeLabel: Record<SummaryCard["outcome"], string> = {
   deload: "Deload",
 };
 
-/** One big number with its small unit under a label, in the header card. */
-function Stat({ value, unit, label, spokenUnit, stacked }: { value: string; unit?: string; label: string; spokenUnit?: string; stacked?: boolean }) {
+/** One big number with its small unit over a label; in a row the second and third have a line on their left. */
+function Stat({ value, unit, label, spokenUnit, stacked, divided }: { value: string; unit?: string; label: string; spokenUnit?: string; stacked?: boolean; divided?: boolean }) {
+  const colors = useColors();
   return (
-    <View accessible accessibilityLabel={summaryStatLabel(label, value, spokenUnit ?? unit)} style={{ flex: stacked ? undefined : 1, gap: 2 }}>
-      <Text tone="onAccent" style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.screen, letterSpacing: -0.7 }}>
+    <View
+      accessible
+      accessibilityLabel={summaryStatLabel(label, value, spokenUnit ?? unit)}
+      style={{
+        flex: stacked ? undefined : 1,
+        gap: 2,
+        ...(divided && !stacked ? { borderLeftWidth: 1, borderLeftColor: colors.line, paddingLeft: 14 } : null),
+      }}
+    >
+      <Text style={{ fontFamily: fontFamily.bold, fontSize: train.stat, lineHeight: train.statLine, letterSpacing: -1.1 }}>
         {value}
-        {unit ? <Text tone="onAccent" style={{ fontFamily: fontFamily.medium, fontSize: fontSize.small }}>{unit}</Text> : null}
+        {unit ? (
+          <Text tone="muted" style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.small, letterSpacing: 0 }}>
+            {` ${unit}`}
+          </Text>
+        ) : null}
       </Text>
-      <Text variant="caption" tone="onAccent">
+      <Text tone="muted" style={{ fontFamily: fontFamily.medium, fontSize: fontSize.caption }}>
         {label}
       </Text>
     </View>
   );
 }
 
-function HeaderCard({ title, header }: { title: string; header: SummaryHeader }) {
-  const colors = useColors();
+/** The title and the three stats, drawn straight on the screen. */
+function Header({ title, header }: { title: string; header: SummaryHeader }) {
   const { unit } = useUnit();
   const stacked = useLargeText();
   return (
-    <View style={{ backgroundColor: colors.accent, borderRadius: radius.card, padding: spacing.xl, gap: spacing.lg }}>
-      <View style={{ gap: spacing.xs }}>
+    <View>
+      <View style={{ gap: spacing.xs, paddingHorizontal: 2 }}>
         <Text
-          tone="onAccent"
+          tone="accent"
           accessibilityElementsHidden
           importantForAccessibility="no"
-          style={{ fontFamily: fontFamily.medium, fontSize: fontSize.label }}
+          style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.small }}
         >
           Workout complete
         </Text>
         <Text
           accessibilityRole="header"
           accessibilityLabel={workoutCompleteLabel(title)}
-          tone="onAccent"
-          style={{ fontFamily: fontFamily.bold, fontSize: fontSize.heading, letterSpacing: -0.8 }}
+          style={{ fontFamily: fontFamily.bold, fontSize: fontSize.display, lineHeight: 38, letterSpacing: -1 }}
         >
           {title}
         </Text>
       </View>
-      <View style={{ flexDirection: stacked ? "column" : "row", gap: stacked ? spacing.md : spacing.sm }}>
-        <Stat value={String(header.durationMinutes)} unit="m" spokenUnit="minutes" label="Duration" stacked={stacked} />
-        <Stat value={String(header.sets)} label="Sets" stacked={stacked} />
+      <View style={{ flexDirection: stacked ? "column" : "row", gap: stacked ? spacing.md : 0, marginTop: 22, paddingHorizontal: 2 }}>
+        <Stat value={String(header.durationMinutes)} unit="min" spokenUnit="minutes" label="Duration" stacked={stacked} />
+        <Stat value={String(header.sets)} label="Sets" stacked={stacked} divided />
         {header.showTotalReps ? (
-          <Stat value={String(header.totalReps)} label="Total reps" stacked={stacked} />
+          <Stat value={String(header.totalReps)} label="Total reps" stacked={stacked} divided />
         ) : (
           // Volume is summed in kg in memory and shown in the lifter's unit to one decimal.
-          <Stat value={formatWeight(header.volumeKg, unit, 1)} unit={unit} label="Volume" stacked={stacked} />
+          <Stat value={formatWeight(header.volumeKg, unit, 1)} unit={unit} label="Volume" stacked={stacked} divided />
         )}
       </View>
     </View>
   );
 }
 
-function ExerciseCard({ card, records }: { card: SummaryCard; records: RecordName[] }) {
+/** One exercise of the "Next time" list: name, outcome and reason, any Records, and the next Target. */
+function ExerciseRow({ card, records, first }: { card: SummaryCard; records: RecordName[]; first: boolean }) {
+  const colors = useColors();
   const { unit } = useUnit();
+  const goingUp = card.offer?.accepted === true;
   return (
-    <Card
+    <View
       accessible
       accessibilityLabel={exerciseCardLabel({
         name: card.name,
@@ -88,32 +103,34 @@ function ExerciseCard({ card, records }: { card: SummaryCard; records: RecordNam
         line: card.line,
         nextText: card.next ? targetText(card.next, unit) : null,
       })}
-      style={{ borderRadius: radius.card, gap: spacing.md }}
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        gap: spacing.md,
+        minHeight: train.summaryRow,
+        paddingVertical: 10,
+        borderTopWidth: first ? 0 : 1,
+        borderTopColor: colors.line,
+      }}
     >
-      <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: spacing.md }}>
-        <Text variant="label" style={{ flex: 1, fontSize: fontSize.body }}>
-          {card.name}
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.lead, lineHeight: 21 }}>{card.name}</Text>
+        <Text tone={card.outcome === "clean" ? "accent" : "muted"} style={{ fontSize: fontSize.small, lineHeight: 18 }}>
+          {summarySubline(outcomeLabel[card.outcome], card.line)}
         </Text>
-        {/* The outcome pill and any record pills share one wrapping, right-aligned group. */}
-        <View style={{ flexShrink: 1, maxWidth: "55%", flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", gap: spacing.xs }}>
-          {records.map((name) => (
-            <Pill key={name} label={name} />
-          ))}
-          <Pill label={outcomeLabel[card.outcome]} tone={card.outcome === "clean" ? "progress" : "neutral"} />
-        </View>
+        {records.length > 0 ? (
+          <Text tone="accent" style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.caption, lineHeight: 16 }}>
+            {records.join(" · ")}
+          </Text>
+        ) : null}
       </View>
-      <Text tone="muted" style={{ fontSize: fontSize.small }}>
-        {card.line}
+      <Text
+        tone={goingUp ? "accent" : "ink"}
+        style={{ flexShrink: 0, maxWidth: "45%", textAlign: "right", fontFamily: fontFamily.bold, fontSize: fontSize.lead, lineHeight: 21, letterSpacing: -0.3 }}
+      >
+        {card.next ? targetText(card.next, unit) : "No Target yet"}
       </Text>
-      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-        <Text variant="caption" tone="muted" style={{ fontFamily: fontFamily.medium }}>
-          Next time
-        </Text>
-        <Text style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.lead, letterSpacing: -0.3 }}>
-          {card.next ? targetText(card.next, unit) : "No Target yet"}
-        </Text>
-      </View>
-    </Card>
+    </View>
   );
 }
 
@@ -147,24 +164,32 @@ export default function WorkoutSummaryScreen() {
       {loaded ? (
         <ScrollView
           contentContainerStyle={{
-            paddingHorizontal: spacing.xl,
-            paddingTop: insets.top + spacing.lg,
+            paddingHorizontal: train.side,
+            paddingTop: insets.top + spacing.xl,
             paddingBottom: spacing.xl,
-            gap: spacing.md,
           }}
         >
-          <HeaderCard title={routineLabel(loaded.title)} header={loaded.summary.header} />
-          {loaded.summary.cards.map((card) => (
-            <ExerciseCard key={card.workoutExerciseId} card={card} records={tags[card.workoutExerciseId] ?? []} />
-          ))}
+          <Header title={routineLabel(loaded.title)} header={loaded.summary.header} />
+          <Text
+            tone="muted"
+            accessibilityRole="header"
+            style={{ marginTop: spacing.xl + spacing.xs, marginBottom: spacing.sm, paddingHorizontal: 2, fontFamily: fontFamily.semibold, fontSize: fontSize.small }}
+          >
+            Next time
+          </Text>
+          <View style={{ paddingHorizontal: spacing.lg, borderRadius: radius.panel, backgroundColor: colors.card }}>
+            {loaded.summary.cards.map((card, i) => (
+              <ExerciseRow key={card.workoutExerciseId} card={card} records={tags[card.workoutExerciseId] ?? []} first={i === 0} />
+            ))}
+          </View>
         </ScrollView>
       ) : (
         <View style={{ flex: 1, padding: spacing.xl, paddingTop: insets.top + spacing.xl }}>
           <Text tone="muted">Workout not found.</Text>
         </View>
       )}
-      <View style={{ paddingHorizontal: spacing.xl, paddingTop: spacing.md, paddingBottom: insets.bottom + spacing.lg }}>
-        <Button label="Done" large onPress={done} />
+      <View style={{ paddingHorizontal: train.side, paddingTop: spacing.md, paddingBottom: insets.bottom + spacing.lg }}>
+        <Button label="Done" stretch onPress={done} />
       </View>
     </View>
   );
