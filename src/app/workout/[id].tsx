@@ -4,25 +4,26 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AppState, Pressable, ScrollView, View } from "react-native";
 
 import { haptic } from "@/haptics";
-import { Input, RoundButton, ScreenHeader, Text } from "@/components";
-import { borderWidth, fontFamily, fontSize, minTouch, opacity, radius, spacing, useColors } from "@/theme";
+import { Input, Text } from "@/components";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { fontFamily, fontSize, minTouch, opacity, radius, spacing, train, useColors } from "@/theme";
 import { inCurrentUnit } from "@/engine";
 import { useKeepScreenAwake, useShowPreviousSet, useUnit } from "@/settings";
 import { jumpKgFor } from "@/units";
 import { type SetEdit, finishCheck, followUnitRows, lastColumn, lastSetText, parseReps, parseWeight, weightFieldText, typeDraft, clearDraft, EMPTY_DRAFTS, type WeightDrafts } from "@/workout";
 import { bannerText } from "@/workout/bannerText";
 import { toRestExercises } from "@/workout/restExercises";
-import { RestPanel } from "@/workout/RestPanel";
+import { RestPanel, RestScreenBody } from "@/workout/RestPanel";
 import { useRestNow } from "@/workout/useRestNow";
 import { scheduleRestNotification } from "@/workout/restNotification";
 import { useRestStore } from "@/workout/restStore";
 import { endedWhileAway, trackAway, type AwayTrace } from "@/workout/restAway";
-import { nextUp, onSetToggled, resolveExpiry, restRemaining, workoutComplete } from "@/workout/restTimer";
+import { nextUp, nextUpCard, onSetToggled, resolveExpiry, restRemaining, workoutComplete } from "@/workout/restTimer";
 import { setCheckCue, setNumberCue } from "@/a11y/stateCues";
 import { currentSetIndex } from "@/workout/currentSet";
 import { FinishWorkoutSheet } from "@/workout/FinishWorkoutSheet";
 import { allDonePrompt, finishPrompt, type FinishPrompt } from "@/workout/workoutPromptText";
-import { DiscardWorkoutSheet, type DiscardSheetStep } from "@/workout/DiscardWorkoutSheet";
+import { DiscardWorkoutSheet } from "@/workout/DiscardWorkoutSheet";
 import { elapsedText } from "@/workout/elapsedText";
 import { setFieldLabel, setRowLabel, workoutTimeLabel } from "@/workout/a11yLabels";
 import { findInProgressWorkout, useNow } from "@/workout/inProgressQueries";
@@ -39,10 +40,10 @@ import {
   useWorkout,
 } from "@/workout/workoutQueries";
 
-/** Column widths of the one-line set row. On a 375 pt phone the Last column keeps about 80 pt. */
-const col = { set: 30, weight: 72, reps: 52 } as const;
+/** Column widths of the one-line set row (the Last column takes the rest). */
+const col = { set: train.setCol, weight: train.weightCol, reps: train.repsCol } as const;
 
-/** Small round chevron button for moving between exercises: a 44 pt touch target around a 32 pt circle. */
+/** Plain chevron for moving between exercises: a 44 pt touch target, greyed when there is nowhere to go. */
 function ChevronButton({
   icon,
   label,
@@ -67,21 +68,25 @@ function ChevronButton({
         height: minTouch,
         alignItems: "center",
         justifyContent: "center",
-        opacity: disabled ? opacity.disabled : pressed ? opacity.pressed : 1,
+        opacity: pressed ? opacity.pressed : 1,
       })}
     >
-      <View
-        style={{
-          width: spacing.xxl,
-          height: spacing.xxl,
-          borderRadius: radius.pill,
-          backgroundColor: colors.card,
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <Ionicons name={icon} size={18} color={colors.ink} />
-      </View>
+      <Ionicons name={icon} size={22} color={disabled ? colors.lineStrong : colors.ink} />
+    </Pressable>
+  );
+}
+
+/** A header action with no circle: an icon button of 44 pt, or a text link. */
+function HeaderIcon({ icon, label, onPress }: { icon: "chevron-down" | "ellipsis-horizontal"; label: string; onPress: () => void }) {
+  const colors = useColors();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => ({ width: minTouch, height: minTouch, alignItems: "center", justifyContent: "center", opacity: pressed ? opacity.pressed : 1 })}
+    >
+      <Ionicons name={icon} size={icon === "chevron-down" ? 24 : 20} color={colors.ink} />
     </Pressable>
   );
 }
@@ -100,7 +105,7 @@ function NumberField({
   keyboardType: "decimal-pad" | "number-pad";
   parse: (text: string) => number | null | undefined;
   onText: (text: string) => void;
-  /** Only the Current set shows its numbers in a tile; every other row is flat. */
+  /** A set that is done shows its numbers flat; an open one shows them in a tile. */
   flat: boolean;
 }) {
   const colors = useColors();
@@ -121,12 +126,13 @@ function NumberField({
       style={{
         flex: 1,
         textAlign: "center",
-        fontFamily: fontFamily.semibold,
-        fontSize: fontSize.input,
+        fontFamily: fontFamily.bold,
+        fontSize: train.setNumber,
         letterSpacing: -0.4,
-        borderRadius: radius.tile,
+        minHeight: train.setTile,
+        borderRadius: train.tileCorner,
         paddingHorizontal: spacing.xs,
-        backgroundColor: flat ? "transparent" : colors.sunk,
+        backgroundColor: flat ? "transparent" : colors.bg,
       }}
     />
   );
@@ -145,7 +151,10 @@ export default function LiveWorkoutScreen() {
   const [current, setCurrent] = useState(0);
   const [startedAt] = useState(() => findInProgressWorkout()?.startedAt ?? Date.now());
   const now = useNow(true);
-  const [discardStep, setDiscardStep] = useState<DiscardSheetStep>("closed");
+  const [discarding, setDiscarding] = useState(false);
+  // True while the rest shows full screen. A rest started or replaced on this screen opens it; "Show sets" folds it into the small panel, and reopening the workout mid-rest starts folded.
+  const [restFull, setRestFull] = useState(false);
+  const insets = useSafeAreaInsets();
   const [routineName, setRoutineName] = useState<string | null>(null);
   const timer = useRestStore((s) => s.timer);
   const restClock = useRestNow(timer?.endsAt ?? null);
@@ -230,7 +239,7 @@ export default function LiveWorkoutScreen() {
 
   function openMenu() {
     setRoutineName(findInProgressWorkout()?.routineName ?? null);
-    setDiscardStep("menu");
+    setDiscarding(true);
   }
 
   /** Deletes the workout and returns to where it started (the root when there is nowhere to go back to). */
@@ -238,7 +247,7 @@ export default function LiveWorkoutScreen() {
     restStore.getState().clear();
     discardWorkout(Number(idParam));
     haptic("discardConfirmed");
-    setDiscardStep("closed");
+    setDiscarding(false);
     if (router.canGoBack()) router.back();
     else router.replace("/");
   }
@@ -321,7 +330,10 @@ export default function LiveWorkoutScreen() {
       timer: restStore.getState().timer,
       now: Date.now(),
     });
-    if (action.kind === "start" || action.kind === "replace") sawRunning.current = true;
+    if (action.kind === "start" || action.kind === "replace") {
+      sawRunning.current = true;
+      setRestFull(true);
+    }
     restStore.getState().apply(action, Number(idParam));
     // The last open set of the Workout: no rest to run, so offer to finish.
     if (!row.done && workoutComplete(toRestExercises(exercises, unit))) setFinishing(allDonePrompt());
@@ -332,137 +344,131 @@ export default function LiveWorkoutScreen() {
   }
 
   const rest = timer ? restRemaining(timer, restNow) : null;
+  // The rest takes the whole screen until the lifter folds it into the small panel.
+  const fullRest = !!(timer && rest && restFull && workout);
+  const clock = workout ? elapsedText(startedAt, now) : "";
 
   return (
     <>
       <Stack.Screen options={{ headerShown: false }} />
       <DiscardWorkoutSheet
-        step={discardStep}
+        visible={discarding}
         routineName={routineName}
-        onChooseDiscard={() => setDiscardStep("confirm")}
         onConfirm={confirmDiscard}
-        onDismiss={() => setDiscardStep("closed")}
+        onDismiss={() => setDiscarding(false)}
       />
       <FinishWorkoutSheet prompt={finishing} onConfirm={() => confirmFinish(finishing)} onDismiss={() => setFinishing(null)} />
       <View style={{ flex: 1, backgroundColor: colors.bg }}>
-        <ScreenHeader
-          align="center"
-          title={workout ? elapsedText(startedAt, now) : ""}
-          titleLabel={workout ? workoutTimeLabel(elapsedText(startedAt, now)) : undefined}
-          left={<RoundButton icon="chevron-down" label="Minimize workout" onPress={leave} />}
-          right={
-            workout ? (
-              <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
+        <View
+          style={{
+            marginTop: insets.top,
+            minHeight: minTouch,
+            paddingHorizontal: train.side - spacing.sm,
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          <View style={{ flex: 1, alignItems: "flex-start" }}>
+            <HeaderIcon icon="chevron-down" label="Minimize workout" onPress={leave} />
+          </View>
+          <Text
+            accessibilityRole="header"
+            accessibilityLabel={workout ? workoutTimeLabel(clock) : undefined}
+            style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.lead, letterSpacing: -0.2 }}
+          >
+            {clock}
+          </Text>
+          <View style={{ flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "flex-end" }}>
+            {workout ? (
+              <>
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel="Finish workout"
                   onPress={onFinish}
-                  style={({ pressed }) => ({
-                    minHeight: minTouch,
-                    paddingHorizontal: spacing.xl,
-                    borderRadius: radius.pill,
-                    alignItems: "center",
-                    justifyContent: "center",
-                    backgroundColor: colors.card,
-                    opacity: pressed ? opacity.pressed : 1,
-                  })}
+                  style={({ pressed }) => ({ minHeight: minTouch, paddingHorizontal: spacing.sm, justifyContent: "center", opacity: pressed ? opacity.pressed : 1 })}
                 >
-                  <Text variant="label">Finish</Text>
+                  <Text tone="accent" style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.body }}>
+                    Finish
+                  </Text>
                 </Pressable>
-                <RoundButton icon="ellipsis-horizontal" label="More options" onPress={openMenu} />
-              </View>
-            ) : null
-          }
-        />
-        {workout && exercise ? (
+                {fullRest ? null : <HeaderIcon icon="ellipsis-horizontal" label="More options" onPress={openMenu} />}
+              </>
+            ) : null}
+          </View>
+        </View>
+        {fullRest && timer && rest ? (
+          <RestScreenBody
+            text={rest.text}
+            fraction={rest.fraction}
+            endsAt={timer.endsAt}
+            totalMs={timer.totalMs}
+            nextUp={nextUpCard(restExercises, timer.set.exerciseIndex, unit)}
+            onAdjust={adjust}
+            onSkip={() => endRest(true)}
+            onShowSets={() => setRestFull(false)}
+          />
+        ) : workout && exercise ? (
           <ScrollView
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={{
-              paddingHorizontal: spacing.xl,
-              paddingTop: spacing.md,
+              paddingHorizontal: train.side,
+              paddingTop: spacing.snug,
               paddingBottom: spacing.xxl + (rest ? panelHeight : 0),
-              gap: spacing.lg,
             }}
           >
-            <View style={{ gap: spacing.sm }}>
-              <View style={{ flexDirection: "row", alignItems: "center" }}>
-                <View style={{ flexDirection: "row", alignItems: "center" }}>
-                  <ChevronButton
-                    icon="chevron-back"
-                    label="Previous exercise"
-                    disabled={current === 0}
-                    onPress={() => setCurrent(current - 1)}
-                  />
-                  <Text variant="caption" tone="muted" style={{ fontFamily: fontFamily.medium, fontSize: fontSize.small }}>
-                    {`Exercise ${current + 1} of ${total}`}
-                  </Text>
-                  <ChevronButton
-                    icon="chevron-forward"
-                    label="Next exercise"
-                    disabled={current >= total - 1}
-                    onPress={() => setCurrent(current + 1)}
-                  />
-                </View>
-              </View>
-              <Text
-                accessibilityRole="header"
-                style={{ fontFamily: fontFamily.bold, fontSize: fontSize.display, lineHeight: 38, letterSpacing: -0.9 }}
-              >
-                {exercise.name}
-              </Text>
-              <View style={{ flexDirection: "row", gap: spacing.xs }} accessibilityElementsHidden>
-                {workout.exercises.map((e, i) => (
-                  <View
-                    key={e.id}
-                    style={{
-                      flex: 1,
-                      height: spacing.xs,
-                      borderRadius: radius.pill,
-                      backgroundColor: i === current ? colors.accent : colors.line,
-                    }}
-                  />
-                ))}
-              </View>
-            </View>
             <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                gap: spacing.md,
-                paddingVertical: spacing.md,
-                paddingHorizontal: spacing.lg,
-                borderRadius: radius.row,
-                backgroundColor: colors.accentTint,
-              }}
+              accessibilityElementsHidden
+              style={{ height: train.progressBar, borderRadius: radius.pill, backgroundColor: colors.line, marginBottom: spacing.xl }}
             >
               <View
                 style={{
-                  width: spacing.xxl,
-                  height: spacing.xxl,
+                  width: `${((current + 1) / Math.max(total, 1)) * 100}%`,
+                  height: train.progressBar,
                   borderRadius: radius.pill,
                   backgroundColor: colors.accent,
-                  alignItems: "center",
-                  justifyContent: "center",
                 }}
-              >
-                <Ionicons name="trending-up" size={16} color={colors.onAccent} />
+              />
+            </View>
+            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingLeft: 2 }}>
+              <Text tone="muted" style={{ fontFamily: fontFamily.medium, fontSize: fontSize.small }}>
+                {`Exercise ${current + 1} of ${total}`}
+              </Text>
+              <View style={{ flexDirection: "row", marginRight: -spacing.md }}>
+                <ChevronButton icon="chevron-back" label="Previous exercise" disabled={current === 0} onPress={() => setCurrent(current - 1)} />
+                <ChevronButton icon="chevron-forward" label="Next exercise" disabled={current >= total - 1} onPress={() => setCurrent(current + 1)} />
               </View>
+            </View>
+            <Text
+              accessibilityRole="header"
+              style={{ paddingHorizontal: 2, fontFamily: fontFamily.bold, fontSize: train.title, lineHeight: train.titleLine, letterSpacing: -0.9 }}
+            >
+              {exercise.name}
+            </Text>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.snug, marginTop: spacing.snug, paddingHorizontal: 2 }}>
+              <Ionicons name="trending-up" size={14} color={colors.accent} />
               <Text
                 tone={exercise.target ? "accent" : "soft"}
                 style={{
                   flex: 1,
-                  fontFamily: exercise.target ? fontFamily.bold : fontFamily.medium,
-                  fontSize: fontSize.meta,
+                  fontFamily: exercise.target ? fontFamily.bold : fontFamily.regular,
+                  fontSize: fontSize.small,
                   lineHeight: 19,
                 }}
               >
                 {bannerText(shownTarget, exercise.range, unit, exercise.loadType)}
               </Text>
             </View>
-            <View style={{ gap: spacing.sm }}>
-              <View
-                style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingLeft: spacing.md, paddingRight: spacing.sm }}
-              >
+            <View
+              style={{
+                marginTop: spacing.xl - spacing.xs,
+                paddingLeft: 14,
+                paddingRight: spacing.md,
+                borderRadius: radius.panel,
+                backgroundColor: colors.card,
+              }}
+            >
+              <View style={{ height: train.setHeader, flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
                 <Text variant="caption" tone="muted" style={{ width: col.set, fontFamily: fontFamily.medium }}>
                   Set
                 </Text>
@@ -488,93 +494,92 @@ export default function LiveWorkoutScreen() {
                   <View
                     key={row.setId}
                     style={{
-                      paddingVertical: spacing.xs + 2,
-                      paddingLeft: spacing.md,
-                      paddingRight: spacing.sm,
-                      borderRadius: radius.inset,
-                      backgroundColor: colors.card,
-                      // The ring is reserved on every row so the current one doesn't shift the layout.
-                      borderWidth: borderWidth.outline,
-                      borderColor: index === currentSet ? colors.accent : "transparent",
+                      minHeight: train.setRow,
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: spacing.sm,
+                      borderTopWidth: 1,
+                      borderTopColor: colors.line,
                     }}
                   >
-                    <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
-                      <Text
-                        variant="label"
-                        tone={row.done ? "muted" : "ink"}
-                        style={{
-                          width: col.set,
-                          ...(setNumberCue(index === currentSet).bold ? { fontFamily: fontFamily.bold } : null),
-                          textDecorationLine: setNumberCue(index === currentSet).underline ? "underline" : "none",
-                        }}
-                      >
-                        {index + 1}
+                    <Text
+                      variant="label"
+                      tone={row.done ? "muted" : "ink"}
+                      style={{
+                        width: col.set,
+                        ...(setNumberCue(index === currentSet).bold ? { fontFamily: fontFamily.bold } : null),
+                        textDecorationLine: setNumberCue(index === currentSet).underline ? "underline" : "none",
+                      }}
+                    >
+                      {index + 1}
+                    </Text>
+                    {showPreviousSet ? (
+                      <Text variant="caption" tone="muted" numberOfLines={1} style={{ flex: 1, fontSize: fontSize.small }}>
+                        {lastSetText(last[index], unit, exercise.loadType, jumpKg)}
                       </Text>
-                      {showPreviousSet ? (
-                        <Text variant="caption" tone="muted" numberOfLines={1} style={{ flex: 1, fontSize: fontSize.meta }}>
-                          {lastSetText(last[index], unit, exercise.loadType, jumpKg)}
-                        </Text>
-                      ) : null}
-                      {bodyweight ? null : (
-                        <View style={{ ...cellWidth(col.weight), minHeight: minTouch, flexDirection: "row" }}>
-                          <NumberField
-                            label={setFieldLabel(index + 1, "weight", unit)}
-                            keyboardType="decimal-pad"
-                            parse={parseWeight}
-                            value={weightFieldText(drafts, row, unit)}
-                            flat={index !== currentSet}
-                            onText={(t) => {
-                              // Saved exactly as typed, in the unit on screen: never converted or rounded.
-                              const w = parseWeight(t);
-                              if (w === undefined) return;
-                              setDrafts((d) => typeDraft(d, row.setId, t, unit));
-                              edit(index, { weight: w, unit });
-                            }}
-                          />
-                        </View>
-                      )}
-                      <View style={{ ...cellWidth(col.reps), minHeight: minTouch, flexDirection: "row" }}>
+                    ) : null}
+                    {bodyweight ? null : (
+                      <View style={{ ...cellWidth(col.weight), minHeight: minTouch, flexDirection: "row" }}>
                         <NumberField
-                          label={setFieldLabel(index + 1, "reps")}
-                          keyboardType="number-pad"
-                          parse={parseReps}
-                          value={String(row.reps)}
-                          flat={index !== currentSet}
+                          label={setFieldLabel(index + 1, "weight", unit)}
+                          keyboardType="decimal-pad"
+                          parse={parseWeight}
+                          value={weightFieldText(drafts, row, unit)}
+                          flat={row.done}
                           onText={(t) => {
-                            const r = parseReps(t);
-                            if (r !== undefined) edit(index, { reps: r });
+                            // Saved exactly as typed, in the unit on screen: never converted or rounded.
+                            const w = parseWeight(t);
+                            if (w === undefined) return;
+                            setDrafts((d) => typeDraft(d, row.setId, t, unit));
+                            edit(index, { weight: w, unit });
                           }}
                         />
                       </View>
-                      <Pressable
-                        accessibilityRole="checkbox"
-                        accessibilityLabel={setRowLabel({
-                          number: index + 1,
-                          weightText: bodyweight ? null : weightFieldText(drafts, row, unit),
-                          unit,
-                          reps: row.reps,
-                          done: row.done,
-                          current: index === currentSet,
-                        })}
-                        accessibilityHint={blocked ? "Enter a weight first" : undefined}
-                        accessibilityState={{ checked: row.done, disabled: blocked }}
-                        disabled={blocked}
-                        onPress={() => toggle(index)}
+                    )}
+                    <View style={{ ...cellWidth(col.reps), minHeight: minTouch, flexDirection: "row" }}>
+                      <NumberField
+                        label={setFieldLabel(index + 1, "reps")}
+                        keyboardType="number-pad"
+                        parse={parseReps}
+                        value={String(row.reps)}
+                        flat={row.done}
+                        onText={(t) => {
+                          const r = parseReps(t);
+                          if (r !== undefined) edit(index, { reps: r });
+                        }}
+                      />
+                    </View>
+                    <Pressable
+                      accessibilityRole="checkbox"
+                      accessibilityLabel={setRowLabel({
+                        number: index + 1,
+                        weightText: bodyweight ? null : weightFieldText(drafts, row, unit),
+                        unit,
+                        reps: row.reps,
+                        done: row.done,
+                        current: index === currentSet,
+                      })}
+                      accessibilityHint={blocked ? "Enter a weight first" : undefined}
+                      accessibilityState={{ checked: row.done, disabled: blocked }}
+                      disabled={blocked}
+                      onPress={() => toggle(index)}
+                      style={{ width: minTouch, height: minTouch, alignItems: "center", justifyContent: "center", opacity: blocked ? opacity.disabled : 1 }}
+                    >
+                      <View
                         style={{
-                          width: minTouch,
-                          height: minTouch,
+                          width: train.checkCircle,
+                          height: train.checkCircle,
                           borderRadius: radius.pill,
                           alignItems: "center",
                           justifyContent: "center",
                           backgroundColor: checkCue.fill === "accent" ? colors.accent : "transparent",
-                          borderWidth: checkCue.ring ? 1.5 : 0,
-                          borderColor: colors.line,
-                          opacity: blocked ? opacity.disabled : 1,
+                          borderWidth: checkCue.ring ? 2 : 0,
+                          borderColor: colors.lineStrong,
                         }}
                       >
                         <Ionicons name="checkmark" size={20} color={checkCue.tick === "onAccent" ? colors.onAccent : colors.iconFaint} />
-                      </Pressable>
-                    </View>
+                      </View>
+                    </Pressable>
                   </View>
                 );
               })}
@@ -585,7 +590,7 @@ export default function LiveWorkoutScreen() {
             <Text tone="muted">Workout not found.</Text>
           </View>
         ) : null}
-        {timer && rest ? (
+        {timer && rest && !fullRest ? (
           <RestPanel
             text={rest.text}
             fraction={rest.fraction}

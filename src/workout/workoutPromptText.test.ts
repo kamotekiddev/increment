@@ -10,7 +10,7 @@ describe("finishPrompt", () => {
       kind: "finish",
       title: "Finish this workout?",
       body: "3 sets aren't done. They will be dropped.",
-      confirm: "Finish workout",
+      confirm: "Finish",
       cancel: "Keep training",
     });
   });
@@ -53,8 +53,8 @@ describe("resumePromptText", () => {
     expect(resumePromptText("Push day A", "Pull day A")).toEqual({
       title: "Push day A is still in progress",
       body: "Only one workout can run at a time. Resume it, or discard it to start Pull day A.",
-      resume: "Resume Push day A",
-      discard: "Discard it and start Pull day A",
+      resume: "Resume",
+      discard: "Discard",
     });
   });
   it("falls back to a generic name when the routine is unknown", () => {
@@ -76,6 +76,6 @@ describe("discardWorkoutText", () => {
 
 describe("allDonePrompt", () => {
   it("offers Finish or Not yet", () => {
-    expect(allDonePrompt()).toMatchObject({ kind: "finish", confirm: "Finish workout", cancel: "Not yet" });
+    expect(allDonePrompt()).toMatchObject({ kind: "finish", confirm: "Finish", cancel: "Not yet" });
   });
 });

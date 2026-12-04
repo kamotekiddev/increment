@@ -78,24 +78,50 @@ function loadText(e: RestExercise, row: SetRow, unit: Unit): string | null {
   return `${weightIn({ value: row.weight, unit: row.unit }, unit)} ${unit}`;
 }
 
-/** The "Next up" line after a rest in exercise `exerciseIndex`. Null when nothing is open. */
-export function nextUp(exercises: RestExercise[], exerciseIndex: number, unit: Unit): string | null {
+/** What comes after a rest: the next open set of this exercise, else the first open set of the next open exercise. Null when nothing is open. */
+type UpNext =
+  | { kind: "set"; exercise: RestExercise; row: SetRow; setIndex: number }
+  | { kind: "exercise"; exercise: RestExercise; row: SetRow; exerciseIndex: number };
+
+function upNext(exercises: RestExercise[], exerciseIndex: number): UpNext | null {
   const current = exercises[exerciseIndex];
   if (current) {
-    const i = current.rows.findIndex((r) => !r.done);
-    if (i >= 0) {
-      const row = current.rows[i];
-      const load = loadText(current, row, unit);
-      return `Set ${i + 1} · ${load ? `${load} × ${row.reps}` : repsText(row.reps)}`;
-    }
+    const setIndex = current.rows.findIndex((r) => !r.done);
+    if (setIndex >= 0) return { kind: "set", exercise: current, row: current.rows[setIndex], setIndex };
   }
   const n = nextOpenExercise(exercises, exerciseIndex);
   if (n === null) return null;
   const next = exercises[n];
   const row = next.rows.find((r) => !r.done);
-  if (!row) return null;
-  const load = loadText(next, row, unit);
-  return load ? `${next.name} · ${load}` : next.name;
+  return row ? { kind: "exercise", exercise: next, row, exerciseIndex: n } : null;
+}
+
+/** The "Next up" line after a rest in exercise `exerciseIndex`. Null when nothing is open. */
+export function nextUp(exercises: RestExercise[], exerciseIndex: number, unit: Unit): string | null {
+  const up = upNext(exercises, exerciseIndex);
+  if (!up) return null;
+  const load = loadText(up.exercise, up.row, unit);
+  if (up.kind === "set") return `Set ${up.setIndex + 1} · ${load ? `${load} × ${up.row.reps}` : repsText(up.row.reps)}`;
+  return load ? `${up.exercise.name} · ${load}` : up.exercise.name;
+}
+
+/** The full-screen rest's "Up next" card: a small line, the exercise name and its load. Same choice as `nextUp`. */
+export interface NextUpCard {
+  /** "Up next · Set 3" while the exercise has open sets, otherwise "Up next · Exercise 2 of 5". */
+  kicker: string;
+  name: string;
+  /** "62.5 kg × 8" for the next set, "42.5 kg" for the next exercise, or the reps of a bodyweight one. */
+  value: string;
+}
+
+export function nextUpCard(exercises: RestExercise[], exerciseIndex: number, unit: Unit): NextUpCard | null {
+  const up = upNext(exercises, exerciseIndex);
+  if (!up) return null;
+  const load = loadText(up.exercise, up.row, unit);
+  if (up.kind === "set") {
+    return { kicker: `Up next · Set ${up.setIndex + 1}`, name: up.exercise.name, value: load ? `${load} × ${up.row.reps}` : repsText(up.row.reps) };
+  }
+  return { kicker: `Up next · Exercise ${up.exerciseIndex + 1} of ${exercises.length}`, name: up.exercise.name, value: load ?? repsText(up.row.reps) };
 }
 
 /** What happens when a rest ends: the timer is cleared, then optionally buzz and move the screen. */

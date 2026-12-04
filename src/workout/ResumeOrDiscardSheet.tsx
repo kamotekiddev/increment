@@ -1,5 +1,4 @@
-import { Button, PromptSheet } from "@/components";
-
+import { SheetButton, SheetLink, TrainSheet } from "./TrainSheet";
 import { resumePromptText } from "./workoutPromptText";
 
 export interface ResumeOrDiscardSheetProps {
@@ -12,21 +11,13 @@ export interface ResumeOrDiscardSheetProps {
   onDismiss: () => void;
 }
 
-/** Shown when Start finds a workout already in progress. */
-export function ResumeOrDiscardSheet({
-  visible,
-  runningName,
-  startingName,
-  onResume,
-  onDiscardAndStart,
-  onDismiss,
-}: ResumeOrDiscardSheetProps) {
+/** Shown when Start finds a workout already in progress: Resume it, or Discard it and start the new one. Tapping outside closes it. */
+export function ResumeOrDiscardSheet({ visible, runningName, startingName, onResume, onDiscardAndStart, onDismiss }: ResumeOrDiscardSheetProps) {
   const text = resumePromptText(runningName, startingName);
   return (
-    <PromptSheet visible={visible} onDismiss={onDismiss} icon="time-outline" title={text.title} body={text.body}>
-      <Button label={text.resume} large onPress={onResume} />
-      <Button label={text.discard} variant="dangerText" stretch onPress={onDiscardAndStart} />
-      <Button label="Cancel" variant="secondary" stretch onPress={onDismiss} />
-    </PromptSheet>
+    <TrainSheet visible={visible} onDismiss={onDismiss} title={text.title} body={text.body}>
+      <SheetButton label={text.resume} onPress={onResume} />
+      <SheetLink label={text.discard} danger onPress={onDiscardAndStart} />
+    </TrainSheet>
   );
 }
