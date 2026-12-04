@@ -1,7 +1,7 @@
 import { Pressable, View } from "react-native";
 
 import { Text } from "@/components";
-import { minTouch, opacity, radius, spacing, useColors } from "@/theme";
+import { fontFamily, fontSize, opacity, spacing, train, useColors } from "@/theme";
 
 import { barText, resumeBarLabel } from "./elapsedText";
 import type { InProgressWorkout } from "./inProgressQueries";
@@ -13,7 +13,7 @@ export interface InProgressBarProps {
   onPress: () => void;
 }
 
-/** The "Workout in progress" bar shown above the tab bar. Tapping it reopens the workout. */
+/** The "Workout in progress" bar: full width, on the light green accent tint so it is seen at once, sitting right above the tab bar. Tapping it reopens the workout. */
 export function InProgressBar({ workout, now, onPress }: InProgressBarProps) {
   const colors = useColors();
   return (
@@ -22,39 +22,30 @@ export function InProgressBar({ workout, now, onPress }: InProgressBarProps) {
       accessibilityLabel={resumeBarLabel(routineLabel(workout.routineName), workout.startedAt, now)}
       onPress={onPress}
       style={({ pressed }) => ({
-        minHeight: minTouch,
+        minHeight: train.inProgressBar,
         flexDirection: "row",
         alignItems: "center",
         gap: spacing.md,
         paddingVertical: spacing.sm,
-        paddingLeft: spacing.lg,
-        paddingRight: spacing.sm,
-        borderRadius: radius.pill,
-        backgroundColor: colors.ink,
+        paddingHorizontal: train.side,
+        backgroundColor: colors.accentTint,
+        borderTopWidth: 1,
+        borderTopColor: colors.accentTintLine,
         opacity: pressed ? opacity.pressed : 1,
       })}
     >
+      <View accessibilityElementsHidden importantForAccessibility="no" style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.accent }} />
       <View style={{ flex: 1 }}>
-        <Text variant="caption" tone="onAccent" style={{ opacity: opacity.pressed }}>
+        <Text tone="muted" style={{ fontFamily: fontFamily.medium, fontSize: fontSize.caption, lineHeight: 16 }}>
           Workout in progress
         </Text>
-        <Text variant="label" tone="onAccent" numberOfLines={1}>
+        <Text numberOfLines={1} style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.body, lineHeight: 20 }}>
           {barText(routineLabel(workout.routineName), workout.startedAt, now)}
         </Text>
       </View>
-      <View
-        style={{
-          minHeight: minTouch,
-          paddingHorizontal: spacing.xl,
-          justifyContent: "center",
-          borderRadius: radius.pill,
-          backgroundColor: colors.accent,
-        }}
-      >
-        <Text variant="label" tone="onAccent">
-          Resume
-        </Text>
-      </View>
+      <Text tone="accent" style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.body }}>
+        Resume
+      </Text>
     </Pressable>
   );
 }
