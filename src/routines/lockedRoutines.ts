@@ -23,6 +23,11 @@ export function useLockedRoutineIds(routines: readonly { id: number }[] | undefi
   }, [isPro, routines]);
 }
 
+/** Non-React: whether the lifter has Pro right now, read from the store, for a moment of action (Save, Create). */
+export function isProNow(): boolean {
+  return proStore.getState().isPro;
+}
+
 /** Non-React: the Locked ids for these routine ids, with Pro read from the store right now. */
 export function lockedIdsNow(routineIds: readonly number[]): ReadonlySet<number> {
   return new Set(lockedRoutineIds(routineIds, proStore.getState().isPro));
