@@ -1,38 +1,41 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { View } from "react-native";
 
-import { Button, RoundButton, ScreenHeader } from "@/components";
 import { db } from "@/db/client";
 import { defaultRule, type OverloadRule } from "@/engine";
 import { createdPick, newExerciseParams } from "@/library/createFlow";
-import { ExerciseBrowser } from "@/library/ExerciseBrowser";
 import { exerciseMeta } from "@/library/exerciseMeta";
 import { useExercises, type LibraryExercise } from "@/library/exerciseQueries";
-import { BOTTOM_ACTION_CLEARANCE, BottomAction } from "@/routines/BottomAction";
+import { ExercisePicker } from "@/routines/ExercisePicker";
 import { ExerciseSetupSheet } from "@/routines/ExerciseSetupSheet";
-import { addRoutineExercise, loadRoutineExercises } from "@/routines/routineQueries";
+import { PageTitle, PinnedAction, TopBar, TopIcon } from "@/routines/RoutineChrome";
+import { addToDraft, removeExerciseFromDraft } from "@/routines/routineDraft";
+import { useRoutineDraft } from "@/routines/routineDraftStore";
 import { newExerciseSetup, type ExerciseSetup } from "@/routines/routineSetup";
 import { useDefaultRest } from "@/settings";
-import { spacing, useColors } from "@/theme";
+import { routinePage, useColors } from "@/theme";
 import type { Jumps } from "@/units";
 import { pastExercises } from "@/workout/workoutQueries";
 
+/** Add exercises: every pick or removal goes to the routine draft, which Save (or Create routine) writes. `routineId` is 0 for a routine not created yet. */
 export default function AddExercisesScreen() {
   const colors = useColors();
   const { routineId: param, created } = useLocalSearchParams<{ routineId: string; created?: string }>();
   const routineId = Number(param);
   const exercises = useExercises();
   const { defaultRestS } = useDefaultRest();
-  const [addedIds, setAddedIds] = useState<ReadonlySet<number>>(new Set());
+  const draft = useRoutineDraft((s) => s.draft);
+  const change = useRoutineDraft((s) => s.change);
   const [picked, setPicked] = useState<LibraryExercise | null>(null);
   const [open, setOpen] = useState(false);
-  const [adding, setAdding] = useState(false);
-  const addingRef = useRef(false);
 
+  // No draft (the app was restored straight onto this screen): nothing to add to.
   useEffect(() => {
-    loadRoutineExercises(routineId).then((rows) => setAddedIds(new Set(rows.map((r) => r.exerciseId))));
-  }, [routineId]);
+    if (!useRoutineDraft.getState().draft) router.back();
+  }, []);
+
+  const addedIds = useMemo(() => new Set(draft?.exercises.map((e) => e.exerciseId) ?? []), [draft]);
 
   // Back from New exercise with the saved exercise: pick it and open its setup, once its row has loaded.
   const createdExercise = useMemo(() => createdPick(exercises, created), [exercises, created]);
@@ -48,50 +51,38 @@ export default function AddExercisesScreen() {
 
   const rule = useMemo(() => defaultRule(picked?.loadType ?? "weighted"), [picked]);
   // Finished workouts of this exercise in this routine (one removed and added back), for the rule panel's preview.
-  const past = useMemo(() => (picked ? pastExercises(db, routineId, picked.id) : []), [picked, routineId]);
+  const past = useMemo(() => (picked && routineId > 0 ? pastExercises(db, routineId, picked.id) : []), [picked, routineId]);
 
   function onSubmit(setup: ExerciseSetup, jumps: Partial<Jumps>, saved?: OverloadRule) {
-    // The ref blocks a second tap before state has re-rendered.
-    if (!picked || addingRef.current) return;
-    addingRef.current = true;
-    setAdding(true);
-    try {
-      // False means the exercise was already in the routine; it is marked added either way.
-      addRoutineExercise(routineId, picked.id, picked.loadType, setup, jumps, saved ?? rule);
-      setAddedIds((prev) => new Set(prev).add(picked.id));
-      setOpen(false);
-    } finally {
-      addingRef.current = false;
-      setAdding(false);
-    }
+    if (!picked) return;
+    const { id, name, muscles, equipment, loadType } = picked;
+    change((d) => addToDraft(d, { exerciseId: id, name, muscles, equipment, loadType }, setup, jumps, saved ?? rule));
+    setOpen(false);
   }
 
+  const count = draft?.exercises.length ?? 0;
   return (
     <>
       <Stack.Screen options={{ headerShown: false }} />
       <View style={{ flex: 1, backgroundColor: colors.bg }}>
-        <ScreenHeader
-          left={<RoundButton icon="chevron-back" label="Back" onPress={() => router.back()} />}
-          title="Add exercises"
-        />
-        <View style={{ flex: 1, paddingTop: spacing.md }}>
-          <ExerciseBrowser
-            picker
-            bottomInset={BOTTOM_ACTION_CLEARANCE}
+        <TopBar left={<TopIcon icon="chevron-back" label="Back" onPress={() => router.back()} />} />
+        <View style={{ marginHorizontal: 0 }}>
+          <PageTitle>Add exercises</PageTitle>
+        </View>
+        <View style={{ flex: 1 }}>
+          <ExercisePicker
             exercises={exercises}
-            disabledIds={addedIds}
-            onCreate={(name) =>
-              router.push({ pathname: "/exercise/new", params: newExerciseParams(name, routineId) })
-            }
-            onSelect={(exercise) => {
+            addedIds={addedIds}
+            onAdd={(exercise) => {
               setPicked(exercise);
               setOpen(true);
             }}
+            onRemove={(exercise) => change((d) => removeExerciseFromDraft(d, exercise.id))}
+            onCreate={(search) => router.push({ pathname: "/exercise/new", params: newExerciseParams(search, routineId) })}
+            bottomInset={routinePage.pinnedClearance}
           />
         </View>
-        <BottomAction>
-          <Button label="Done" large onPress={() => router.back()} />
-        </BottomAction>
+        <PinnedAction label={count > 0 ? `Done · ${count} added` : "Done"} onPress={() => router.back()} />
       </View>
       <ExerciseSetupSheet
         visible={open}
@@ -102,7 +93,6 @@ export default function AddExercisesScreen() {
         loadType={picked?.loadType ?? "weighted"}
         past={past}
         primaryLabel="Add to routine"
-        busy={adding}
         onSubmit={onSubmit}
         onDismiss={() => setOpen(false)}
       />
