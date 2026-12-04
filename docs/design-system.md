@@ -6,7 +6,7 @@ The full system lives at https://claude.ai/artifact/2eEe2GhySr9xx6LqTbmGhs. This
 - **Neutral base, green accent.** White cards on a warm off-white. Near-black is used for text only, never for big blocks.
 - **One loud block per screen.** At most one accent-filled area, usually the main action.
 - **Progress uses the accent tint.** Records, targets and increases appear as accent-tint pills.
-- Minimal and modern: 12 pt-corner buttons, a floating tab bar, and bottom sheets over a dimmed backdrop.
+- Minimal and modern: 12 pt-corner buttons, a full-width tab bar, and bottom sheets over a dimmed backdrop.
 
 ## Color (light theme)
 | Token | Hex | Use |
@@ -22,8 +22,8 @@ The full system lives at https://claude.ai/artifact/2eEe2GhySr9xx6LqTbmGhs. This
 | accent | `#157A3B` | Actions, active tab, progress |
 | accent-tint | `#E8F5EC` | Progress pills, highlights (alias: `pr`) |
 | accent-tint-line | `#D3EBDB` | A divider on the accent tint (the Paywall table's Pro column) |
-| accent-layer-1 | `#73AF89` | Second card in the Today deck, under the top card |
-| accent-layer-2 | `#B9D7C4` | Third card in the Today deck |
+| accent-layer-1 | `#73AF89` | Second bar of the Exercise detail hero (the Today deck no longer uses it) |
+| accent-layer-2 | `#B9D7C4` | Third bar of the Exercise detail hero |
 | danger | `#C62828` | Destructive actions |
 | danger-tint | `#FDECEC` | Icon circle on the delete and remove sheets |
 | line-strong | `#C9C9CC` | Dashed outline of an empty state |
@@ -49,8 +49,8 @@ Line heights that a component sets itself come from `lineHeight` in `src/theme` 
 - **Round button**: 48 pt white circle with an icon (back, close, more); accent-filled for add.
 - **Set row**: set number, previous set, weight, reps and a done check. The overload target appears in `ink-muted` so it's visible at a glance.
 - **Overload badge**: describes a routine exercise's overload rule.
-- **Routine hero card** (Today): an accent card with a caption, the Routine name in large type, the exercise count and a white Start pill. With two or more Routines the cards form a deck: lighter layers peek out below, dragging the top card tilts it and reveals the next card's content, and releasing past the swipe distance sends it to the back. Done and In progress cards are white.
-- **Tab bar**: a floating white pill; the active tab is an accent pill. Tabs: Today, Routines, Library, Progress.
+- **Routine hero card** (Today): a 12 pt accent card with the Routine name in large type, "N exercises · 1 of 2" and a white Start pill. With two or more Routines the cards sit side by side in a carousel: the next card peeks in from the right and a swipe snaps to it. Done and In progress cards are white. Train screens use `radius.panel` (12) and `train.*` sizes; the older `radius.card` is for screens not yet redrawn.
+- **Tab bar**: a full-width white bar with a 1 pt top line, each tab an icon over its label (22 pt icon, 11 pt label); the active tab is accent, the others muted. Tabs: Today, Library, Routines, Progress, Settings. The in-progress bar sits just above it.
 - **Bottom sheet**: `bg` colour (not white), with rounded top corners, over a dimmed backdrop. Used for pop-ups, confirmations and pickers. Its React Native content sits in an `RNHostView` (never a `Host`) inside the native sheet.
 - **Routine screens**: in-page headers with round buttons instead of the native header, white cards on `bg`, and the main action fixed at the bottom. Sizes come from `size` in `src/theme`.
 - **Settings rows and the Default rest − / +**: sizes come from `size` too (`size.settingsRow`, `size.stepper`, `size.stepperValue`); the 36 pt − / + reach 44 pt with hitSlop.
@@ -68,7 +68,7 @@ Feature 5 (spec `.scratch/phase-4/accessibility/spec.md`) applies these rules to
 - **Targets.** At least `minTouch` (44 pt). A control drawn smaller reaches it with a hit area (`hitSlop`), not by growing the design.
 - **Large text.** Text keeps scaling with the phone's setting; nothing is capped. Buttons, rows, fields and tabs use `minHeight`, never a fixed height, and names wrap instead of cutting to one line. A pinned footer's space is the larger of the designed value and its measured height. Layout that must change at large sizes reads `isLargeText` (font scale 1.3 and up, `src/theme/largeText.ts`), and `BottomSheet` content scrolls past `sheetMaxHeightFraction` (90%) of the screen height.
 - **Spoken labels** that include data come from pure, tested builders (set row, Rest timer, Offer, routine and plan rows, days, exercise rows); a screen only passes data to them. Each choice announces its role and selected state, and each screen title is a header.
-- **Reduce motion** is read live by `useReduceMotion` (`src/a11y/useReduceMotion.ts`). With it on, the Today deck snaps back, the Rest ring steps instead of animating, and Android screen transitions are switched off.
+- **Reduce motion** is read live by `useReduceMotion` (`src/a11y/useReduceMotion.ts`). With it on, the Today carousel scrolls without animation on the screen-reader action, the Rest ring steps instead of animating, and Android screen transitions are switched off.
 - **No state by colour alone.** A second cue is always drawn (rules in `src/a11y/stateCues.ts`): a done set is a solid accent circle with a white tick, the current set number is bold and underlined, a selected day label is underlined, and a finished day in the week strip has a tick.
 
 ## Logo and app icon
