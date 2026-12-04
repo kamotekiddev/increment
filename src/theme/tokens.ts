@@ -118,9 +118,8 @@ export const size = {
   switchTrackHeight: 31,
   switchThumb: 27,
   switchInset: 2,
-  /** The lock glyph on a Locked routine's row, and the lock and chevron of the Routines tab's "N routines locked." card. */
+  /** The lock glyph in a Locked routine's tile. */
   lockGlyph: 14,
-  counterGlyph: 18,
 } as const;
 
 /** A note row inside a Settings card (the Reminders days note, the notifications-off note). */
@@ -133,8 +132,34 @@ export const noteRow = {
   rowGap: 10,
 } as const;
 
-/** The Routines tab's counter card ("N of 3 free routines used", "N routines locked."): its side padding. */
-export const counterCard = { paddingX: 14 } as const;
+/** The Routines tab's 2-column tile grid: gap between tiles, tile padding and least height, and the name's size and line. */
+export const routineTile = { gap: 10, padding: 16, minHeight: 150, nameSize: 19, nameLine: 24, dot: 7 } as const;
+
+/** The redrawn routine screens (View, Edit, New, Add exercises, Reorder): side margin, top bar, title and grouped card, in points. */
+export const routinePage = {
+  side: 16,
+  topBar: 44,
+  titleSize: 32,
+  titleLine: 38,
+  /** The grouped white card's corner and a row inside it: least height, and the setup rows' height. */
+  cardRadius: 12,
+  rowMin: 64,
+  /** A day button in "Repeat on": height, corner and the gap between buttons. */
+  dayHeight: 44,
+  dayRadius: 8,
+  dayGap: 4,
+  /** A pinned bottom button's distance from the bottom edge. */
+  pinnedBottom: 28,
+  /** Space a scroll view leaves under a pinned button. */
+  pinnedClearance: 112,
+  /** A drag handle's row height in Reorder. */
+  reorderRow: 68,
+  /** The picker: search box height, the round add button, and the Pro tag's text. */
+  searchHeight: 46,
+  addButton: 34,
+  tagText: 11,
+  tagLine: 14,
+} as const;
 
 /** Border widths. */
 export const borderWidth = { outline: 2 } as const;

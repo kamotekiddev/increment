@@ -9,12 +9,12 @@ describe("routineListState", () => {
 
   it("shows the locked card, with the count, when 4 routines are free", () => {
     const s = routineListState([1, 2, 3, 4], false);
-    expect(s.card).toEqual({ kind: "locked", strong: "1 routine locked.", rest: "Unlock Pro to use them again." });
+    expect(s.card).toEqual({ kind: "locked", strong: "1 routine locked", rest: "Unlock Pro" });
     expect([...s.lockedIds]).toEqual([4]);
   });
 
   it("pluralises the locked count", () => {
-    expect(routineListState([1, 2, 3, 4, 5], false).card).toMatchObject({ strong: "2 routines locked." });
+    expect(routineListState([1, 2, 3, 4, 5], false).card).toMatchObject({ strong: "2 routines locked" });
   });
 
   it("locks by lowest id, not by list position", () => {

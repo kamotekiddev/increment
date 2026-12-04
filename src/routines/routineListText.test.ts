@@ -1,37 +1,20 @@
-import { routineCounter, routineCounterParts, routinePreview, routineRowLabel, routineSubtitle } from "./routineListText";
+import { routineCounter, routineCounterParts, routineRowLabel, routineTileDays, routineTileExercises } from "./routineListText";
 
-describe("routineSubtitle", () => {
-  it("joins days and the exercise count", () => {
-    expect(routineSubtitle(0b0001001, 5)).toBe("Mon · Thu · 5 exercises");
+describe("routineTileDays", () => {
+  it("joins the set days with commas, Sunday first", () => {
+    expect(routineTileDays(0b0001001)).toBe("Mon, Thu");
+    expect(routineTileDays(0b1000001)).toBe("Sun, Mon");
   });
-
-  it("uses the singular for one exercise", () => {
-    expect(routineSubtitle(0b0000001, 1)).toBe("Mon · 1 exercise");
-  });
-
-  it("reads No days and No exercises yet when both are empty", () => {
-    expect(routineSubtitle(0, 0)).toBe("No days · No exercises yet");
-  });
-
-  it("mixes days with no exercises, and no days with exercises", () => {
-    expect(routineSubtitle(0b0000010, 0)).toBe("Tue · No exercises yet");
-    expect(routineSubtitle(0, 3)).toBe("No days · 3 exercises");
+  it("reads No days when none is set", () => {
+    expect(routineTileDays(0)).toBe("No days");
   });
 });
 
-describe("routinePreview", () => {
-  it("says there are no exercises yet", () => {
-    expect(routinePreview([], 0)).toBe("No exercises yet");
-  });
-
-  it("lists up to three names, joining the last with and", () => {
-    expect(routinePreview(["Bench"], 1)).toBe("Bench");
-    expect(routinePreview(["Bench", "Row"], 2)).toBe("Bench and Row");
-    expect(routinePreview(["Bench", "Row", "Curl"], 3)).toBe("Bench, Row and Curl");
-  });
-
-  it("counts the rest after three names", () => {
-    expect(routinePreview(["Bench", "Row", "Curl"], 5)).toBe("Bench, Row, Curl and 2 more");
+describe("routineTileExercises", () => {
+  it("counts exercises, singular for one, and says when there are none", () => {
+    expect(routineTileExercises(5)).toBe("5 exercises");
+    expect(routineTileExercises(1)).toBe("1 exercise");
+    expect(routineTileExercises(0)).toBe("No exercises yet");
   });
 });
 
@@ -69,6 +52,9 @@ describe("routineRowLabel", () => {
   it("handles no days, no exercises and one exercise", () => {
     expect(routineRowLabel("Push", 0, 0, false)).toBe("Push, No days, No exercises yet");
     expect(routineRowLabel("Push", 0b1000000, 1, false)).toBe("Push, Sunday, 1 exercise");
+  });
+  it("says when its workout is in progress", () => {
+    expect(routineRowLabel("Push", 0b0000001, 5, false, true)).toBe("Push, Monday, 5 exercises, workout in progress");
   });
   it("lists three days with commas and says locked", () => {
     expect(routineRowLabel("Legs", 0b0010101, 4, true)).toBe("Legs, Monday, Wednesday and Friday, 4 exercises, locked, Pro");
