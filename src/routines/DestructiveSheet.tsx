@@ -33,6 +33,11 @@ export function DestructiveSheet({ visible, title, body, confirmLabel, warning, 
           <Text tone="muted" style={{ fontSize: fontSize.body, lineHeight: 22 }}>
             {body}
           </Text>
+          {warning ? (
+            <Text accessibilityRole="alert" style={{ color: colors.danger, fontSize: fontSize.label, lineHeight: 21 }}>
+              {warning}
+            </Text>
+          ) : null}
         </View>
         <View style={{ gap: spacing.xs }}>
           <Button label={confirmLabel} variant="danger" large disabled={confirmDisabled} onPress={onConfirm} />

@@ -2,24 +2,21 @@ import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useMemo, useRef, useState } from "react";
 import { ScrollView, View } from "react-native";
 
-import { Button, Pill, RoundButton, ScreenHeader, Text } from "@/components";
+import { Text } from "@/components";
 import { db } from "@/db/client";
-import { ChoiceChips } from "@/library/ChoiceChips";
 import { canSubmit, draftFromExercise, newExerciseRow, type ExerciseDraft } from "@/library/customExerciseDraft";
-import { BODYWEIGHT_LOCKED_NOTE, EQUIPMENT_CHOICES, lockedEquipment } from "@/library/customExerciseEquipment";
+import { BODYWEIGHT_LOCKED_NOTE, lockedEquipment } from "@/library/customExerciseEquipment";
 import { exerciseNameMessage, validateExerciseName } from "@/library/customExerciseName";
 import { exerciseNameRefs, isExerciseUsed, updateCustomExercise } from "@/library/customExerciseQueries";
 import { DeleteExerciseSheet } from "@/library/DeleteExerciseSheet";
 import { deleteCustomExercise, exerciseDeleteInfo, type ExerciseDeleteInfo } from "@/library/deleteCustomExercise";
 import { useExercise, type Exercise } from "@/library/exerciseQueries";
-import { MUSCLE_GROUPS, type MuscleGroup } from "@/library/muscleGroups";
 import { StepsField } from "@/library/StepsField";
 import { useSaveButtonKind } from "@/library/useSaveButtonKind";
-import { BOTTOM_ACTION_CLEARANCE, BottomAction } from "@/routines/BottomAction";
-import { NameField } from "@/routines/NameField";
-import { fontSize, spacing, useColors } from "@/theme";
-
-const MUSCLE_CHOICES = MUSCLE_GROUPS.map((group) => ({ label: group, value: group }));
+import { ExerciseFormCard, FormTitle } from "@/library/ExerciseFormCard";
+import { PAYWALL_PATH } from "@/pro/proRoutes";
+import { PinnedAction, TopBar, TopIcon } from "@/routines/RoutineChrome";
+import { routinePage, spacing, useColors } from "@/theme";
 
 /** Edit exercise: a custom exercise's fields, filled in. Not found, or a library exercise, shows a plain message. */
 export default function EditExerciseScreen() {
@@ -31,10 +28,7 @@ export default function EditExerciseScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Stack.Screen options={{ headerShown: false }} />
-      <ScreenHeader
-        left={<RoundButton icon="close" label="Cancel" onPress={() => router.back()} />}
-        title="Edit exercise"
-      />
+      <TopBar left={<TopIcon icon="close" label="Cancel" onPress={() => router.back()} />} />
       {exercise === undefined ? null : (
         <Text tone="muted" style={{ padding: spacing.xl }}>
           {exercise === null ? "Exercise not found." : "Only exercises you made can be edited."}
@@ -107,48 +101,32 @@ function EditExerciseForm({ exercise }: { exercise: Exercise }) {
     <>
       <Stack.Screen options={{ headerShown: false }} />
       <View style={{ flex: 1, backgroundColor: colors.bg }}>
-        <ScreenHeader
-          left={<RoundButton icon="close" label="Cancel" onPress={() => router.back()} />}
-          title="Edit exercise"
-          right={<Pill label="Custom" tone="plain" />}
+        <TopBar
+          left={<TopIcon icon="close" label="Cancel" onPress={() => router.back()} />}
+          right={<TopIcon icon="ellipsis-horizontal" label="Delete exercise" onPress={openDeleteSheet} />}
         />
         <ScrollView
-          contentContainerStyle={{ padding: spacing.xl, gap: spacing.lg, paddingBottom: BOTTOM_ACTION_CLEARANCE + spacing.xl }}
+          contentContainerStyle={{ paddingHorizontal: routinePage.side, paddingBottom: routinePage.pinnedClearance }}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
         >
-          <NameField
-            value={draft.name}
-            onChangeText={(name) => setDraft({ ...draft, name })}
-            placeholder="e.g. Landmine press"
-            error={nameError}
-            inputSize={fontSize.lead}
-            accessibilityLabel="Exercise name"
-          />
-          <ChoiceChips
-            label="Main muscle"
-            options={MUSCLE_CHOICES}
-            value={draft.group}
-            onChange={(group: MuscleGroup) => setDraft({ ...draft, group })}
-          />
-          <ChoiceChips
-            label="Equipment"
-            options={EQUIPMENT_CHOICES}
-            value={draft.equipment}
-            onChange={(equipment) => setDraft({ ...draft, equipment })}
-            disabledValues={locked}
-            note={locked.length > 0 ? BODYWEIGHT_LOCKED_NOTE : undefined}
-          />
-          <StepsField steps={draft.steps} onChange={(steps) => setDraft({ ...draft, steps })} />
-          <Button label="Delete exercise" icon="trash-outline" variant="dangerText" stretch onPress={openDeleteSheet} />
+          <FormTitle title="Edit exercise" tag="Custom" tone="progress" />
+          <View style={{ marginTop: 18, gap: 18 }}>
+            <ExerciseFormCard
+              draft={draft}
+              onChange={setDraft}
+              nameError={nameError}
+              lockedEquipment={locked}
+              equipmentNote={locked.length > 0 ? BODYWEIGHT_LOCKED_NOTE : undefined}
+            />
+            <StepsField steps={draft.steps} onChange={(steps) => setDraft({ ...draft, steps })} />
+          </View>
         </ScrollView>
-        <BottomAction>
-          {button === "save" ? (
-            <Button label="Save changes" large disabled={!ready || saving} onPress={save} />
-          ) : (
-            <Button label="Unlock Pro" icon="lock-closed" large onPress={() => router.push("/paywall")} />
-          )}
-        </BottomAction>
+        {button === "save" ? (
+          <PinnedAction label="Save changes" disabled={!ready || saving} onPress={save} />
+        ) : (
+          <PinnedAction label="Unlock Pro" icon="lock-closed" onPress={() => router.push(PAYWALL_PATH)} />
+        )}
       </View>
       <DeleteExerciseSheet
         visible={deleteInfo !== null}

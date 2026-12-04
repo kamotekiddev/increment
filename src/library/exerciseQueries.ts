@@ -5,6 +5,8 @@ import { useCallback, useState } from "react";
 import { db } from "@/db/client";
 import { exercises, routineExercises } from "@/db/schema";
 
+import type { PickedExercise } from "@/routines/routineDraft";
+
 import type { ExerciseSummary } from "./filterExercises";
 
 export type Exercise = typeof exercises.$inferSelect;
@@ -83,4 +85,16 @@ export function useExercise(id: number): Exercise | null | undefined {
   );
 
   return exercise;
+}
+
+/** The ids of the routines that hold this exercise, read when the "Add to routine" sheet opens. */
+export function routineIdsWith(exerciseId: number): Set<number> {
+  const rows = db.select({ routineId: routineExercises.routineId }).from(routineExercises).where(eq(routineExercises.exerciseId, exerciseId)).all();
+  return new Set(rows.map((r) => r.routineId));
+}
+
+/** One exercise as a routine takes it (name, muscles, equipment, load type), or null for an unknown id. */
+export function loadPicked(exerciseId: number): PickedExercise | null {
+  const row = db.select().from(exercises).where(eq(exercises.id, exerciseId)).get();
+  return row ? { exerciseId: row.id, name: row.name, muscles: row.muscles, equipment: row.equipment, loadType: row.loadType } : null;
 }

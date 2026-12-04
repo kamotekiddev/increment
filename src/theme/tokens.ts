@@ -42,7 +42,7 @@ export const spacing = {
   xxl: 32,
 } as const;
 
-export const radius = { button: 12, panel: 12, sm: 10, md: 16, lg: 24, tile: 14, tileLg: 16, inset: 20, row: 22, card: 26, hero: 30, pill: 999 } as const;
+export const radius = { button: 12, panel: 12, sm: 10, md: 16, lg: 24, tile: 14, inset: 20, row: 22, card: 26, hero: 30, pill: 999 } as const;
 
 /** Sora weights. Names match what useFonts registers. */
 export const fontFamily = {
@@ -94,11 +94,7 @@ export const size = {
   heroIcon: 32,
   bannerCircle: 44,
   smallTile: 32,
-  libraryRow: 70,
-  tileLg: 46,
   chip: 40,
-  search: 54,
-  searchCompact: 50,
   emptyIcon: 60,
   hero: 190,
   stepNumber: 26,
@@ -159,6 +155,21 @@ export const routinePage = {
   addButton: 34,
   tagText: 11,
   tagLine: 14,
+} as const;
+
+/** The Library screens: the 30 pt title of Exercise detail and New/Edit exercise, the stats figures, and the form's chips. */
+export const libraryPage = {
+  titleSize: 30,
+  titleLine: 36,
+  statSize: 19,
+  statLine: 24,
+  chipHeight: 36,
+  /** The Library's solid Create button: its height, and the Pro pill's text inside it. */
+  createHeight: 34,
+  createTag: 10,
+  createTagLine: 12,
+  /** The no-match card's title line. */
+  emptyTitleLine: 26,
 } as const;
 
 /** Border widths. */

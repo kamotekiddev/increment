@@ -22,7 +22,8 @@ export function DeleteExerciseSheet({ visible, name, info, onConfirm, onDismiss 
       title={text.title}
       body={text.body}
       warning={text.warning}
-      confirmLabel="Delete exercise"
+      confirmLabel="Delete"
+      plain
       confirmDisabled={text.blocked}
       onConfirm={onConfirm}
       onDismiss={onDismiss}

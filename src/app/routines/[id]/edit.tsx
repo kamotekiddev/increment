@@ -1,6 +1,6 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router, Stack, useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ScrollView, View } from "react-native";
 
 import { Text } from "@/components";
@@ -15,7 +15,7 @@ import { LOCKED_ROUTINE_NOTE, WORKOUT_NOTE } from "@/routines/lockedRoutineText"
 import { isProNow, useLockedRoutineIds } from "@/routines/lockedRoutines";
 import { RemoveExerciseSheet } from "@/routines/RemoveExerciseSheet";
 import { PageTitle, PinnedAction, SectionHeader, TextLink, TopBar, TopIcon } from "@/routines/RoutineChrome";
-import { draftFromSaved, removeFromDraft, renameDraft, toggleDraftDay, updateInDraft, type DraftExercise } from "@/routines/routineDraft";
+import { addToDraft, draftFromSaved, hasExercise, removeFromDraft, renameDraft, toggleDraftDay, updateInDraft, type DraftExercise } from "@/routines/routineDraft";
 import { useRoutineDraft } from "@/routines/routineDraftStore";
 import { RoutineExerciseCard } from "@/routines/RoutineExerciseCard";
 import { RoutineFormCard } from "@/routines/RoutineFormCard";
@@ -29,7 +29,10 @@ import {
   saveRoutineDraft,
   useRoutines,
 } from "@/routines/routineQueries";
-import type { ExerciseSetup } from "@/routines/routineSetup";
+import { newExerciseSetup, type ExerciseSetup } from "@/routines/routineSetup";
+import { defaultRule } from "@/engine";
+import { loadPicked } from "@/library/exerciseQueries";
+import { useDefaultRest } from "@/settings";
 import { fontSize, lineHeight, routinePage, spacing, useColors } from "@/theme";
 import type { OverloadRule } from "@/engine";
 import type { Jumps } from "@/units";
@@ -44,7 +47,7 @@ import { pastExercises } from "@/workout/workoutQueries";
  */
 export default function EditRoutineScreen() {
   const colors = useColors();
-  const { id: idParam } = useLocalSearchParams<{ id: string }>();
+  const { id: idParam, add } = useLocalSearchParams<{ id: string; add?: string }>();
   const id = Number(idParam);
 
   const draft = useRoutineDraft((s) => s.draft);
@@ -57,6 +60,9 @@ export default function EditRoutineScreen() {
   const [deleting, setDeleting] = useState(false);
   const [workoutCount, setWorkoutCount] = useState(0);
   const [savedName, setSavedName] = useState("");
+  // The exercise "Add to routine" put in the draft: closing its setup sheet without saving takes it out again.
+  const seededKey = useRef<string | null>(null);
+  const { defaultRestS } = useDefaultRest();
 
   const inProgress = useInProgressOnFocus();
   const blockedByWorkout = isBlockedByWorkout(inProgress, id);
@@ -72,15 +78,35 @@ export default function EditRoutineScreen() {
       if (!live) return;
       if (!routine) return setMissing(true);
       setSavedName(routine.name);
-      useRoutineDraft.getState().begin(draftFromSaved(routine, rows));
+      let seeded = draftFromSaved(routine, rows);
+      // Opened by "Add to routine" on Exercise detail: the exercise joins the draft with the default setup, and its setup sheet opens.
+      const picked = add ? loadPicked(Number(add)) : null;
+      if (picked && !hasExercise(seeded, picked.exerciseId)) {
+        seeded = addToDraft(seeded, picked, newExerciseSetup(defaultRestS), {}, defaultRule(picked.loadType));
+        seededKey.current = seeded.exercises[seeded.exercises.length - 1].key;
+        setEditingKey(seededKey.current);
+      }
+      useRoutineDraft.getState().begin(seeded);
     });
     return () => {
       live = false;
       useRoutineDraft.getState().clear();
     };
+    // Read once when the screen opens: the draft is seeded from what is saved (and the picked exercise), not re-seeded.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
-  const editing = draft?.exercises.find((e) => e.key === editingKey) ?? null;
+  // Read-only (locked, or its workout started since Add to routine opened this) never opens the setup sheet.
+  // Opened by "Add to routine", but the routine turned out Locked or in a workout: the seeded exercise goes out again.
+  useEffect(() => {
+    if (draft && seededKey.current && (blockedByWorkout || locked)) {
+      const key = seededKey.current;
+      seededKey.current = null;
+      useRoutineDraft.getState().change((d) => removeFromDraft(d, key));
+    }
+  }, [draft, blockedByWorkout, locked]);
+
+  const editing = readOnly ? null : (draft?.exercises.find((e) => e.key === editingKey) ?? null);
   const editingPast = useMemo(() => (editing ? pastExercises(db, id, editing.exerciseId) : []), [editing, id]);
 
   async function save() {
@@ -104,6 +130,7 @@ export default function EditRoutineScreen() {
   function saveExercise(setup: ExerciseSetup, jumps: Partial<Jumps>, rule?: OverloadRule) {
     if (!editing) return;
     change((d) => updateInDraft(d, editing.key, setup, jumps, rule));
+    if (seededKey.current === editing.key) seededKey.current = null;
     setEditingKey(null);
   }
 
@@ -144,7 +171,7 @@ export default function EditRoutineScreen() {
               <TopIcon icon="close" label="Cancel" onPress={() => router.back()} />
             )
           }
-          right={!readOnly && draft ? <TopIcon icon="ellipsis-horizontal" label="More options" onPress={() => void openDelete()} /> : undefined}
+          right={!readOnly && draft ? <TopIcon icon="ellipsis-horizontal" label="Delete routine" onPress={() => void openDelete()} /> : undefined}
         />
         {draft ? (
           <ScrollView
@@ -224,7 +251,13 @@ export default function EditRoutineScreen() {
             past={editingPast}
             primaryLabel="Save"
             onSubmit={saveExercise}
-            onDismiss={() => setEditingKey(null)}
+            onDismiss={() => {
+              if (seededKey.current === editing.key) {
+                change((d) => removeFromDraft(d, editing.key));
+                seededKey.current = null;
+              }
+              setEditingKey(null);
+            }}
             onRemove={() => setConfirmingRemove(true)}
           />
           <RemoveExerciseSheet
@@ -254,7 +287,7 @@ function ReorderLink() {
 function AddLink({ onPress }: { onPress: () => void }) {
   return (
     <View style={{ alignSelf: "flex-start", marginTop: spacing.xs, paddingHorizontal: 2 }}>
-      <TextLink label="+ Add exercise" size={fontSize.label} onPress={onPress} />
+      <TextLink label="+ Add exercise" accessibilityLabel="Add exercise" size={fontSize.label} onPress={onPress} />
     </View>
   );
 }
