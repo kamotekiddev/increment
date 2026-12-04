@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Pressable, View, type LayoutChangeEvent } from "react-native";
+import { Pressable, ScrollView, View, type LayoutChangeEvent } from "react-native";
 import Animated, { Easing, useAnimatedProps, useSharedValue, withSequence, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle } from "react-native-svg";
@@ -191,7 +191,12 @@ export function RestScreenBody({ nextUp, onShowSets, ...rest }: RestProps & { ne
   const insets = useSafeAreaInsets();
   return (
     <View style={{ flex: 1, paddingHorizontal: train.side, paddingBottom: Math.max(insets.bottom, spacing.xl + spacing.sm) }}>
-      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: spacing.xl }}>
+      {/* Scrolls on a short screen or with large text, so the Up next card and Skip rest below always stay reachable. */}
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ flexGrow: 1, alignItems: "center", justifyContent: "center", gap: spacing.xl }}
+        showsVerticalScrollIndicator={false}
+      >
         <RestRing text={rest.text} fraction={rest.fraction} endsAt={rest.endsAt} totalMs={rest.totalMs} full />
         <View style={{ flexDirection: "row", gap: spacing.sm }}>
           <AdjustButton wide label="Subtract 15 seconds" text="−15s" onPress={() => rest.onAdjust(-15)} />
@@ -207,7 +212,7 @@ export function RestScreenBody({ nextUp, onShowSets, ...rest }: RestProps & { ne
             Show sets
           </Text>
         </Pressable>
-      </View>
+      </ScrollView>
       {nextUp ? (
         <View
           accessible

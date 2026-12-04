@@ -55,6 +55,7 @@ describe("resumePromptText", () => {
       body: "Only one workout can run at a time. Resume it, or discard it to start Pull day A.",
       resume: "Resume",
       discard: "Discard",
+      discardLabel: "Discard Push day A and start Pull day A",
     });
   });
   it("falls back to a generic name when the routine is unknown", () => {

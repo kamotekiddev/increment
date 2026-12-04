@@ -81,9 +81,12 @@ function Carousel({ cards, onStart, onTopChange }: DeckProps) {
       snapToInterval={step}
       snapToAlignment="start"
       decelerationRate="fast"
-      // A slow drag released on a snap point never starts a momentum scroll, so both ends settle the top card.
+      // A slow drag released on a snap point never starts a momentum scroll, so a release at rest settles too; a flick waits for the momentum end.
       onMomentumScrollEnd={(e) => settle(e.nativeEvent.contentOffset.x)}
-      onScrollEndDrag={(e) => settle(e.nativeEvent.contentOffset.x)}
+      onScrollEndDrag={(e) => {
+        const v = e.nativeEvent.velocity?.x;
+        if (v !== undefined && Math.abs(v) < 0.05) settle(e.nativeEvent.contentOffset.x);
+      }}
       // Bleeds to the screen's right edge so the next card peeks in; the end padding lets the last card reach the left edge.
       style={{ marginRight: -train.side, flexGrow: 0 }}
       contentContainerStyle={{ gap: deck.gap, paddingRight: deck.peek + train.side }}

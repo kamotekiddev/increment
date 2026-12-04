@@ -17,7 +17,7 @@ export function ResumeOrDiscardSheet({ visible, runningName, startingName, onRes
   return (
     <TrainSheet visible={visible} onDismiss={onDismiss} title={text.title} body={text.body}>
       <SheetButton label={text.resume} onPress={onResume} />
-      <SheetLink label={text.discard} danger onPress={onDiscardAndStart} />
+      <SheetLink label={text.discard} accessibilityLabel={text.discardLabel} danger onPress={onDiscardAndStart} />
     </TrainSheet>
   );
 }

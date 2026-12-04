@@ -62,10 +62,11 @@ export function SheetButton({ label, danger = false, onPress }: { label: string;
 }
 
 /** The text link under the button: "Keep training", "Not yet", or a red "Discard". */
-export function SheetLink({ label, danger = false, onPress }: { label: string; danger?: boolean; onPress: () => void }) {
+export function SheetLink({ label, danger = false, accessibilityLabel, onPress }: { label: string; danger?: boolean; accessibilityLabel?: string; onPress: () => void }) {
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       onPress={onPress}
       style={({ pressed }) => ({ minHeight: train.sheetLink, alignItems: "center", justifyContent: "center", opacity: pressed ? opacity.pressed : 1 })}
     >

@@ -2,12 +2,13 @@
 export function resumePromptText(
   runningName: string | null,
   startingName: string,
-): { title: string; body: string; resume: string; discard: string } {
+): { title: string; body: string; resume: string; discard: string; discardLabel: string } {
   return {
     title: runningName ? `${runningName} is still in progress` : "Your workout is still in progress",
     body: `Only one workout can run at a time. Resume it, or discard it to start ${startingName}.`,
     resume: "Resume",
     discard: "Discard",
+    discardLabel: `Discard ${runningName ?? "the workout in progress"} and start ${startingName}`,
   };
 }
 

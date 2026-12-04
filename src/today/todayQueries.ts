@@ -95,15 +95,11 @@ export function loadNextPreview(routineId: number, unit: Unit): NextPreview {
   return toNextPreview(first, unit);
 }
 
-/** The Next Routine's preview, re-read each time the screen gains focus (a finished workout moves the Targets). Undefined until read, or with no Routine. */
+/** The Next Routine's preview, read as soon as the routine changes and again each time the screen gains focus (a finished workout moves the Targets). Undefined with no Routine. */
 export function useNextPreview(routineId: number | undefined): NextPreview | undefined {
   const { unit } = useUnit();
-  const [preview, setPreview] = useState<{ routineId: number; value: NextPreview }>();
-  useFocusEffect(
-    useCallback(() => {
-      if (routineId === undefined) return;
-      setPreview({ routineId, value: loadNextPreview(routineId, unit) });
-    }, [routineId, unit]),
-  );
-  return preview && preview.routineId === routineId ? preview.value : undefined;
+  const [focusTick, setFocusTick] = useState(0);
+  useFocusEffect(useCallback(() => setFocusTick((t) => t + 1), []));
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- focusTick only forces a re-read on focus.
+  return useMemo(() => (routineId === undefined ? undefined : loadNextPreview(routineId, unit)), [routineId, unit, focusTick]);
 }
