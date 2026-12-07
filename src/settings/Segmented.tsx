@@ -26,6 +26,7 @@ export function Segmented<T extends string>({
   size,
   track,
   accessibilityLabel,
+  square,
 }: {
   options: readonly SegmentedOption<T>[];
   value: T;
@@ -33,6 +34,8 @@ export function Segmented<T extends string>({
   size: "compact" | "wide";
   track: "card" | "sunk";
   accessibilityLabel: string;
+  /** `compact` only: a rounded-rectangle track and options (the Settings Weights control) instead of a pill. */
+  square?: boolean;
 }) {
   const colors = useColors();
   const compact = size === "compact";
@@ -43,9 +46,9 @@ export function Segmented<T extends string>({
       style={{
         flexDirection: "row",
         backgroundColor: colors[track],
-        borderRadius: compact ? radius.pill : radius.lg,
-        padding: spacing.xs,
-        gap: compact ? 0 : spacing.xs,
+        borderRadius: compact ? (square ? radius.sm - 2 : radius.pill) : radius.lg,
+        padding: square ? 3 : spacing.xs,
+        gap: compact ? (square ? 2 : 0) : spacing.xs,
       }}
     >
       {options.map((option) => {
@@ -60,7 +63,7 @@ export function Segmented<T extends string>({
             onPress={() => onChange(option.value)}
             style={{
               ...(compact ? { width: 46, height: COMPACT_HEIGHT } : { flex: 1, height: sizes.round - spacing.xs }),
-              borderRadius: compact ? radius.pill : radius.inset,
+              borderRadius: compact ? (square ? radius.sm - 4 : radius.pill) : radius.inset,
               alignItems: "center",
               justifyContent: "center",
               backgroundColor: selected ? colors.accent : "transparent",

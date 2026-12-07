@@ -1,9 +1,10 @@
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable } from "react-native";
 
-import { Card, SettingsSwitch, Text } from "@/components";
+import { SettingsSwitch, Text } from "@/components";
 import { restLabel, stepDefaultRest } from "@/routines";
-import { fontFamily, fontSize, letterSpacing, minTouch, opacity, radius, size, spacing, useColors } from "@/theme";
+import { fontFamily, fontSize, letterSpacing, minTouch, opacity, radius, size, useColors } from "@/theme";
 
+import { SettingsRow, SettingsSection } from "./SettingsSection";
 import { useDefaultRest, useKeepScreenAwake, useShowPreviousSet } from "./useWorkoutSettings";
 
 /** The − / + buttons are drawn at `size.stepper`; hitSlop takes the touch target to `minTouch`. */
@@ -37,7 +38,7 @@ export function WorkoutCard() {
           width: size.stepper,
           height: size.stepper,
           borderRadius: radius.pill,
-          backgroundColor: colors.sunk,
+          backgroundColor: colors.bg,
           alignItems: "center",
           justifyContent: "center",
           opacity: !enabled ? opacity.disabled : pressed ? opacity.pressed : 1,
@@ -50,42 +51,25 @@ export function WorkoutCard() {
     );
   };
 
-  const rowStyle = {
-    height: size.settingsRow,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md - 2,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.line,
-  } as const;
-
   return (
-    <View style={{ gap: spacing.sm }}>
-      <Text variant="caption" tone="muted" style={{ fontSize: fontSize.small, fontFamily: fontFamily.medium, paddingHorizontal: 6 }}>
-        Workout
-      </Text>
-      <Card style={{ borderRadius: radius.card, paddingVertical: 0 }}>
-        <View style={{ height: size.settingsRow, flexDirection: "row", alignItems: "center", gap: spacing.md - 2 }}>
-          <Text style={{ flex: 1, fontSize: fontSize.body, fontFamily: fontFamily.medium }}>Default rest</Text>
-          {stepper(-1)}
-          <Text
-            variant="label"
-            accessibilityLabel={`Default rest ${restLabel(defaultRestS)}`}
-            style={{ minWidth: size.stepperValue, textAlign: "center", fontSize: fontSize.body, letterSpacing: letterSpacing.value }}
-          >
-            {restLabel(defaultRestS)}
-          </Text>
-          {stepper(1)}
-        </View>
-        <View style={rowStyle}>
-          <Text style={{ flex: 1, fontSize: fontSize.body, fontFamily: fontFamily.medium }}>Show previous set</Text>
-          <SettingsSwitch accessibilityLabel="Show previous set" value={showPreviousSet} onValueChange={setShowPreviousSet} />
-        </View>
-        <View style={rowStyle}>
-          <Text style={{ flex: 1, fontSize: fontSize.body, fontFamily: fontFamily.medium }}>Keep screen awake</Text>
-          <SettingsSwitch accessibilityLabel="Keep screen awake" value={keepScreenAwake} onValueChange={setKeepScreenAwake} />
-        </View>
-      </Card>
-    </View>
+    <SettingsSection title="Workout">
+      <SettingsRow label="Default rest">
+        {stepper(-1)}
+        <Text
+          variant="label"
+          accessibilityLabel={`Default rest ${restLabel(defaultRestS)}`}
+          style={{ minWidth: size.stepperValue, textAlign: "center", fontSize: fontSize.body, letterSpacing: letterSpacing.value }}
+        >
+          {restLabel(defaultRestS)}
+        </Text>
+        {stepper(1)}
+      </SettingsRow>
+      <SettingsRow label="Show previous set">
+        <SettingsSwitch accessibilityLabel="Show previous set" value={showPreviousSet} onValueChange={setShowPreviousSet} />
+      </SettingsRow>
+      <SettingsRow label="Keep screen awake">
+        <SettingsSwitch accessibilityLabel="Keep screen awake" value={keepScreenAwake} onValueChange={setKeepScreenAwake} />
+      </SettingsRow>
+    </SettingsSection>
   );
 }

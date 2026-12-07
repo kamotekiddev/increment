@@ -17,11 +17,14 @@ export function UnitSegmented({
   onChange,
   size,
   track,
+  square,
 }: {
   unit: Unit;
   onChange: (unit: Unit) => void;
   size: "compact" | "wide";
   track: "card" | "sunk";
+  /** `compact` only: a rounded rectangle instead of a pill (the Settings Weights row). */
+  square?: boolean;
 }) {
-  return <Segmented options={UNITS} value={unit} onChange={onChange} size={size} track={track} accessibilityLabel="Weight unit" />;
+  return <Segmented options={UNITS} value={unit} onChange={onChange} size={size} track={track} accessibilityLabel="Weight unit" square={square} />;
 }

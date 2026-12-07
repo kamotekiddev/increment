@@ -1,17 +1,14 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import * as DocumentPicker from "expo-document-picker";
 import { File } from "expo-file-system";
 import { router } from "expo-router";
 import { useState } from "react";
-import { View } from "react-native";
 
-import { BottomSheet, Button, Text } from "@/components";
+import { BottomSheet, Button, PromptHeader } from "@/components";
 import { db } from "@/db/client";
-import { fontSize, lineHeight, radius, size, spacing, useColors } from "@/theme";
+import { SettingsRow } from "@/settings";
 
 import { parseBackup } from "./backupFile";
 import { deleteCachedFile } from "./backupShare";
-import { DataRow } from "./DataRow";
 import { hasWorkoutInProgress } from "./restoreBackup";
 import { usePickedBackup } from "./restoreStore";
 
@@ -29,7 +26,6 @@ const BLOCKED: Notice = { title: "Workout in progress", message: "Finish or disc
  * an invalid file shows its sheet (or nothing) and changes nothing. Render `sheet` once beside the control that calls `pick`.
  */
 export function useRestorePicker() {
-  const colors = useColors();
   const [notice, setNotice] = useState<Notice | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -77,17 +73,7 @@ export function useRestorePicker() {
       <BottomSheet visible={notice !== null} onDismiss={() => setNotice(null)}>
         {notice && (
           <>
-            <View style={{ alignItems: "center", gap: spacing.sm }}>
-              <View style={{ width: size.emptyIcon, height: size.emptyIcon, borderRadius: radius.pill, backgroundColor: colors.dangerTint, alignItems: "center", justifyContent: "center" }}>
-                <Ionicons name={notice.icon} size={size.icon + 6} color={colors.danger} />
-              </View>
-              <Text variant="heading" style={{ textAlign: "center" }}>
-                {notice.title}
-              </Text>
-              <Text tone="muted" style={{ textAlign: "center", fontSize: fontSize.body, lineHeight: lineHeight.body }}>
-                {notice.message}
-              </Text>
-            </View>
+            <PromptHeader title={notice.title} body={notice.message} />
             <Button label="OK" large onPress={() => setNotice(null)} />
           </>
         )}
@@ -102,7 +88,7 @@ export function RestoreRow() {
   const { pick, sheet } = useRestorePicker();
   return (
     <>
-      <DataRow icon="download-outline" title="Restore from a backup" subtitle="Free for everyone" onPress={pick} />
+      <SettingsRow label="Restore from a backup" chevron onPress={pick} />
       {sheet}
     </>
   );

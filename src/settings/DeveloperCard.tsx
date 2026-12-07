@@ -1,12 +1,13 @@
 import { View } from "react-native";
 import { useStore } from "zustand";
 
-import { Card, Text } from "@/components";
+import { Text } from "@/components";
 import { proStore } from "@/pro";
-import { fontFamily, fontSize, lineHeight, radius, spacing } from "@/theme";
+import { fontFamily, fontSize, lineHeight, spacing } from "@/theme";
 
 import { PRO_SOURCE_OPTIONS } from "./proSettings";
 import { Segmented } from "./Segmented";
+import { SettingsSection } from "./SettingsSection";
 
 /**
  * The Developer card, last in Settings and drawn only on dev builds. "Pro source" picks where `isPro` comes
@@ -17,11 +18,8 @@ import { Segmented } from "./Segmented";
 export function DeveloperCard() {
   const source = useStore(proStore, (s) => s.source);
   return (
-    <View style={{ gap: spacing.sm }}>
-      <Text variant="caption" tone="muted" style={{ fontSize: fontSize.small, fontFamily: fontFamily.medium, paddingHorizontal: spacing.snug }}>
-        Developer
-      </Text>
-      <Card style={{ borderRadius: radius.card, gap: spacing.md - 2 }}>
+    <SettingsSection title="Developer">
+      <View style={{ paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: spacing.md - 2 }}>
         <Text style={{ fontSize: fontSize.body, fontFamily: fontFamily.medium }}>Pro source</Text>
         <Segmented
           options={PRO_SOURCE_OPTIONS}
@@ -34,7 +32,7 @@ export function DeveloperCard() {
         <Text variant="caption" tone="muted" style={{ lineHeight: lineHeight.detail }}>
           Dev builds only. Resets to Store on every launch and saves nothing.
         </Text>
-      </Card>
-    </View>
+      </View>
+    </SettingsSection>
   );
 }

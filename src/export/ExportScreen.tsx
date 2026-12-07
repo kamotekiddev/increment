@@ -1,13 +1,11 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
-import { Alert, Pressable, ScrollView, View } from "react-native";
+import { Alert, Pressable, ScrollView, StyleSheet, View } from "react-native";
 
 import { shareFile, writeBackupFile } from "@/backup/backupShare";
-import { Button, Card, RoundButton, ScreenHeader, Text } from "@/components";
+import { BackTitleHeader, BottomBar, Button, Text } from "@/components";
 import { useUnit } from "@/settings";
-import { Segmented } from "@/settings/Segmented";
-import { fontFamily, fontSize, lineHeight, radius, size, spacing, useColors } from "@/theme";
+import { fontFamily, fontSize, lineHeight, noteRow, radius, rangeControl, size, spacing, useColors } from "@/theme";
 
 import { buildExport, csvText, EXPORT_RANGES, exportFileName, previewLines, type ExportRange } from "./exportBuild";
 import { buildReport, reportFileName, reportHtml, reportSummary } from "./reportBuild";
@@ -15,9 +13,9 @@ import { clearStaleExports, writeReportFile } from "./reportFile";
 
 type Format = "csv" | "pdf";
 
-const FORMATS: { value: Format; label: string; detail: string; icon: "grid-outline" | "document-text-outline" }[] = [
-  { value: "csv", label: "Spreadsheet", detail: "CSV, every done set", icon: "grid-outline" },
-  { value: "pdf", label: "PDF report", detail: "Totals, records and a chart per exercise", icon: "document-text-outline" },
+const FORMATS: { value: Format; label: string; detail: string }[] = [
+  { value: "csv", label: "Spreadsheet", detail: "Every done set as CSV. Opens in Excel or Sheets." },
+  { value: "pdf", label: "PDF report", detail: "Totals, records and a chart per exercise, to share with a coach." },
 ];
 
 /**
@@ -61,71 +59,118 @@ export function ExportScreen() {
     }
   }
 
+  const heading = { marginHorizontal: spacing.snug, marginBottom: spacing.sm, fontSize: fontSize.small, fontFamily: fontFamily.semibold } as const;
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <ScreenHeader left={<RoundButton icon="chevron-back" label="Back" onPress={() => router.back()} />} title="Export progress" />
-      <ScrollView contentContainerStyle={{ padding: spacing.xl, paddingBottom: size.control * 3, gap: spacing.lg }}>
-        <Text tone="muted" style={{ fontSize: fontSize.small, fontFamily: fontFamily.medium, paddingHorizontal: spacing.snug }}>
-          Format
-        </Text>
-        <Card style={{ borderRadius: radius.card, paddingVertical: 0 }}>
-          {FORMATS.map((f) => {
-            const on = f.value === format;
-            return (
-              <Pressable
-                key={f.value}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: on }}
-                accessibilityLabel={f.label}
-                onPress={() => setFormat(f.value)}
-                style={{ minHeight: size.pickerRow, flexDirection: "row", alignItems: "center", gap: spacing.md }}
-              >
-                <Ionicons name={f.icon} size={size.icon + 2} color={colors.ink} />
-                <View style={{ flex: 1 }}>
-                  <Text style={{ fontSize: fontSize.body, fontFamily: fontFamily.semibold }}>{f.label}</Text>
-                  <Text tone="muted" style={{ fontSize: fontSize.small }}>
-                    {f.detail}
+      <BackTitleHeader title="Export progress" onBack={() => router.back()} />
+      <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.xl - 4, paddingBottom: spacing.xl, gap: spacing.xl - 4 }}>
+        <View>
+          <Text tone="muted" accessibilityRole="header" style={heading}>
+            Format
+          </Text>
+          <View style={{ backgroundColor: colors.card, borderRadius: radius.panel, paddingHorizontal: spacing.lg }}>
+            {FORMATS.map((f, i) => {
+              const on = f.value === format;
+              return (
+                <Pressable
+                  key={f.value}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: on }}
+                  accessibilityLabel={`${f.label}, ${f.detail}`}
+                  onPress={() => setFormat(f.value)}
+                  style={{
+                    minHeight: size.settingsRow,
+                    paddingVertical: spacing.sm + 1,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: noteRow.rowGap,
+                    borderTopWidth: i > 0 ? StyleSheet.hairlineWidth : 0,
+                    borderTopColor: colors.line,
+                  }}
+                >
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ fontSize: fontSize.body, fontFamily: fontFamily.medium }}>{f.label}</Text>
+                    <Text tone="muted" style={{ fontSize: fontSize.caption, lineHeight: lineHeight.small }}>
+                      {f.detail}
+                    </Text>
+                  </View>
+                  <View
+                    style={{
+                      width: size.radio,
+                      height: size.radio,
+                      borderRadius: radius.pill,
+                      borderWidth: on ? size.radio / 2 - size.radioDot / 2 : 2,
+                      borderColor: on ? colors.accent : colors.lineStrong,
+                      backgroundColor: colors.card,
+                    }}
+                  />
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+
+        <View>
+          <Text tone="muted" accessibilityRole="header" style={heading}>
+            Time range
+          </Text>
+          <View accessibilityRole="radiogroup" accessibilityLabel="Time range" style={{ flexDirection: "row", gap: rangeControl.gap, padding: rangeControl.inset, backgroundColor: colors.line, borderRadius: radius.sm }}>
+            {EXPORT_RANGES.map((r) => {
+              const on = r.value === range;
+              return (
+                <Pressable
+                  key={r.value}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: on }}
+                  accessibilityLabel={r.label}
+                  onPress={() => setRange(r.value)}
+                  style={{ flex: 1, height: rangeControl.height, borderRadius: radius.sm - 2, alignItems: "center", justifyContent: "center", backgroundColor: on ? colors.card : "transparent" }}
+                >
+                  <Text tone={on ? "ink" : "muted"} style={{ fontSize: fontSize.label, fontFamily: fontFamily.semibold }}>
+                    {r.label}
                   </Text>
-                </View>
-                <Ionicons name={on ? "checkmark-circle" : "ellipse-outline"} size={size.icon + 2} color={on ? colors.accent : colors.iconFaint} />
-              </Pressable>
-            );
-          })}
-        </Card>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
 
-        <Text tone="muted" style={{ fontSize: fontSize.small, fontFamily: fontFamily.medium, paddingHorizontal: spacing.snug }}>
-          Time range
-        </Text>
-        <Segmented options={EXPORT_RANGES} value={range} onChange={setRange} size="wide" track="card" accessibilityLabel="Time range" />
-
-        <Text tone="muted" style={{ fontSize: fontSize.small, fontFamily: fontFamily.medium, paddingHorizontal: spacing.snug }}>
-          Preview
-        </Text>
-        <Card style={{ borderRadius: radius.card, gap: spacing.sm }}>
-          {empty ? (
-            <Text tone="muted" style={{ fontSize: fontSize.small }}>
-              No sets in this range.
-            </Text>
-          ) : (
-            preview.map((line, i) => (
-              <Text key={i} numberOfLines={1} style={{ fontSize: fontSize.small, lineHeight: lineHeight.small }}>
+        <View>
+          <Text tone="muted" accessibilityRole="header" style={heading}>
+            Preview
+          </Text>
+          <View style={{ backgroundColor: colors.card, borderRadius: radius.panel, paddingHorizontal: spacing.lg }}>
+            {(empty ? ["No sets in this range."] : preview).map((line, i) => (
+              <Text
+                key={i}
+                tone={empty ? "muted" : "ink"}
+                numberOfLines={1}
+                style={{
+                  paddingVertical: spacing.sm + 1,
+                  fontSize: fontSize.small,
+                  lineHeight: lineHeight.small,
+                  borderTopWidth: i > 0 ? StyleSheet.hairlineWidth : 0,
+                  borderTopColor: colors.line,
+                }}
+              >
                 {line}
               </Text>
-            ))
-          )}
-        </Card>
-        <Text tone="muted" style={{ fontSize: fontSize.small, lineHeight: lineHeight.small, paddingHorizontal: spacing.snug }}>
-          This is a copy for reading, not a backup. It cannot be restored into Increment.
-        </Text>
+            ))}
+          </View>
+          <Text tone="muted" style={{ marginHorizontal: spacing.snug, marginTop: spacing.sm, fontSize: fontSize.caption, lineHeight: lineHeight.small }}>
+            This is a copy for reading, not a backup. It cannot be restored into Increment.
+          </Text>
+        </View>
       </ScrollView>
-      <View style={{ position: "absolute", left: spacing.xl, right: spacing.xl, bottom: spacing.xxl, alignItems: "center", gap: spacing.snug }}>
+      <BottomBar>
         {empty ? (
-          <Text tone="muted" accessibilityRole="alert" style={{ fontSize: fontSize.label }}>
+          <Text tone="muted" accessibilityRole="alert" style={{ fontSize: fontSize.label, textAlign: "center" }}>
             No sets in this range.
           </Text>
         ) : null}
-        <Button label={`Export ${build.setCount} ${build.setCount === 1 ? "set" : "sets"}`} icon="share-outline" large disabled={empty || busy} onPress={onExport} />
-      </View>
+        <Button label={`Export ${build.setCount} ${build.setCount === 1 ? "set" : "sets"}`} stretch disabled={empty || busy} onPress={onExport} />
+      </BottomBar>
     </View>
   );
 }

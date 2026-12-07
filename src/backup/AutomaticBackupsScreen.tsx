@@ -1,13 +1,14 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { Alert, Platform, Pressable, ScrollView, View } from "react-native";
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
 
-import { BottomSheet, Button, Card, RoundButton, ScreenHeader, SettingsSwitch, Text } from "@/components";
+import { BackTitleHeader, BottomSheet, PromptHeader, SettingsSwitch, Text } from "@/components";
 import { useIsPro } from "@/pro";
-import { fontFamily, fontSize, lineHeight, minTouch, opacity, radius, spacing, useColors } from "@/theme";
+import { SettingsRow, SettingsSection } from "@/settings";
+import { fontFamily, fontSize, lineHeight, noteRow, opacity, radius, size as sizes, spacing, useColors } from "@/theme";
 
-import { folderLabel, KEEP_OPTIONS, type Keep } from "./autoBackupText";
+import { folderLabel, KEEP_OPTIONS, keepReach, type Keep } from "./autoBackupText";
 import { openAutoBackupFolder, pickAutoBackupFolder, runAutoBackup } from "./autoBackupFolder";
 import { FREQUENCY_OPTIONS, type Frequency } from "./autoBackupDue";
 import { readAutoBackupFailing, readAutoBackupSettings, writeAutoBackupFailing, writeAutoBackupFrequency, writeAutoBackupKeep, writeAutoBackupOn, type AutoBackupSettings } from "./autoBackupSettings";
@@ -128,119 +129,114 @@ export function AutomaticBackupsScreen() {
 
   const folderText = Platform.OS === "ios" ? IOS_FOLDER_LABEL : settings.folder ? folderLabel(settings.folder) : "Choose a folder";
   const statusText = failed ? `${lastBackupLabel(lastBackupAt)} · Couldn't save the latest backup` : lastBackupLabel(lastBackupAt);
-
-  const row = (label: string, value: string, onPress?: () => void) => (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${label}, ${value}`}
-      disabled={!onPress}
-      onPress={onPress}
-      style={({ pressed }) => ({ minHeight: minTouch + spacing.md, flexDirection: "row", alignItems: "center", gap: spacing.md, opacity: pressed ? opacity.pressed : 1 })}
-    >
-      <Text style={{ fontFamily: fontFamily.semibold }}>{label}</Text>
-      <Text tone="muted" numberOfLines={1} style={{ flex: 1, textAlign: "right", fontSize: fontSize.small }}>
-        {value}
-      </Text>
-      {onPress ? <Ionicons name="chevron-forward" size={18} color={colors.iconFaint} /> : null}
-    </Pressable>
-  );
+  const lastBackupValue = lastBackupLabel(lastBackupAt).replace(/^Last backup /, "");
+  const saveNote =
+    Platform.OS === "ios"
+      ? "Backups are saved in the Increment folder in Files. Copy them somewhere safe so a lost phone doesn't lose your training."
+      : "Pick a cloud folder so a lost phone doesn't lose your training. Restore from Your data or Welcome back.";
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <ScreenHeader left={<RoundButton icon="chevron-back" label="Back" onPress={() => router.back()} />} title="Automatic backups" />
-      <ScrollView contentContainerStyle={{ padding: spacing.xl, gap: spacing.lg }}>
-        <Card style={{ borderRadius: radius.card }}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text style={{ fontSize: fontSize.lead, fontFamily: fontFamily.semibold }}>Automatic backups</Text>
-              <Text tone="muted" style={{ fontSize: fontSize.small, lineHeight: lineHeight.small }}>
-                Saves a backup file by itself and keeps the latest ones.
+      <BackTitleHeader title="Automatic backups" onBack={() => router.back()} />
+      <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.xl - 4, paddingBottom: spacing.xxl * 2, gap: spacing.xl - 4 }}>
+        <SettingsSection
+          note={
+            failed ? (
+              <Text tone="danger" style={{ marginHorizontal: spacing.snug, marginTop: spacing.sm, fontSize: fontSize.caption, lineHeight: lineHeight.small }}>
+                {statusText}
               </Text>
-            </View>
-            <SettingsSwitch value={settings.on} onValueChange={onToggle} accessibilityLabel="Automatic backups" />
-          </View>
-        </Card>
+            ) : undefined
+          }
+        >
+          <SettingsRow label="Back up automatically">
+            <SettingsSwitch value={settings.on} onValueChange={onToggle} accessibilityLabel="Back up automatically" />
+          </SettingsRow>
+          <SettingsRow label="Last backup" value={lastBackupValue} />
+          <SettingsRow accent label={busy ? "Backing up…" : "Back up now"} accessibilityLabel="Back up now" onPress={busy ? undefined : onBackUpNow} />
+        </SettingsSection>
 
-        <Card style={{ borderRadius: radius.card, gap: spacing.md }}>
-          <View style={{ gap: 2 }}>
-            <Text style={{ fontFamily: fontFamily.semibold }}>Last backup</Text>
-            <Text tone={failed ? "danger" : "muted"} style={{ fontSize: fontSize.small, lineHeight: lineHeight.small }}>
-              {statusText}
-            </Text>
-          </View>
-          <Button label={busy ? "Backing up…" : "Back up now"} icon="cloud-upload-outline" disabled={busy} onPress={onBackUpNow} />
-        </Card>
-
-        <Text tone="muted" style={{ fontSize: fontSize.small, fontFamily: fontFamily.medium, paddingHorizontal: spacing.snug }}>
-          How often
-        </Text>
-        <Card style={{ borderRadius: radius.card }}>
-          {FREQUENCY_OPTIONS.map((option, i) => {
+        <SettingsSection title="How often">
+          {FREQUENCY_OPTIONS.map((option) => {
             const on = option.value === settings.frequency;
+            const caption = option.value === "afterEvery" ? "Recommended. Backs up each time you finish a workout." : option.caption;
             return (
-              <View key={option.value}>
-                {i > 0 ? <View style={{ height: 1, backgroundColor: colors.line }} /> : null}
-                <Pressable
-                  accessibilityRole="radio"
-                  accessibilityLabel={`${option.label}, ${option.caption}`}
-                  accessibilityState={{ selected: on }}
-                  onPress={() => chooseFrequency(option.value)}
-                  style={({ pressed }) => ({ minHeight: minTouch + spacing.md, flexDirection: "row", alignItems: "center", gap: spacing.md, opacity: pressed ? opacity.pressed : 1 })}
-                >
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <Text style={{ fontFamily: fontFamily.semibold }}>{option.label}</Text>
-                    <Text tone="muted" style={{ fontSize: fontSize.small, lineHeight: lineHeight.small }}>
-                      {option.caption}
-                    </Text>
-                  </View>
-                  <Ionicons name={on ? "radio-button-on" : "radio-button-off"} size={24} color={on ? colors.accent : colors.iconFaint} />
-                </Pressable>
-              </View>
+              <Pressable
+                key={option.value}
+                accessibilityRole="radio"
+                accessibilityLabel={`${option.label}, ${caption}`}
+                accessibilityState={{ selected: on }}
+                onPress={() => chooseFrequency(option.value)}
+                style={({ pressed }) => ({
+                  minHeight: sizes.settingsRow,
+                  paddingHorizontal: spacing.lg,
+                  paddingVertical: spacing.sm + 1,
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: noteRow.rowGap,
+                  opacity: pressed ? opacity.pressed : 1,
+                })}
+              >
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontSize: fontSize.body, fontFamily: fontFamily.medium }}>{option.label}</Text>
+                  <Text tone="muted" style={{ fontSize: fontSize.caption, lineHeight: lineHeight.small }}>
+                    {caption}
+                  </Text>
+                </View>
+                <View
+                  style={{
+                    width: sizes.radio,
+                    height: sizes.radio,
+                    borderRadius: radius.pill,
+                    borderWidth: on ? sizes.radio / 2 - sizes.radioDot / 2 : 2,
+                    borderColor: on ? colors.accent : colors.lineStrong,
+                    backgroundColor: colors.card,
+                  }}
+                />
+              </Pressable>
             );
           })}
-        </Card>
+        </SettingsSection>
 
-        <Text tone="muted" style={{ fontSize: fontSize.small, fontFamily: fontFamily.medium, paddingHorizontal: spacing.snug }}>
-          Where to save
-        </Text>
-        <Card style={{ borderRadius: radius.card }}>
-          {row("Folder", folderText, Platform.OS === "android" ? onChangeFolder : undefined)}
-          <View style={{ height: 1, backgroundColor: colors.line }} />
-          {row("Keep", `Last ${settings.keep}`, () => setKeepOpen(true))}
-        </Card>
+        <SettingsSection title="Where to save" note={saveNote}>
+          <SettingsRow
+            label="Folder"
+            value={folderText}
+            chevron={Platform.OS === "android"}
+            onPress={Platform.OS === "android" ? onChangeFolder : undefined}
+          />
+          <SettingsRow label="Keep" value={`Last ${settings.keep} backups`} chevron onPress={() => setKeepOpen(true)} />
+        </SettingsSection>
       </ScrollView>
 
       <BottomSheet visible={keepOpen} onDismiss={() => setKeepOpen(false)}>
-        <View style={{ gap: spacing.xs }}>
-          <Text variant="title">Keep</Text>
-          <Text tone="muted" style={{ fontSize: fontSize.small }}>
-            How many automatic backups stay in the folder. Older ones are deleted. Your own backups are never touched.
-          </Text>
-        </View>
-        <View style={{ gap: spacing.sm }}>
-          {KEEP_OPTIONS.map((k) => {
+        <PromptHeader title="Keep" body="How many automatic backups stay in the folder. Older ones are deleted. Your own backups are never touched." />
+        <View style={{ backgroundColor: colors.card, borderRadius: radius.panel, paddingHorizontal: spacing.lg, marginTop: spacing.sm }}>
+          {KEEP_OPTIONS.map((k, i) => {
             const on = k === settings.keep;
             return (
               <Pressable
                 key={k}
                 accessibilityRole="button"
-                accessibilityLabel={`Last ${k}`}
+                accessibilityLabel={`Last ${k}, ${keepReach(k, settings.frequency)}`}
                 accessibilityState={{ selected: on }}
                 onPress={() => chooseKeep(k)}
                 style={({ pressed }) => ({
                   flexDirection: "row",
                   alignItems: "center",
-                  gap: spacing.md,
-                  minHeight: minTouch + spacing.lg,
-                  paddingHorizontal: spacing.lg,
-                  paddingVertical: spacing.sm,
-                  borderRadius: radius.row,
-                  backgroundColor: on ? colors.accentTint : colors.card,
+                  gap: noteRow.rowGap,
+                  minHeight: sizes.settingsRow,
+                  borderTopWidth: i > 0 ? StyleSheet.hairlineWidth : 0,
+                  borderTopColor: colors.line,
                   opacity: pressed ? opacity.pressed : 1,
                 })}
               >
-                <Text style={{ flex: 1, fontFamily: fontFamily.semibold }}>Last {k}</Text>
-                {on ? <Ionicons name="checkmark-circle" size={24} color={colors.accent} /> : null}
+                <View style={{ flex: 1, paddingVertical: spacing.sm }}>
+                  <Text style={{ fontSize: fontSize.body, fontFamily: on ? fontFamily.semibold : fontFamily.medium }}>Last {k}</Text>
+                  <Text tone="muted" style={{ fontSize: fontSize.caption, lineHeight: lineHeight.small }}>
+                    {keepReach(k, settings.frequency)}
+                  </Text>
+                </View>
+                {on ? <Ionicons name="checkmark" size={20} color={colors.accent} /> : null}
               </Pressable>
             );
           })}

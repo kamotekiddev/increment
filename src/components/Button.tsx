@@ -11,9 +11,9 @@ export interface ButtonProps extends Omit<PressableProps, "children" | "style"> 
    * Primary is the one loud accent block on a screen; secondary is white; danger is the red
    * destructive action; dashed is the dashed "add" action; outlined is white with a solid border
    * (the quieter of two choices); dangerText is white with red text (a destructive choice that
-   * is not the main action).
+   * is not the main action); text is a bare soft-ink label with no fill or border (Cancel under a sheet's main button).
    */
-  variant?: "primary" | "secondary" | "danger" | "dangerText" | "dashed" | "outlined";
+  variant?: "primary" | "secondary" | "danger" | "dangerText" | "dashed" | "outlined" | "text";
   /** Stretches to the full width and uses the taller 50 pt height of the main screen action (48 pt for secondary). */
   large?: boolean;
   /** Stretches to the full width at 52 pt: the secondary buttons under a large one in a sheet. */
@@ -34,7 +34,7 @@ export function Button({ label, variant = "primary", large = false, stretch = fa
           ? colors.card
           : "transparent";
   const fullWidth = large || stretch;
-  const height = large ? (variant === "secondary" ? size.buttonLargeSecondary : size.buttonLarge) : stretch ? 52 : minTouch;
+  const height = variant === "text" ? size.textButton : large ? (variant === "secondary" ? size.buttonLargeSecondary : size.buttonLarge) : stretch ? 52 : minTouch;
   return (
     <Pressable
       accessibilityRole="button"
@@ -61,8 +61,8 @@ export function Button({ label, variant = "primary", large = false, stretch = fa
       {icon ? <Ionicons name={icon} size={size.icon} color={filled ? colors.onAccent : colors.ink} /> : null}
       <Text
         variant="label"
-        tone={filled ? "onAccent" : variant === "dangerText" ? "danger" : "ink"}
-        style={large ? { fontSize: fontSize.action } : undefined}
+        tone={filled ? "onAccent" : variant === "dangerText" ? "danger" : variant === "text" ? "soft" : "ink"}
+        style={variant === "text" ? { fontSize: fontSize.body } : large ? { fontSize: fontSize.action } : undefined}
       >
         {label}
       </Text>

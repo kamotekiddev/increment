@@ -1,20 +1,18 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Alert, Pressable, View } from "react-native";
 
 import { haptic } from "@/haptics";
-import { BottomSheet, Button, Card, Input, Pill, Text } from "@/components";
+import { BottomSheet, Button, Input, PromptHeader, Text } from "@/components";
 import { db } from "@/db/client";
 import { clearStaleExports } from "@/export/reportFile";
 import { routines } from "@/db/schema";
 import { refreshReminders } from "@/reminders";
-import { reminderStore, unitStore, workoutStore } from "@/settings";
+import { reminderStore, SettingsRow, SettingsSection, unitStore, workoutStore } from "@/settings";
 import { fontFamily, fontSize, lineHeight, opacity, radius, size, spacing, useColors } from "@/theme";
 
 import type { YourDataStats } from "./backupQueries";
 import { deleteAllData, deleteConfirmed, deleteSheetBackupShortcut } from "./deleteAllData";
-import { DataRow } from "./DataRow";
 import { hasWorkoutInProgress } from "./restoreBackup";
 
 interface Props {
@@ -111,38 +109,40 @@ export function DeleteAllCard({ isPro, stats, onCreateBackup, onDeleted }: Props
           All your data was deleted.
         </Text>
       ) : null}
-      <Card style={{ borderRadius: radius.card, paddingVertical: 0, marginTop: spacing.sm }}>
-        <DataRow danger icon="trash-outline" title="Delete all data" subtitle="Removes everything from this phone" onPress={onOpen} />
-      </Card>
+      <SettingsSection>
+        <SettingsRow danger label="Delete all data" onPress={onOpen} />
+      </SettingsSection>
       <BottomSheet visible={open} onDismiss={close}>
-        <View style={{ alignItems: "center", gap: spacing.sm }}>
-          <View style={{ width: size.emptyIcon, height: size.emptyIcon, borderRadius: radius.pill, backgroundColor: colors.dangerTint, alignItems: "center", justifyContent: "center" }}>
-            <Ionicons name="trash-outline" size={size.icon + 6} color={colors.danger} />
-          </View>
-          <Text variant="heading" style={{ textAlign: "center" }}>
-            Delete all data?
-          </Text>
-          <Text tone="muted" style={{ textAlign: "center", fontSize: fontSize.body, lineHeight: lineHeight.body }}>
-            This removes {counts.map(([n, label]) => `${n} ${label}`).join(", ")}, your custom exercises and resets your settings. It can’t be undone. Your Pro purchase isn’t affected.
-          </Text>
-        </View>
+        <PromptHeader
+          title="Delete all your data?"
+          body={`This removes ${counts.map(([n, label]) => `${n} ${label}`).join(", ")}, your custom exercises and resets your settings. It can’t be undone. Your Pro purchase isn’t affected.`}
+        />
         {deleteSheetBackupShortcut(isPro) ? (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Create a backup first"
             onPress={onBackupFirst}
-            style={({ pressed }) => ({ minHeight: size.pickerRow, flexDirection: "row", alignItems: "center", gap: spacing.md, opacity: pressed ? opacity.pressed : 1 })}
+            hitSlop={spacing.sm}
+            style={({ pressed }) => ({ alignSelf: "flex-start", opacity: pressed ? opacity.pressed : 1 })}
           >
-            <Ionicons name="share-outline" size={size.icon + 2} color={colors.ink} />
-            <Text style={{ flex: 1, fontSize: fontSize.body, fontFamily: fontFamily.semibold }}>Create a backup first</Text>
-            <View>
-              <Pill label="Pro" tone="neutral" />
-            </View>
+            <Text style={{ fontSize: fontSize.body, lineHeight: lineHeight.body, fontFamily: fontFamily.semibold, color: colors.accent }}>Create a backup first</Text>
           </Pressable>
         ) : null}
-        <Input value={typed} onChangeText={setTyped} placeholder="Type DELETE to confirm" autoCapitalize="characters" autoCorrect={false} accessibilityLabel="Type DELETE to confirm" />
+        <View style={{ gap: spacing.sm, marginTop: spacing.sm }}>
+          <Text tone="muted" style={{ fontSize: fontSize.small, lineHeight: lineHeight.small, fontFamily: fontFamily.semibold }}>
+            Type DELETE to confirm
+          </Text>
+          <Input
+            value={typed}
+            onChangeText={setTyped}
+            autoCapitalize="characters"
+            autoCorrect={false}
+            accessibilityLabel="Type DELETE to confirm"
+            style={{ minHeight: size.buttonLarge, backgroundColor: colors.card, borderRadius: radius.button, borderWidth: 1, borderColor: colors.line, fontFamily: fontFamily.semibold, fontSize: fontSize.lead, letterSpacing: 0.6 }}
+          />
+        </View>
         <Button label="Delete everything" variant="danger" large disabled={!deleteConfirmed(typed)} onPress={onDelete} />
-        <Button label="Cancel" variant="secondary" stretch onPress={close} />
+        <Button label="Cancel" variant="text" stretch onPress={close} />
       </BottomSheet>
     </>
   );
