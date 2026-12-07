@@ -1,22 +1,19 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { useState } from "react";
-import { View } from "react-native";
 
-import { Button, Card, PromptSheet, Text } from "@/components";
-import { fontFamily, fontSize, radius, spacing, useColors } from "@/theme";
+import { Button, PromptSheet } from "@/components";
 import type { Unit } from "@/units";
 import { useInProgressOnFocus } from "@/workout/inProgressQueries";
 
+import { SettingsRow, SettingsSection } from "./SettingsSection";
 import { UnitSegmented } from "./UnitSegmented";
 import { useUnit } from "./useUnit";
 import { unitSwitchText } from "./unitSwitchText";
 
 /**
- * The Units card of Settings: a Kilograms / Pounds control and a note. Tapping the other unit opens a confirmation sheet; the unit is saved only when the lifter confirms. The step a
+ * The Units section of Settings: a "Weights" row with a kg / lb control and a note under the card. Tapping the other unit opens a confirmation sheet; the unit is saved only when the lifter confirms. The step a
  * weight goes up by is set per routine exercise, not here.
  */
 export function UnitCard() {
-  const colors = useColors();
   const { unit, setUnit } = useUnit();
   const inProgress = useInProgressOnFocus();
   const [pending, setPending] = useState<Unit | null>(null);
@@ -30,20 +27,13 @@ export function UnitCard() {
   };
   const close = () => setPending(null);
   return (
-    <View style={{ gap: spacing.sm }}>
-      <Text variant="caption" tone="muted" style={{ fontSize: fontSize.small, fontFamily: fontFamily.medium, paddingHorizontal: 6 }}>
-        Units
-      </Text>
-      <Card style={{ borderRadius: radius.card, gap: spacing.md - 2 }}>
-        <UnitSegmented unit={unit} onChange={ask} size="wide" track="sunk" />
-        <View style={{ flexDirection: "row", gap: spacing.sm }}>
-          <Ionicons name="information-circle-outline" size={15} color={colors.inkMuted} style={{ marginTop: 1 }} />
-          <Text variant="caption" tone="muted" style={{ flex: 1, lineHeight: 18 }}>
-            History, records and charts convert for display. What you logged never changes.
-          </Text>
-        </View>
-      </Card>
-      <PromptSheet visible={pending !== null} onDismiss={close} icon="swap-horizontal-outline" tone="accent" title={text.title} body={text.body} emphasis={text.emphasis}>
+    <>
+      <SettingsSection title="Units" note="History, records and charts convert for display. What you logged never changes.">
+        <SettingsRow label="Weights">
+          <UnitSegmented unit={unit} onChange={ask} size="compact" track="sunk" square />
+        </SettingsRow>
+      </SettingsSection>
+      <PromptSheet visible={pending !== null} onDismiss={close} title={text.title} body={text.body} emphasis={text.emphasis}>
         <Button
           label={text.confirm}
           large
@@ -52,8 +42,8 @@ export function UnitCard() {
             close();
           }}
         />
-        <Button label={text.cancel} variant="secondary" stretch onPress={close} />
+        <Button label={text.cancel} variant="text" stretch onPress={close} />
       </PromptSheet>
-    </View>
+    </>
   );
 }

@@ -15,10 +15,10 @@ export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: insets.top + spacing.xl }}>
-      <Text accessibilityRole="header" style={[textStyle.screenTitle, { fontFamily: fontFamily.bold, paddingHorizontal: spacing.xl }]}>
+      <Text accessibilityRole="header" style={[textStyle.screenTitle, { fontFamily: fontFamily.bold, paddingHorizontal: spacing.lg + 2 }]}>
         Settings
       </Text>
-      <ScrollView contentContainerStyle={{ padding: spacing.xl, paddingBottom: spacing.xxl * 4, gap: spacing.lg }}>
+      <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.xl - 4, paddingBottom: spacing.xxl * 4, gap: spacing.xl }}>
         <ProCard />
         <UnitCard />
         <WorkoutCard />

@@ -1,3 +1,5 @@
+export { BackTitleHeader } from "./BackTitleHeader";
+export { BottomBar } from "./BottomBar";
 export { BottomSheet } from "./BottomSheet";
 export { Button } from "./Button";
 export { Card } from "./Card";

@@ -56,6 +56,13 @@ export const KEEP_OPTIONS = [3, 5, 10, 20] as const;
 export type Keep = (typeof KEEP_OPTIONS)[number];
 export const KEEP_DEFAULT: Keep = 5;
 
+const KEEP_REACH = { afterEvery: "workouts", daily: "days", weekly: "weeks", monthly: "months" } as const;
+
+/** The line under a Keep option: how far back N backups reach at the chosen How often ("About 5 weeks of backups"). */
+export function keepReach(keep: number, frequency: keyof typeof KEEP_REACH): string {
+  return frequency === "afterEvery" ? `Your last ${keep} workouts` : `About ${keep} ${KEEP_REACH[frequency]} of backups`;
+}
+
 /** A stored Keep value, or the default when it is missing or not one of the four choices. */
 export function parseKeep(value: unknown): Keep {
   return KEEP_OPTIONS.find((k) => k === value) ?? KEEP_DEFAULT;

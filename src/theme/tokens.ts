@@ -89,6 +89,10 @@ export const size = {
   tile: 40,
   icon: 20,
   check: 16,
+  /** The back arrow of a screen header (BackTitleHeader). */
+  backIcon: 24,
+  /** A text Button (Cancel under a sheet's main button). */
+  textButton: 46,
   dot: 6,
   heroTile: 64,
   heroIcon: 32,
@@ -116,13 +120,14 @@ export const size = {
   lockGlyph: 14,
 } as const;
 
-/** A note row inside a Settings card (the Reminders days note, the notifications-off note). */
+/** The Reminder time wheel: row height, rows shown and the three text sizes (centre, next, far). */
+export const timeWheel = { item: 40, rows: 5, active: 24, near: 20, far: 17 } as const;
+
+/** A segmented track drawn by hand (Export's Time range): option height, inset and gap. */
+export const rangeControl = { height: 36, inset: 3, gap: 2 } as const;
+
+/** A Settings row's gap between its label, value and chevron. */
 export const noteRow = {
-  icon: 15,
-  /** Nudges the icon down to the first text line. */
-  iconTop: 2,
-  paddingBottom: 14,
-  /** A Settings row's gap between its label, value and chevron. */
   rowGap: 10,
 } as const;
 
@@ -314,12 +319,6 @@ export const textStyle = {
   rowTitle: { fontSize: fontSize.input, lineHeight: lineHeight.title, letterSpacing: -0.4 },
   /** Title of a bottom sheet at the `title` text size (the Exercise setup sheet, the Overload rule panel). */
   sheetTitle: { lineHeight: lineHeight.sheetTitle, letterSpacing: -0.4 },
-} as const;
-
-/** Settings' Increment Pro card: the accent circle at its start and the star inside it, in points. */
-export const pro = {
-  cardIcon: 38,
-  cardIconGlyph: 18,
 } as const;
 
 /** The rest panel pinned to the bottom of the live workout: ring size and stroke in points, top corner radius. */

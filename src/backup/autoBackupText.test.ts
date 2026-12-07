@@ -1,4 +1,4 @@
-import { autoBackupFileName, autoBackupPrune, contentFingerprint, folderLabel, isAutoBackupName, parseKeep, KEEP_DEFAULT } from "./autoBackupText";
+import { autoBackupFileName, autoBackupPrune, contentFingerprint, folderLabel, isAutoBackupName, keepReach, parseKeep, KEEP_DEFAULT } from "./autoBackupText";
 
 const at = (d: number, h = 18, m = 42) => new Date(2026, 10, d, h, m);
 
@@ -84,5 +84,16 @@ describe("folderLabel", () => {
 
   it("falls back to the last segment", () => {
     expect(folderLabel("content://x/tree/Downloads")).toBe("Downloads");
+  });
+});
+
+describe("keepReach", () => {
+  it("counts workouts after every workout", () => {
+    expect(keepReach(5, "afterEvery")).toBe("Your last 5 workouts");
+  });
+  it("counts days, weeks and months for the interval options", () => {
+    expect(keepReach(3, "daily")).toBe("About 3 days of backups");
+    expect(keepReach(10, "weekly")).toBe("About 10 weeks of backups");
+    expect(keepReach(20, "monthly")).toBe("About 20 months of backups");
   });
 });

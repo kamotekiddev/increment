@@ -1,17 +1,17 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Alert, Pressable, ScrollView, View } from "react-native";
+import { Alert, Pressable, ScrollView, StyleSheet, View } from "react-native";
 
-import { Button, Card, RoundButton, ScreenHeader, Text } from "@/components";
+import { BackTitleHeader, BottomBar, Button, Text } from "@/components";
 import { db } from "@/db/client";
 import { onboardingStore } from "@/onboarding";
 import { refreshReminders } from "@/reminders";
 import { reminderStore, unitStore, workoutStore } from "@/settings";
-import { fontFamily, fontSize, lineHeight, opacity, radius, size, spacing, useColors } from "@/theme";
+import { fontFamily, fontSize, lineHeight, opacity, size, spacing, useColors } from "@/theme";
 
 import { backupCounts } from "./backupFile";
 import { fileSizeText, settingsSummary } from "./backupText";
+import { FileSummaryCard } from "./FileSummaryCard";
 import { MissingLibraryExerciseError, restoreBackup } from "./restoreBackup";
 import { usePickedBackup } from "./restoreStore";
 
@@ -80,49 +80,39 @@ export function RestorePreviewScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <ScreenHeader left={<RoundButton icon="chevron-back" label="Back" onPress={close} />} title="Restore a backup" />
-      <ScrollView contentContainerStyle={{ padding: spacing.xl, paddingBottom: size.control * 3, gap: spacing.lg }}>
-        <Text tone="muted" style={{ fontSize: fontSize.body, lineHeight: lineHeight.body, paddingHorizontal: spacing.xs }}>
-          Check what is inside before you restore it.
+      <BackTitleHeader title="Restore a backup" subtitle="Check what’s inside before you restore it." onBack={close} />
+      <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.xl - 4, paddingBottom: spacing.xl }}>
+        <FileSummaryCard
+          name={picked.name}
+          detail={`.increment file${picked.bytes !== null ? ` · ${fileSizeText(picked.bytes)}` : ""}`}
+          rows={rows}
+        >
+          <Pressable
+            accessibilityRole="button"
+            onPress={close}
+            style={({ pressed }) => ({
+              minHeight: size.settingsRow,
+              justifyContent: "center",
+              borderTopWidth: StyleSheet.hairlineWidth,
+              borderTopColor: colors.line,
+              opacity: pressed ? opacity.pressed : 1,
+            })}
+          >
+            <Text tone="accent" style={{ fontSize: fontSize.body, fontFamily: fontFamily.semibold }}>
+              Choose a different file
+            </Text>
+          </Pressable>
+        </FileSummaryCard>
+        <Text tone="muted" style={{ marginHorizontal: 2, marginTop: spacing.md, fontSize: fontSize.small, lineHeight: lineHeight.small }}>
+          <Text tone="ink" style={{ fontSize: fontSize.small, fontFamily: fontFamily.semibold }}>
+            This replaces everything on this phone
+          </Text>
+          : routines, workouts, custom exercises and settings. It can’t be undone. Your Pro purchase isn’t touched.
         </Text>
-        <View style={{ backgroundColor: colors.card, borderRadius: radius.card, paddingHorizontal: spacing.lg, borderWidth: 2, borderColor: colors.accent }}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md, height: size.row }}>
-            <View style={{ width: size.tile + 4, height: size.tile + 4, borderRadius: radius.tile, backgroundColor: colors.accentTint, alignItems: "center", justifyContent: "center" }}>
-              <Ionicons name="document-outline" size={size.icon + 2} color={colors.accent} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text numberOfLines={1} style={{ fontSize: fontSize.label, fontFamily: fontFamily.semibold }}>
-                {picked.name}
-              </Text>
-              <Text tone="muted" style={{ fontSize: fontSize.caption }}>
-                .increment file{picked.bytes !== null ? ` · ${fileSizeText(picked.bytes)}` : ""}
-              </Text>
-            </View>
-          </View>
-          {rows.map(([label, value]) => (
-            <View key={label} style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", height: size.tile + 2, borderTopWidth: 1, borderTopColor: colors.line }}>
-              <Text tone="soft" style={{ fontSize: fontSize.label }}>
-                {label}
-              </Text>
-              <Text style={{ fontSize: fontSize.label, fontFamily: fontFamily.semibold }}>{value}</Text>
-            </View>
-          ))}
-        </View>
-        <Pressable accessibilityRole="button" onPress={close} style={({ pressed }) => ({ height: size.tile + 4, alignItems: "center", justifyContent: "center", opacity: pressed ? opacity.pressed : 1 })}>
-          <Text tone="accent" style={{ fontSize: fontSize.label, fontFamily: fontFamily.semibold }}>
-            Choose a different file
-          </Text>
-        </Pressable>
-        <Card style={{ borderRadius: radius.lg, flexDirection: "row", gap: spacing.sm, alignItems: "flex-start" }}>
-          <Ionicons name="warning-outline" size={size.check + 1} color={colors.danger} />
-          <Text tone="soft" style={{ flex: 1, fontSize: fontSize.small, lineHeight: lineHeight.small }}>
-            Restoring replaces the training data on this phone: your routines, workouts, custom exercises and settings. It can’t be undone. Your Pro purchase isn’t touched.
-          </Text>
-        </Card>
       </ScrollView>
-      <View style={{ position: "absolute", left: spacing.xl, right: spacing.xl, bottom: spacing.xxl }}>
-        <Button label="Restore this backup" large disabled={busy} onPress={onRestore} />
-      </View>
+      <BottomBar>
+        <Button label="Restore this backup" stretch disabled={busy} onPress={onRestore} />
+      </BottomBar>
     </View>
   );
 }

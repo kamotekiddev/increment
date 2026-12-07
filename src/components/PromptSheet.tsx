@@ -1,18 +1,13 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
-import type { ComponentProps, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { View } from "react-native";
 
-import { fontFamily, fontSize, spacing, useColors } from "@/theme";
+import { fontFamily, fontSize, lineHeight, spacing } from "@/theme";
 import { BottomSheet } from "./BottomSheet";
 import { Text } from "./Text";
 
 export interface PromptSheetProps {
   visible: boolean;
   onDismiss: () => void;
-  /** The round icon at the top: a check, a trash can, a clock. */
-  icon: ComponentProps<typeof Ionicons>["name"];
-  /** Accent tints the icon purple; danger tints it red. */
-  tone?: "accent" | "danger";
   title: string;
   body: string;
   /** A phrase inside `body` to set in bold. Ignored when `body` does not contain it. */
@@ -21,30 +16,14 @@ export interface PromptSheetProps {
   children: ReactNode;
 }
 
-/** The top of a prompt: a round tinted icon, then a centered title and text. Use inside a sheet you already have. */
-export function PromptHeader({ icon, tone = "accent", title, body, emphasis }: Pick<PromptSheetProps, "icon" | "tone" | "title" | "body" | "emphasis">) {
-  const colors = useColors();
-  const iconColor = tone === "danger" ? colors.danger : colors.accent;
+/** The top of a prompt: a left-aligned title and text, as on the design canvas (no icon). Use inside a sheet you already have. */
+export function PromptHeader({ title, body, emphasis }: Pick<PromptSheetProps, "title" | "body" | "emphasis">) {
   return (
-    <View style={{ alignItems: "center", gap: spacing.md, paddingTop: spacing.md }}>
-      <View
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        style={{
-          width: 60,
-          height: 60,
-          borderRadius: 30,
-          alignItems: "center",
-          justifyContent: "center",
-          backgroundColor: tone === "danger" ? colors.dangerTint : colors.accentTint,
-        }}
-      >
-        <Ionicons name={icon} size={28} color={iconColor} />
-      </View>
-      <Text variant="title" accessibilityRole="header" style={{ fontSize: fontSize.titleLg, textAlign: "center" }}>
+    <View style={{ gap: spacing.sm }}>
+      <Text variant="title" accessibilityRole="header" style={{ fontSize: fontSize.titleLg, lineHeight: lineHeight.sheetTitle, letterSpacing: -0.4 }}>
         {title}
       </Text>
-      <Text tone="muted" style={{ textAlign: "center" }}>
+      <Text tone="muted" style={{ fontSize: fontSize.body, lineHeight: lineHeight.body }}>
         {emphasis && body.includes(emphasis) ? (
           <>
             {body.slice(0, body.indexOf(emphasis))}
@@ -62,8 +41,8 @@ export function PromptHeader({ icon, tone = "accent", title, body, emphasis }: P
 }
 
 /**
- * The prompt layout from the design canvas (Finish, Discard, Start while one is in progress):
- * a round tinted icon, a centered title and text, then full-width buttons.
+ * The prompt layout from the design canvas: a left-aligned title and text, then full-width buttons
+ * (the main one `large`, Cancel as a `text` Button).
  */
 export function PromptSheet({ visible, onDismiss, children, ...header }: PromptSheetProps) {
   return (
