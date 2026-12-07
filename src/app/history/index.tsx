@@ -1,15 +1,18 @@
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
-import { SectionList, View } from "react-native";
+import { Pressable, SectionList, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { RoundButton, ScreenHeader, Text } from "@/components";
+import { Text } from "@/components";
 import { HistoryEmpty } from "@/history/HistoryEmpty";
 import { HistoryListRow } from "@/history/HistoryListRow";
 import { useWorkoutHistory } from "@/history/useWorkoutHistory";
-import { fontSize, lineHeight, spacing, useColors } from "@/theme";
+import { fontFamily, fontSize, lineHeight, opacity, routinePage, spacing, useColors } from "@/theme";
 
 /** Every finished Workout, newest first, under month titles. Read-only; a row opens Past workout. */
 export default function HistoryScreen() {
   const colors = useColors();
+  const insets = useSafeAreaInsets();
   const sections = useWorkoutHistory();
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -17,20 +20,42 @@ export default function HistoryScreen() {
         sections={sections ?? []}
         keyExtractor={(row) => String(row.workoutId)}
         stickySectionHeadersEnabled={false}
-        contentContainerStyle={{ paddingBottom: spacing.xxl * 2 }}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: spacing.xxl * 2 }}
         ListHeaderComponent={
-          <ScreenHeader left={<RoundButton icon="chevron-back" label="Back to progress" onPress={() => router.back()} />} title="History" />
+          <View style={{ paddingTop: insets.top + spacing.sm, paddingHorizontal: routinePage.side }}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Back to progress"
+              onPress={() => router.back()}
+              style={({ pressed }) => ({
+                width: routinePage.topBar,
+                height: routinePage.topBar,
+                marginLeft: -10,
+                alignItems: "center",
+                justifyContent: "center",
+                opacity: pressed ? opacity.pressed : 1,
+              })}
+            >
+              <Ionicons name="chevron-back" size={24} color={colors.ink} />
+            </Pressable>
+            <Text
+              accessibilityRole="header"
+              style={{ marginTop: spacing.md, paddingHorizontal: 2, fontFamily: fontFamily.bold, fontSize: routinePage.titleSize, lineHeight: routinePage.titleLine, letterSpacing: -1 }}
+            >
+              History
+            </Text>
+          </View>
         }
         ListEmptyComponent={sections === undefined ? undefined : <HistoryEmpty />}
         renderSectionHeader={({ section }) => (
           <Text
-            variant="label"
             tone="muted"
             accessibilityRole="header"
             style={{
-              marginTop: spacing.xl,
-              marginBottom: spacing.md,
-              marginHorizontal: spacing.xl + spacing.xs,
+              marginTop: 18,
+              marginBottom: spacing.sm,
+              marginHorizontal: routinePage.side + 2,
+              fontFamily: fontFamily.semibold,
               fontSize: fontSize.small,
               lineHeight: lineHeight.subtitle,
             }}

@@ -1,4 +1,5 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { LinearGradient } from "expo-linear-gradient";
 import { router, useNavigation } from "expo-router";
 import { useRef } from "react";
 import { Pressable, ScrollView, View } from "react-native";
@@ -6,7 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AUTO_BACKUP_PATH } from "@/backup/backupPro";
 import { Button, Text } from "@/components";
-import { fontFamily, fontSize, lineHeight, minTouch, opacity, pro, radius, size, spacing, textStyle, useColors } from "@/theme";
+import { fontFamily, fontSize, lineHeight, opacity, progressPage, radius, routinePage, spacing, useColors } from "@/theme";
 
 import { proScreensOnTop } from "./proRoutes";
 
@@ -15,60 +16,6 @@ const DISMISS_SETTLE_MS = 350;
 
 /** What Pro includes, as listed on Pro unlocked. */
 const INCLUDED = ["Unlimited routines", "Charts and records", "Automatic backups", "Custom exercises and export"];
-
-/** One faint ring behind the hero's check. */
-function Ring({ diameter, width, ringOpacity }: { diameter: number; width: number; ringOpacity: number }) {
-  const colors = useColors();
-  return (
-    <View
-      aria-hidden
-      style={{
-        position: "absolute",
-        width: diameter,
-        height: diameter,
-        borderRadius: radius.pill,
-        borderWidth: width,
-        borderColor: colors.onAccent,
-        opacity: ringOpacity,
-      }}
-    />
-  );
-}
-
-function Hero() {
-  const colors = useColors();
-  return (
-    <View
-      style={{
-        height: size.hero,
-        borderRadius: radius.hero,
-        backgroundColor: colors.accent,
-        overflow: "hidden",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: spacing.md,
-      }}
-    >
-      <Ring diameter={pro.outerRing} width={pro.outerRingWidth} ringOpacity={pro.outerRingOpacity} />
-      <Ring diameter={pro.innerRing} width={pro.innerRingWidth} ringOpacity={pro.innerRingOpacity} />
-      <View
-        style={{
-          width: size.heroTile,
-          height: size.heroTile,
-          borderRadius: radius.pill,
-          backgroundColor: colors.onAccent,
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <Ionicons name="checkmark" size={pro.heroCheck} color={colors.accent} />
-      </View>
-      <Text tone="onAccent" style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.small, opacity: opacity.onAccentSoft }}>
-        Lifetime access
-      </Text>
-    </View>
-  );
-}
 
 /**
  * Pro unlocked: shown once each time Pro switches on. Start using Pro dismisses it together with the
@@ -110,22 +57,27 @@ export function ProUnlockedScreen() {
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <ScrollView
         contentContainerStyle={{
-          paddingTop: insets.top + spacing.xl,
-          paddingHorizontal: spacing.lg + spacing.xs,
-          paddingBottom: spacing.xl,
-          gap: spacing.lg,
+          paddingTop: insets.top + spacing.xxl + spacing.sm,
+          paddingHorizontal: routinePage.side,
+          paddingBottom: routinePage.pinnedClearance + spacing.xxl,
         }}
       >
-        <Hero />
-        <View style={{ gap: spacing.snug, paddingHorizontal: 2 }}>
-          <Text accessibilityRole="header" style={{ fontFamily: fontFamily.bold, ...textStyle.screenTitle }}>
-            Pro unlocked
-          </Text>
-          <Text tone="muted" style={{ fontSize: fontSize.body, lineHeight: lineHeight.body }}>
-            Thanks for supporting Increment. All of this is yours now, forever.
-          </Text>
-        </View>
-        <View style={{ backgroundColor: colors.card, borderRadius: radius.lg, paddingHorizontal: spacing.lg, paddingVertical: 2 }}>
+        <Text tone="accent" style={{ paddingHorizontal: 2, fontFamily: fontFamily.semibold, fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}>
+          Lifetime access
+        </Text>
+        <Text
+          accessibilityRole="header"
+          style={{ marginTop: spacing.xs, paddingHorizontal: 2, fontFamily: fontFamily.bold, fontSize: routinePage.titleSize, lineHeight: routinePage.titleLine, letterSpacing: -1 }}
+        >
+          Pro unlocked
+        </Text>
+        <Text tone="muted" style={{ marginTop: spacing.snug, marginHorizontal: 2, fontSize: fontSize.body, lineHeight: 22 }}>
+          Thanks for supporting Increment. All of this is yours now, forever.
+        </Text>
+        <View
+          accessibilityLabel="Now unlocked"
+          style={{ marginTop: spacing.xl, paddingHorizontal: routinePage.side, borderRadius: radius.panel, backgroundColor: colors.card }}
+        >
           {INCLUDED.map((item, i) => (
             <View
               key={item}
@@ -133,62 +85,56 @@ export function ProUnlockedScreen() {
                 flexDirection: "row",
                 alignItems: "center",
                 gap: spacing.md,
-                minHeight: minTouch,
+                minHeight: progressPage.listRow,
                 borderTopWidth: i === 0 ? 0 : 1,
                 borderTopColor: colors.line,
               }}
             >
-              <View
-                style={{
-                  width: pro.itemCheck,
-                  height: pro.itemCheck,
-                  borderRadius: radius.pill,
-                  backgroundColor: colors.accentTint,
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <Ionicons name="checkmark" size={pro.itemCheckGlyph} color={colors.accent} />
-              </View>
-              <Text style={{ flex: 1, fontFamily: fontFamily.medium, fontSize: fontSize.label }}>{item}</Text>
+              <Ionicons name="checkmark" size={18} color={colors.accent} />
+              <Text style={{ flex: 1, fontSize: fontSize.body, lineHeight: lineHeight.label }}>{item}</Text>
             </View>
           ))}
         </View>
+        <Text
+          tone="muted"
+          accessibilityRole="header"
+          style={{ marginTop: spacing.xl, marginBottom: spacing.sm, marginHorizontal: 2, fontFamily: fontFamily.semibold, fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}
+        >
+          Recommended first step
+        </Text>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Turn on automatic backups"
           onPress={turnOnAutomaticBackups}
-          style={{
+          style={({ pressed }) => ({
             flexDirection: "row",
             alignItems: "center",
             gap: spacing.md,
-            backgroundColor: colors.accentTint,
-            borderRadius: radius.row,
-            padding: spacing.md + 2,
-          }}
+            minHeight: 64,
+            paddingVertical: 10,
+            paddingLeft: routinePage.side,
+            paddingRight: 14,
+            borderRadius: radius.panel,
+            backgroundColor: colors.card,
+            opacity: pressed ? opacity.pressed : 1,
+          })}
         >
-          <View
-            style={{
-              width: size.tile,
-              height: size.tile,
-              borderRadius: radius.tile,
-              backgroundColor: colors.accent,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <Ionicons name="time-outline" size={size.icon} color={colors.onAccent} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.label }}>Turn on automatic backups</Text>
-            <Text tone="muted" style={{ fontSize: fontSize.small }}>
-              Recommended first step. Takes 10 seconds.
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.body, lineHeight: lineHeight.label }}>Turn on automatic backups</Text>
+            <Text tone="muted" style={{ fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}>
+              Takes 10 seconds.
             </Text>
           </View>
-          <Ionicons name="chevron-forward" size={size.icon} color={colors.accent} />
+          <Ionicons name="chevron-forward" size={16} color={colors.iconFaint} />
         </Pressable>
       </ScrollView>
-      <View style={{ paddingHorizontal: spacing.lg + spacing.xs, paddingTop: spacing.md, paddingBottom: insets.bottom + spacing.lg }}>
+      <LinearGradient
+        pointerEvents="none"
+        colors={[colors.bgClear, colors.bg, colors.bg]}
+        locations={[0, 0.55, 1]}
+        style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: routinePage.pinnedClearance + spacing.xxl }}
+      />
+      <View style={{ position: "absolute", left: routinePage.side, right: routinePage.side, bottom: Math.max(insets.bottom, routinePage.pinnedBottom - spacing.sm) }}>
         <Button label="Start using Pro" large onPress={startUsingPro} />
       </View>
     </View>

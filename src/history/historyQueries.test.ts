@@ -256,14 +256,6 @@ describe("pastWorkout", () => {
     expect(pastWorkout(id, "kg")?.cards[0].target).toBeNull();
   });
 
-  it("flags a Workout exercise done as a Deload", () => {
-    const id = logWorkout({ routineId: routine("Push day A"), date: "2026-11-12", startedAt: at(2026, 11, 12) }, [
-      { name: "Barbell bench press", position: 0, target: [55, 8], deload: true },
-      { name: "Overhead press", position: 1, target: [40, 8] },
-    ]);
-    expect(pastWorkout(id, "kg")?.cards.map((c) => c.deload)).toEqual([true, false]);
-  });
-
   it("shows one chip per done Working set, in set order, leaving out warm-ups and sets not done", () => {
     const id = logWorkout({ routineId: routine("Push day A"), date: "2026-11-12", startedAt: at(2026, 11, 12) }, [
       {

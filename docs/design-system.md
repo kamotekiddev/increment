@@ -21,7 +21,7 @@ The full system lives at https://claude.ai/artifact/2eEe2GhySr9xx6LqTbmGhs. This
 | icon-faint | `#85858B` | Inactive icons |
 | accent | `#157A3B` | Actions, active tab, progress |
 | accent-tint | `#E8F5EC` | Progress pills, highlights (alias: `pr`) |
-| accent-tint-line | `#D3EBDB` | A divider on the accent tint (the Paywall table's Pro column) |
+| accent-tint-line | `#D3EBDB` | A divider on the accent tint (the in-progress workout bar) |
 | accent-layer-1 | `#73AF89` | Second bar of the Exercise detail hero (the Today deck no longer uses it) |
 | accent-layer-2 | `#B9D7C4` | Third bar of the Exercise detail hero |
 | danger | `#C62828` | Destructive actions |
@@ -54,9 +54,9 @@ Line heights that a component sets itself come from `lineHeight` in `src/theme` 
 - **Bottom sheet**: `bg` colour (not white), with rounded top corners, over a dimmed backdrop. Used for pop-ups, confirmations and pickers. Its React Native content sits in an `RNHostView` (never a `Host`) inside the native sheet.
 - **Routine screens**: in-page headers with round buttons instead of the native header, white cards on `bg`, and the main action fixed at the bottom. Sizes come from `size` in `src/theme`.
 - **Settings rows and the Default rest − / +**: sizes come from `size` too (`size.settingsRow`, `size.stepper`, `size.stepperValue`); the 36 pt − / + reach 44 pt with hitSlop.
-- **History rows**: a History row is at least `size.historyRow` (64 pt) tall.
+- **History rows**: a History row is at least `progressPage.historyRow` (60 pt) tall, with an 84 pt date column.
 - **Radio cards** (the Overload rule panel's rule types): a `size.radio` (22 pt) circle at the end of the card, accent-filled with a `size.radioDot` (8 pt) white dot when selected.
-- **Paywall and Pro unlocked**: both are modal screens. The Paywall's Free/Pro table is a white card whose Pro column sits on the accent tint, divided by `accent-tint-line`. Its main button is a large Button (50 pt); while a payment is pending it turns accent tint with accent text and a clock. Pro unlocked opens with an accent hero (`size.hero`, `radius.hero`) holding a white check circle inside two faint rings. Their sizes come from `pro` in `src/theme`.
+- **Paywall and Pro unlocked**: both are modal screens on the grey page. The Paywall's "Pro adds" is a white `radius.panel` list with an accent check before each feature, and Pro unlocked has the same list; neither has a hero. Their main button is a large Button (50 pt) pinned at the bottom (Pro unlocked over a fade); while a payment is pending it turns accent tint with accent text and a clock. List and figure sizes come from `progressPage` in `src/theme`.
 - **Increment Pro card** (top of Settings): a white `radius.card` row, `size.pickerRow` (62 pt) tall, with a `pro.cardIcon` (38 pt) accent circle holding a white star, then "Increment Pro". Free ends in an accent "Unlock" and a faint chevron, and opens the Paywall; Pro ends in a muted "Unlocked" and an accent check, and can't be tapped.
 - **Welcome and Quick start** (the onboarding screens): both use a `onboardingGutter` (16 pt) side margin and a pinned footer of buttons (`OnboardingFooter`) under it, with the big heading in one shared style (`OnboardingTitle`). Welcome's hero illustration (a `welcomeHero.corner` (16 pt) box holding an accent disc, a faint ring and two floating cards) takes its sizes, paddings, tracking and card shadow (`shadowOpacity`, `shadowRadius`, `shadowOffsetY`, `shadowElevation`) from `welcomeHero` in `src/theme`. Quick start and Your plan take their heading (`quickStart.heading*`), row heights (`defaultRow`, `unitRow`, `planRow`), day label width and gaps, and footer space from `quickStart` and `yourPlan`.
 - Touch targets are at least 44 pt.

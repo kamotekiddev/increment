@@ -6,7 +6,7 @@ import { Pressable, ScrollView, View } from "react-native";
 import { BottomSheet, Input, Text } from "@/components";
 import { haptic } from "@/haptics";
 import { equipmentIcon } from "@/library/exerciseMeta";
-import { fontFamily, minTouch, opacity, radius, size, spacing, useColors } from "@/theme";
+import { fontFamily, fontSize, minTouch, opacity, radius, size, spacing, useColors } from "@/theme";
 
 import { filterPicker, showsSearch } from "./pickerFilter";
 import { pickStore } from "./pickStore";
@@ -28,7 +28,7 @@ function EquipmentTile({ equipment }: { equipment: string }) {
  * The exercise pill under the Progress title. Tapping it opens a bottom sheet with every exercise Progress can
  * show (search above 8); tapping a row remembers the pick and closes the sheet.
  */
-export function ExercisePicker({ exerciseId, name, equipment }: { exerciseId: number; name: string; equipment: string }) {
+export function ExercisePicker({ exerciseId, name }: { exerciseId: number; name: string }) {
   const colors = useColors();
   const [list, setList] = useState<PickerExercise[] | null>(null);
   const [query, setQuery] = useState("");
@@ -52,22 +52,19 @@ export function ExercisePicker({ exerciseId, name, equipment }: { exerciseId: nu
         accessibilityLabel={`Exercise: ${name}`}
         onPress={open}
         style={({ pressed }) => ({
+          alignSelf: "flex-start",
           flexDirection: "row",
           alignItems: "center",
-          gap: spacing.md,
-          height: 60,
-          paddingLeft: 10,
-          paddingRight: 18,
-          borderRadius: radius.pill,
-          backgroundColor: colors.card,
+          gap: spacing.snug,
+          minHeight: minTouch,
+          paddingHorizontal: 2,
           opacity: pressed ? opacity.pressed : 1,
         })}
       >
-        <EquipmentTile equipment={equipment} />
-        <Text numberOfLines={1} style={{ flex: 1, fontFamily: fontFamily.semibold }}>
+        <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fontFamily.semibold, fontSize: fontSize.body }}>
           {name}
         </Text>
-        <Ionicons name="chevron-down" size={18} color={colors.iconFaint} />
+        <Ionicons name="chevron-down" size={18} color={colors.ink} />
       </Pressable>
       <BottomSheet visible={list !== null} onDismiss={close}>
         <Text variant="title">Choose exercise</Text>

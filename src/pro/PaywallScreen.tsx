@@ -4,18 +4,18 @@ import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Alert, AppState, Platform, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { RoundButton, Text } from "@/components";
+import { Text } from "@/components";
 import {
   fontFamily,
   fontSize,
   lineHeight,
   minTouch,
   opacity,
-  pro,
+  progressPage,
   radius,
+  routinePage,
   size,
   spacing,
-  textStyle,
   useColors,
 } from "@/theme";
 
@@ -31,132 +31,37 @@ import {
 } from "./paywallState";
 import { buyPro, fetchProProduct, proStore, useProPending } from "./usePro";
 
-/** A table cell's value: included, not included, or a short text ("Unlimited", "3"). */
-type Cell = true | false | string;
-
-/** The Free/Pro table, top to bottom, as drawn on the canvas. */
-const ROWS: { feature: string; free: Cell; pro: Cell }[] = [
-  { feature: "Exercise library", free: true, pro: true },
-  { feature: "Log workouts", free: "Unlimited", pro: "Unlimited" },
-  { feature: "Move to a new phone", free: false, pro: true },
-  { feature: "Automatic backups", free: false, pro: true },
-  { feature: "Routines", free: routinesRowFree(), pro: "Unlimited" },
-  { feature: "Charts and records", free: false, pro: true },
-  { feature: "Custom exercises", free: false, pro: true },
-  { feature: "Export to CSV or PDF", free: false, pro: true },
+/** What Pro adds, top to bottom, as drawn on the canvas. */
+const PRO_ADDS = [
+  "Unlimited routines",
+  "Charts and records",
+  "Custom exercises",
+  "Automatic backups",
+  "Move to a new phone",
+  "Export to CSV or PDF",
 ];
 
-function CellValue({ value, inPro }: { value: Cell; inPro: boolean }) {
-  const colors = useColors();
-  if (value === true) {
-    return (
-      <Ionicons
-        name="checkmark"
-        size={size.check}
-        color={inPro ? colors.accent : colors.inkMuted}
-        accessibilityLabel="Included"
-      />
-    );
-  }
-  if (value === false) {
-    return (
-      <Text accessibilityLabel="Not included" style={{ color: colors.iconFaint, fontSize: fontSize.lead }}>
-        –
-      </Text>
-    );
-  }
-  return (
-    <Text
-      tone={inPro ? "accent" : "soft"}
-      style={{
-        fontFamily: inPro ? fontFamily.semibold : fontFamily.medium,
-        fontSize: fontSize.caption,
-        lineHeight: lineHeight.caption,
-        textAlign: "center",
-      }}
-    >
-      {value}
-    </Text>
-  );
-}
-
-/** The 9-row Free/Pro table, with the Pro column on the accent tint. */
-function ProTable() {
+/** The "Pro adds" list: a white card, an accent check before each feature. */
+function ProAdds() {
   const colors = useColors();
   return (
-    <View
-      style={{
-        backgroundColor: colors.card,
-        borderRadius: radius.card,
-        paddingTop: spacing.snug,
-        paddingRight: spacing.md,
-        paddingBottom: spacing.md,
-        paddingLeft: spacing.lg,
-      }}
-    >
-      <View style={{ flexDirection: "row", alignItems: "center", height: pro.tableRow }}>
-        <Text tone="muted" style={{ flex: 1, fontFamily: fontFamily.medium, fontSize: fontSize.caption }}>
-          What you get
-        </Text>
-        <Text tone="muted" style={{ width: pro.freeColumn, textAlign: "center", fontFamily: fontFamily.semibold, fontSize: fontSize.small }}>
-          Free
-        </Text>
+    <View accessibilityLabel="Pro adds" style={{ paddingHorizontal: routinePage.side, borderRadius: radius.panel, backgroundColor: colors.card }}>
+      {PRO_ADDS.map((item, i) => (
         <View
+          key={item}
           style={{
-            width: pro.proColumn,
-            height: pro.tableRow,
-            backgroundColor: colors.accentTint,
-            borderTopLeftRadius: radius.md,
-            borderTopRightRadius: radius.md,
+            flexDirection: "row",
             alignItems: "center",
-            justifyContent: "center",
+            gap: spacing.md,
+            minHeight: progressPage.listRow,
+            borderTopWidth: i === 0 ? 0 : 1,
+            borderTopColor: colors.line,
           }}
         >
-          <View style={{ backgroundColor: colors.accent, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.xs }}>
-            <Text tone="onAccent" style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.caption }}>
-              Pro
-            </Text>
-          </View>
+          <Ionicons name="checkmark" size={18} color={colors.accent} />
+          <Text style={{ flex: 1, fontSize: fontSize.body, lineHeight: lineHeight.label }}>{item}</Text>
         </View>
-      </View>
-      {ROWS.map((row, i) => {
-        const last = i === ROWS.length - 1;
-        return (
-          <View key={row.feature} style={{ flexDirection: "row", minHeight: pro.tableRow }}>
-            <View
-              style={{
-                flex: 1,
-                justifyContent: "center",
-                paddingVertical: spacing.sm,
-                paddingRight: spacing.sm,
-                borderTopWidth: 1,
-                borderTopColor: colors.line,
-              }}
-            >
-              <Text style={{ fontFamily: fontFamily.medium, fontSize: fontSize.meta, lineHeight: lineHeight.subtitle }}>{row.feature}</Text>
-            </View>
-            <View
-              style={{ width: pro.freeColumn, alignItems: "center", justifyContent: "center", borderTopWidth: 1, borderTopColor: colors.line }}
-            >
-              <CellValue value={row.free} inPro={false} />
-            </View>
-            <View
-              style={{
-                width: pro.proColumn,
-                alignItems: "center",
-                justifyContent: "center",
-                backgroundColor: colors.accentTint,
-                borderTopWidth: 1,
-                borderTopColor: colors.accentTintLine,
-                borderBottomLeftRadius: last ? radius.md : 0,
-                borderBottomRightRadius: last ? radius.md : 0,
-              }}
-            >
-              <CellValue value={row.pro} inPro />
-            </View>
-          </View>
-        );
-      })}
+      ))}
     </View>
   );
 }
@@ -193,7 +98,7 @@ function UnlockButton({ state, onPress }: { state: PaywallButtonState; onPress: 
 }
 
 /**
- * The Paywall: the Free/Pro table and the one-time purchase. It fetches the store's price on open and on
+ * The Paywall: the list of what Pro adds and the one-time purchase. It fetches the store's price on open and on
  * each return to the foreground. Once Pro switches on, Pro unlocked takes its place (`useProUnlockedScreen`).
  */
 export function PaywallScreen() {
@@ -269,13 +174,27 @@ export function PaywallScreen() {
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <ScrollView
         contentContainerStyle={{
-          paddingTop: insets.top + spacing.lg,
-          paddingHorizontal: spacing.lg + spacing.xs,
-          paddingBottom: insets.bottom + spacing.xl,
-          gap: spacing.lg,
+          paddingTop: insets.top + spacing.sm,
+          paddingHorizontal: routinePage.side,
+          paddingBottom: insets.bottom + routinePage.pinnedClearance + spacing.xxl,
         }}
       >
-        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", minHeight: size.round }}>
+        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", minHeight: routinePage.topBar }}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Close"
+            onPress={() => router.back()}
+            style={({ pressed }) => ({
+              width: routinePage.topBar,
+              height: routinePage.topBar,
+              marginLeft: -10,
+              alignItems: "center",
+              justifyContent: "center",
+              opacity: pressed ? opacity.pressed : 1,
+            })}
+          >
+            <Ionicons name="close" size={24} color={colors.ink} />
+          </Pressable>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={restoring ? "Checking…" : "Restore purchase"}
@@ -287,44 +206,62 @@ export function PaywallScreen() {
               flexDirection: "row",
               alignItems: "center",
               gap: spacing.sm,
-              paddingHorizontal: spacing.xs,
               opacity: pressed ? opacity.pressed : 1,
             })}
           >
             {restoring ? <ActivityIndicator size="small" color={colors.iconFaint} /> : null}
             <Text
-              tone="muted"
-              style={[{ fontFamily: fontFamily.medium, fontSize: fontSize.label }, restoring && { color: colors.iconFaint }]}
+              tone="accent"
+              style={[{ fontFamily: fontFamily.semibold, fontSize: fontSize.label }, restoring && { color: colors.iconFaint }]}
             >
               {restoring ? "Checking…" : "Restore purchase"}
             </Text>
           </Pressable>
-          <RoundButton icon="close" label="Close" onPress={() => router.back()} />
         </View>
-        <View style={{ gap: spacing.xs, paddingTop: spacing.md, paddingHorizontal: spacing.xs }}>
-          <Text accessibilityRole="header" style={{ fontFamily: fontFamily.bold, ...textStyle.screenTitle }}>
-            Increment Pro
-          </Text>
-          <Text tone="muted" style={{ fontSize: fontSize.body, lineHeight: lineHeight.body }}>
-            Pay once and keep it forever.
-          </Text>
-        </View>
-        <ProTable />
-        <View style={{ alignItems: "center", gap: spacing.sm }}>
-          <UnlockButton state={state} onPress={() => void unlock()} />
-          <Text
-            tone={state.lineStrong ? "soft" : "muted"}
-            style={{
-              fontFamily: state.lineStrong ? fontFamily.medium : fontFamily.regular,
-              fontSize: fontSize.caption,
-              lineHeight: lineHeight.detail,
-              textAlign: "center",
-            }}
-          >
-            {state.line}
-          </Text>
-        </View>
+        <Text
+          accessibilityRole="header"
+          style={{ marginTop: 14, paddingHorizontal: 2, fontFamily: fontFamily.bold, fontSize: routinePage.titleSize, lineHeight: routinePage.titleLine, letterSpacing: -1 }}
+        >
+          Increment Pro
+        </Text>
+        <Text tone="muted" style={{ marginTop: spacing.snug, marginHorizontal: 2, fontSize: fontSize.body, lineHeight: 22 }}>
+          Pay once and keep it forever.
+        </Text>
+        <Text
+          tone="muted"
+          accessibilityRole="header"
+          style={{ marginTop: 22, marginBottom: spacing.sm, marginHorizontal: 2, fontFamily: fontFamily.semibold, fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}
+        >
+          Pro adds
+        </Text>
+        <ProAdds />
+        <Text tone="muted" style={{ marginTop: 14, marginHorizontal: 2, fontSize: fontSize.small, lineHeight: 20 }}>
+          {`Free always keeps the exercise library, unlimited logging and ${routinesRowFree()} routines.`}
+        </Text>
       </ScrollView>
+      <View
+        style={{
+          position: "absolute",
+          left: routinePage.side,
+          right: routinePage.side,
+          bottom: Math.max(insets.bottom, routinePage.pinnedBottom - spacing.sm),
+          alignItems: "center",
+          gap: 10,
+        }}
+      >
+        <UnlockButton state={state} onPress={() => void unlock()} />
+        <Text
+          tone={state.lineStrong ? "soft" : "muted"}
+          style={{
+            fontFamily: state.lineStrong ? fontFamily.medium : fontFamily.regular,
+            fontSize: fontSize.caption,
+            lineHeight: lineHeight.detail,
+            textAlign: "center",
+          }}
+        >
+          {state.line}
+        </Text>
+      </View>
     </View>
   );
 }

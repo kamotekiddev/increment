@@ -6,7 +6,7 @@ import Svg, { Circle, Path, Rect } from "react-native-svg";
 import { BottomSheet, Text } from "@/components";
 import { shortDateLabel } from "@/history/historyQueries";
 import { chartSeriesFrom, chartSource, type ChartMetric, type ChartRange } from "@/records/recordsQueries";
-import { chart, fontFamily, fontSize, lineHeight, minTouch, opacity, radius, spacing, useColors } from "@/theme";
+import { chart, fontFamily, fontSize, lineHeight, minTouch, opacity, progressPage, radius, spacing, useColors } from "@/theme";
 import type { Unit } from "@/units";
 
 import { chartGeometry, nearestPointIndex } from "./chartGeometry";
@@ -96,10 +96,10 @@ export function ProgressChart({
       : "Your chart starts after your second workout.";
 
   return (
-    <View style={{ gap: spacing.md }}>
+    <View style={{ gap: spacing.sm }}>
       <View
         accessibilityRole="tablist"
-        style={{ flexDirection: "row", gap: chart.toggleGap, padding: chart.togglePadding, borderRadius: radius.pill, backgroundColor: colors.bg }}
+        style={{ flexDirection: "row", gap: chart.toggleGap, padding: chart.togglePadding, borderRadius: progressPage.toggleRadius, backgroundColor: colors.sunk }}
       >
         {toggle.map((t) => {
           const on = t.metric === metric;
@@ -111,31 +111,48 @@ export function ProgressChart({
               onPress={() => setMetric(t.metric)}
               style={({ pressed }) => ({
                 flex: 1,
-                minHeight: minTouch,
+                minHeight: progressPage.toggleTab,
                 alignItems: "center",
                 justifyContent: "center",
-                paddingVertical: spacing.sm,
-                borderRadius: radius.pill,
-                backgroundColor: on ? colors.accent : chart.clear,
+                paddingHorizontal: spacing.xs,
+                borderRadius: radius.sm - 2,
+                backgroundColor: on ? colors.card : chart.clear,
                 opacity: pressed ? opacity.pressed : 1,
               })}
             >
-              <Text tone={on ? "onAccent" : undefined} style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.caption }}>
+              <Text
+                numberOfLines={1}
+                tone={on ? undefined : "soft"}
+                style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.small }}
+              >
                 {t.label}
               </Text>
             </Pressable>
           );
         })}
       </View>
-      {plottable ? (
-        <View style={{ gap: spacing.snug }}>
-          <Text style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.small }}>
-            {`${number(selected.value)} ${unitLabel} · ${shortDateLabel(selected.date)}`}
+      <View style={{ gap: spacing.sm, paddingTop: 14, paddingHorizontal: 14, paddingBottom: spacing.md, borderRadius: radius.panel, backgroundColor: colors.card }}>
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 32 }}>
+          <Text style={{ flexShrink: 1, fontFamily: fontFamily.bold, fontSize: fontSize.body, letterSpacing: -0.15 }}>
+            {plottable ? `${number(selected.value)} ${unitLabel} · ${shortDateLabel(selected.date)}` : ""}
           </Text>
-          <View
-            onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
-            style={{ borderRadius: radius.inset, overflow: "hidden", backgroundColor: colors.bg }}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Range: ${rangeLabel}. Tap to change.`}
+            onPress={() => setRangeOpen(true)}
+            hitSlop={spacing.sm}
+            style={({ pressed }) => ({ minHeight: minTouch, justifyContent: "center", paddingLeft: spacing.md, opacity: pressed ? opacity.pressed : 1 })}
           >
+            <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.xs }}>
+              <Text tone="accent" style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.small }}>
+                {rangeLabel}
+              </Text>
+              <Ionicons name="chevron-down" size={14} color={colors.accent} />
+            </View>
+          </Pressable>
+        </View>
+        {plottable ? (
+          <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
             <Svg
               viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
               width="100%"
@@ -144,7 +161,7 @@ export function ProgressChart({
               accessibilityRole="image"
               accessibilityLabel={`${toggle.find((t) => t.metric === metric)?.label} chart, ${points.length} workouts, selected ${number(selected.value)} ${unitLabel}, ${shortDateLabel(selected.date)}`}
             >
-              <Path d={`M0 ${geometry.ticks[1].y}H${WIDTH}`} stroke={colors.line} />
+              <Path d={`M0 ${HEIGHT / 3}H${WIDTH}M0 ${(HEIGHT * 2) / 3}H${WIDTH}`} stroke={colors.line} />
               <Path d={geometry.areaPath} fill={colors.accent} opacity={chart.fillOpacity} />
               <Path d={geometry.linePath} stroke={colors.accent} strokeWidth={chart.lineWidth} fill="none" strokeLinecap="round" strokeLinejoin="round" />
               {geometry.points.map((p, i) => {
@@ -164,46 +181,16 @@ export function ProgressChart({
               <Rect x={0} y={0} width={WIDTH} height={HEIGHT} fill={chart.clear} onPress={pick} />
             </Svg>
           </View>
-        </View>
-      ) : (
-        <View
-          style={{
-            height: chart.emptyHeight,
-            alignItems: "center",
-            justifyContent: "center",
-            paddingHorizontal: chart.emptyPaddingX,
-            borderRadius: radius.inset,
-            backgroundColor: colors.bg,
-          }}
-        >
-          <Text tone="muted" style={{ fontSize: fontSize.small, lineHeight: lineHeight.detail, textAlign: "center" }}>
-            {message}
-          </Text>
-        </View>
-      )}
-      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-        <Text tone="muted" style={{ fontSize: fontSize.caption }}>
-          {plottable ? `${number(Math.min(...values))} to ${number(Math.max(...values))} ${unitLabel}` : ""}
-        </Text>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Range: ${rangeLabel}. Tap to change.`}
-          onPress={() => setRangeOpen(true)}
-          style={({ pressed }) => ({
-            minHeight: minTouch,
-            justifyContent: "center",
-            paddingHorizontal: spacing.md,
-            paddingVertical: spacing.sm,
-            borderRadius: radius.pill,
-            backgroundColor: colors.bg,
-            opacity: pressed ? opacity.pressed : 1,
-          })}
-        >
-          <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.xs }}>
-            <Text style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.caption }}>{rangeLabel}</Text>
-            <Ionicons name="chevron-down" size={14} color={colors.iconFaint} />
+        ) : (
+          <View style={{ height: chart.emptyHeight, alignItems: "center", justifyContent: "center", paddingHorizontal: chart.emptyPaddingX }}>
+            <Text tone="muted" style={{ fontSize: fontSize.small, lineHeight: lineHeight.detail, textAlign: "center" }}>
+              {message}
+            </Text>
           </View>
-        </Pressable>
+        )}
+        <Text tone="muted" style={{ fontSize: fontSize.caption, lineHeight: lineHeight.caption }}>
+          {plottable ? `${number(Math.min(...values))} to ${number(Math.max(...values))} ${unitLabel}` : " "}
+        </Text>
       </View>
       <BottomSheet visible={rangeOpen} onDismiss={() => setRangeOpen(false)}>
         <View style={{ gap: spacing.xs }}>

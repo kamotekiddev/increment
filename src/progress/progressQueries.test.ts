@@ -172,7 +172,7 @@ describe("exerciseProgress hero", () => {
     expect(heroOf(id)).toMatchObject({
       dateLabel: "Thu, 12 Nov",
       topSet: { text: "62.5 × 8", unit: "kg" },
-      line: "Thu, 12 Nov · up 2.5 kg since 4 Nov",
+      change: "↑ 2.5 kg since 4 Nov",
     });
   });
 
@@ -180,34 +180,34 @@ describe("exerciseProgress hero", () => {
     const id = exercise("Bench");
     save({ day: PREV, lifts: lift(id, one(62.5, 8)) });
     save({ day: LAST, lifts: lift(id, one(60, 8)) });
-    expect(heroOf(id)?.line).toBe("Thu, 12 Nov · down 2.5 kg since 4 Nov");
+    expect(heroOf(id)?.change).toBe("↓ 2.5 kg since 4 Nov");
   });
 
   it("says 'same as' for an equal top set", () => {
     const id = exercise("Bench");
     save({ day: PREV, lifts: lift(id, one(62.5, 8)) });
     save({ day: LAST, lifts: lift(id, one(62.5, 8)) });
-    expect(heroOf(id)?.line).toBe("Thu, 12 Nov · same as 4 Nov");
+    expect(heroOf(id)?.change).toBe("Same as 4 Nov");
   });
 
   it("counts reps when the weight is the same", () => {
     const id = exercise("Bench");
     save({ day: PREV, lifts: lift(id, one(62.5, 8)) });
     save({ day: LAST, lifts: lift(id, one(62.5, 10)) });
-    expect(heroOf(id)?.line).toBe("Thu, 12 Nov · up 2 reps since 4 Nov");
+    expect(heroOf(id)?.change).toBe("↑ 2 reps since 4 Nov");
   });
 
   it("says 'first workout' with no earlier workout", () => {
     const id = exercise("Bench");
     save({ day: LAST, lifts: lift(id, one(62.5, 8)) });
-    expect(heroOf(id)?.line).toBe("Thu, 12 Nov · first workout");
+    expect(heroOf(id)?.change).toBe("First workout");
   });
 
   it("compares a bodyweight exercise in reps and shows the top set as reps", () => {
     const id = exercise("Pull-up", "bodyweight");
     save({ day: PREV, lifts: lift(id, one(0, 9)) });
     save({ day: LAST, lifts: lift(id, one(0, 6), one(0, 10)) });
-    expect(heroOf(id)).toMatchObject({ topSet: { text: "10 reps", unit: null }, line: "Thu, 12 Nov · up 1 rep since 4 Nov" });
+    expect(heroOf(id)).toMatchObject({ topSet: { text: "10 reps", unit: null }, change: "↑ 1 rep since 4 Nov" });
   });
 
   it("picks the heaviest set, more reps on a tie, and ignores warm-up and unchecked sets", () => {
@@ -225,7 +225,7 @@ describe("exerciseProgress hero", () => {
     save({ day: 5, lifts: lift(id, one(90, 8, { done: false })) });
     save({ day: 7, inProgress: true, lifts: lift(id, one(100, 8)) });
     save({ day: LAST, lifts: lift(id, one(52.5, 8)) });
-    expect(heroOf(id)?.line).toBe("Thu, 12 Nov · up 2.5 kg since 2 Nov");
+    expect(heroOf(id)?.change).toBe("↑ 2.5 kg since 2 Nov");
   });
 
   it("compares a set in the other unit in kg and shows it with '≈'", () => {
@@ -234,7 +234,7 @@ describe("exerciseProgress hero", () => {
     save({ day: LAST, lifts: lift(id, one(145, 8, { unit: "lb" })) }); // 65.77 kg
     expect(heroOf(id, "kg")).toMatchObject({
       topSet: { text: "≈65.8 × 8", unit: "kg" },
-      line: "Thu, 12 Nov · up ≈5.8 kg since 4 Nov",
+      change: "↑ ≈5.8 kg since 4 Nov",
     });
   });
 
@@ -242,7 +242,7 @@ describe("exerciseProgress hero", () => {
     const id = exercise("Bench");
     save({ day: PREV, lifts: lift(id, one(135, 8, { unit: "lb" })) });
     save({ day: LAST, lifts: lift(id, one(140, 8, { unit: "lb" })) });
-    expect(heroOf(id, "lb")?.line).toBe("Thu, 12 Nov · up 5 lb since 4 Nov");
+    expect(heroOf(id, "lb")?.change).toBe("↑ 5 lb since 4 Nov");
   });
 
   it("has no hero for an exercise with no finished workout, and null for an unknown id", () => {
