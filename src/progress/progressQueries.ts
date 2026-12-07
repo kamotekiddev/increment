@@ -139,9 +139,11 @@ export interface Hero {
   /** `Thu, 12 Nov` */
   dateLabel: string;
   topSet: HeroTopSet;
-  /** `Thu, 12 Nov · up 2.5 kg since 29 Oct`, or `Thu, 12 Nov · first workout`. */
-  line: string;
-  /** The last workout set at least one Record (the accent "New record" pill). */
+  /** `↑ 2.5 kg since 29 Oct`, `↓ 2.5 kg since 29 Oct`, `Same as 29 Oct`, or `First workout`. */
+  change: string;
+  /** Which way the top set went since the workout before; "up" gives the accent colour. */
+  direction: "up" | "down" | "same" | "first";
+  /** The last workout set at least one Record (" · New record" after the change line). */
   newRecord: boolean;
 }
 
@@ -244,8 +246,8 @@ function topSetText(top: TopSet, loadType: LoadType, unit: Unit): HeroTopSet {
   return { text: `${loggedWeightText({ value: top.weight, unit: top.unit }, unit)} × ${top.reps}`, unit };
 }
 
-/** The comparison with the workout before: `up 2.5 kg since 29 Oct`, `same as 29 Oct`, `up 2 reps since 29 Oct`. */
-function changeText(last: TopSet, prev: TopSet, loadType: LoadType, unit: Unit): string {
+/** The comparison with the workout before: `↑ 2.5 kg since 29 Oct`, `Same as 29 Oct`, `↑ 2 reps since 29 Oct`. */
+function changeText(last: TopSet, prev: TopSet, loadType: LoadType, unit: Unit): { text: string; direction: "up" | "down" | "same" } {
   const since = shortDateLabel(prev.date);
   const kgDiff = last.kg - prev.kg;
   if (loadType === "weighted" && Math.abs(kgDiff) > TOLERANCE_KG) {
@@ -254,11 +256,11 @@ function changeText(last: TopSet, prev: TopSet, loadType: LoadType, unit: Unit):
     const shown = exact
       ? formatNumber(Math.abs(last.weight - prev.weight))
       : `≈${formatNumber(Math.abs(convert(kgDiff, "kg", unit)), 1)}`;
-    return `${kgDiff > 0 ? "up" : "down"} ${shown} ${unit} since ${since}`;
+    return { text: `${kgDiff > 0 ? "↑" : "↓"} ${shown} ${unit} since ${since}`, direction: kgDiff > 0 ? "up" : "down" };
   }
   const repDiff = last.reps - prev.reps;
-  if (repDiff === 0) return `same as ${since}`;
-  return `${repDiff > 0 ? "up" : "down"} ${repsText(Math.abs(repDiff))} since ${since}`;
+  if (repDiff === 0) return { text: `Same as ${since}`, direction: "same" };
+  return { text: `${repDiff > 0 ? "↑" : "↓"} ${repsText(Math.abs(repDiff))} since ${since}`, direction: repDiff > 0 ? "up" : "down" };
 }
 
 /** Hero of one exercise in `unit`; null for an unknown exercise id. */
@@ -283,7 +285,7 @@ export function exerciseProgress(exerciseId: number, unit: Unit): ExerciseProgre
     hero = {
       dateLabel: dateLabel(last.date),
       topSet: topSetText(last, loadType, unit),
-      line: `${dateLabel(last.date)} · ${prev ? changeText(last, prev, loadType, unit) : "first workout"}`,
+      ...(prev ? (({ text, direction }) => ({ change: text, direction }))(changeText(last, prev, loadType, unit)) : { change: "First workout", direction: "first" as const }),
       newRecord: newNames.length > 0,
     };
   }

@@ -140,8 +140,8 @@ function RootStack() {
         <Stack.Screen name="your-plan" />
         <Stack.Screen name="quick-start" />
       </Stack.Protected>
-      <Stack.Screen name="paywall" options={{ presentation: "modal" }} />
-      <Stack.Screen name="pro-unlocked" options={{ presentation: "modal" }} />
+      <Stack.Screen name="paywall" options={{ presentation: "fullScreenModal" }} />
+      <Stack.Screen name="pro-unlocked" options={{ presentation: "fullScreenModal" }} />
       <Stack.Screen name="backup-ready" options={{ presentation: "modal" }} />
     </Stack>
   );

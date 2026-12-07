@@ -116,8 +116,6 @@ export interface PastExerciseCard {
   name: string;
   /** `Target 62.5 × 8`, `Target 10 reps`, or null when the Workout had no Target for it. */
   target: string | null;
-  /** Done as a Deload: the screen shows the grey Deload pill. */
-  deload: boolean;
   /** One per done Working set, in set order: `62.5 × 8`, or `≈20.4 × 10` for a set logged in the other Unit. */
   chips: string[];
 }
@@ -158,7 +156,6 @@ export function pastWorkout(id: number, unit: Unit): PastWorkout | null {
       targetWeightKg: workoutExercises.targetWeightKg,
       targetReps: workoutExercises.targetReps,
       targetUnit: workoutExercises.targetUnit,
-      deload: workoutExercises.isDeload,
     })
     .from(workoutExercises)
     .innerJoin(exercises, eq(exercises.id, workoutExercises.exerciseId))
@@ -196,7 +193,6 @@ export function pastWorkout(id: number, unit: Unit): PastWorkout | null {
           workoutExerciseId: row.workoutExerciseId,
           name: row.name,
           target: targetText(row.loadType, row.targetWeightKg, row.targetReps, row.targetUnit, unit),
-          deload: row.deload,
           chips: done,
         },
       ];

@@ -104,8 +104,6 @@ export const size = {
   stepper: 36,
   /** The least width of a value between − and + (Default rest), so the row does not shift as the value changes. */
   stepperValue: 62,
-  /** A History row (one finished Workout). */
-  historyRow: 64,
   /** A radio circle at the end of a picker row (the Overload rule panel's rule types), and its selected dot. */
   radio: 22,
   radioDot: 8,
@@ -170,6 +168,30 @@ export const libraryPage = {
   createTagLine: 12,
   /** The no-match card's title line. */
   emptyTitleLine: 26,
+} as const;
+
+/** The redrawn Progress, All records, Paywall and Pro unlocked screens: the big top-set figure, list rows and the chart card, in points. */
+export const progressPage = {
+  numeral: 44,
+  numeralLine: 48,
+  /** A Records or Pro list row's least height (Progress records, Paywall and Pro unlocked rows). */
+  recordRow: 58,
+  listRow: 50,
+  /** All records: one record line, and a muscle chip. */
+  allRow: 52,
+  /** A History row, its date column, and the Past workout set chip (three to a row). */
+  historyRow: 60,
+  historyDate: 84,
+  setChipHeight: 32,
+  setChipWidth: "31.5%",
+  /** The History empty state: least height and the space kept under its centered text. */
+  historyEmptyMin: 420,
+  historyEmptyBottom: 100,
+  /** The chart card's locked preview and its metric toggle. */
+  previewHeight: 120,
+  toggleRadius: 10,
+  toggleTab: 36,
+  lockPill: 36,
 } as const;
 
 /** Border widths. */
@@ -294,26 +316,8 @@ export const textStyle = {
   sheetTitle: { lineHeight: lineHeight.sheetTitle, letterSpacing: -0.4 },
 } as const;
 
-/** The Paywall's Free/Pro table and the Pro unlocked hero, in points. */
+/** Settings' Increment Pro card: the accent circle at its start and the star inside it, in points. */
 export const pro = {
-  /** Widths of the Free and Pro columns; the feature column takes the rest. */
-  freeColumn: 70,
-  proColumn: 84,
-  /** The least height of a table row, and its header row. */
-  tableRow: 40,
-  /** The Pro unlocked hero's two faint rings: diameter, stroke width and opacity. */
-  outerRing: 300,
-  outerRingWidth: 30,
-  outerRingOpacity: 0.07,
-  innerRing: 180,
-  innerRingWidth: 22,
-  innerRingOpacity: 0.1,
-  /** The check inside the hero's white circle. */
-  heroCheck: 30,
-  /** A small round check before an included item (Pro unlocked's list), and its glyph. */
-  itemCheck: 26,
-  itemCheckGlyph: 14,
-  /** The accent circle at the start of Settings' Increment Pro card, and the star inside it. */
   cardIcon: 38,
   cardIconGlyph: 18,
 } as const;

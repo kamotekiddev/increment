@@ -1,4 +1,3 @@
-import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { router } from "expo-router";
 import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -12,7 +11,7 @@ import { progressPro } from "@/progress/proTap";
 import { ProgressHero } from "@/progress/ProgressHero";
 import { RecordsCard } from "@/progress/RecordsCard";
 import { useExerciseProgress } from "@/progress/useExerciseProgress";
-import { fontSize, minTouch, opacity, radius, size, spacing, textStyle, useColors } from "@/theme";
+import { fontFamily, fontSize, minTouch, opacity, routinePage, spacing, useColors } from "@/theme";
 
 /** The Progress tab: the exercise pill, its hero card and its Records card. */
 export default function ProgressScreen() {
@@ -31,40 +30,32 @@ export default function ProgressScreen() {
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <ScrollView
         contentContainerStyle={{
-          paddingTop: insets.top + spacing.xl,
-          paddingHorizontal: spacing.xl,
-          paddingBottom: spacing.xxl * 4,
-          gap: spacing.md,
+          paddingTop: insets.top + spacing.lg,
+          paddingHorizontal: routinePage.side,
+          paddingBottom: routinePage.pinnedClearance + spacing.xxl,
         }}
       >
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-          <Text variant="heading" accessibilityRole="header" style={textStyle.screenTitle}>
+          <Text
+            accessibilityRole="header"
+            style={{ paddingHorizontal: 2, fontFamily: fontFamily.bold, fontSize: routinePage.titleSize, lineHeight: routinePage.titleLine, letterSpacing: -1 }}
+          >
             Progress
           </Text>
           <Pressable
             accessibilityRole="button"
+            accessibilityLabel="History"
             onPress={() => router.push("/history")}
-            hitSlop={(minTouch - size.chip) / 2}
-            style={({ pressed }) => ({
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 6,
-              height: size.chip,
-              paddingHorizontal: 14,
-              borderRadius: radius.pill,
-              backgroundColor: colors.card,
-              opacity: pressed ? opacity.pressed : 1,
-            })}
+            style={({ pressed }) => ({ minHeight: minTouch, justifyContent: "center", opacity: pressed ? opacity.pressed : 1 })}
           >
-            <MaterialCommunityIcons name="history" size={16} color={colors.ink} />
-            <Text variant="label" style={{ fontSize: fontSize.small }}>
+            <Text tone="accent" style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.label }}>
               History
             </Text>
           </Pressable>
         </View>
         {progress ? (
           <>
-            <ExercisePicker exerciseId={progress.exerciseId} name={progress.name} equipment={progress.equipment} />
+            <ExercisePicker exerciseId={progress.exerciseId} name={progress.name} />
             {progress.hero ? (
               <>
                 <ProgressHero
@@ -72,12 +63,12 @@ export default function ProgressScreen() {
                   onProPress={onLockedTap}
                   liveChart={pro.chart === "live" ? { exerciseId: progress.exerciseId, unit, loadType: progress.loadType } : undefined}
                 />
-                <RecordsCard exerciseName={progress.name} rows={progress.records} onProPress={openAllRecords} />
+                <RecordsCard rows={progress.records} isPro={isPro} onSeeAll={openAllRecords} />
               </>
             ) : (
               <>
                 <FirstRecordCard exerciseName={progress.name} bodyweight={progress.loadType === "bodyweight"} />
-                <EmptyRecordsCard exerciseName={progress.name} rows={progress.records} />
+                <EmptyRecordsCard rows={progress.records} />
               </>
             )}
           </>
