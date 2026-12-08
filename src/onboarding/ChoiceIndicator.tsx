@@ -7,14 +7,14 @@ import { borderWidth, question, radius, useColors } from "@/theme";
  * The radio (round) or check (rounded square, `multiple`) at the end of a choice: an empty ring, or filled accent with a
  * tick when selected. Decorative; the card around it carries the accessibility role and state. `style` positions it.
  */
-export function ChoiceIndicator({ selected, multiple = false, style }: { selected: boolean; multiple?: boolean; style?: ViewStyle }) {
+export function ChoiceIndicator({ selected, multiple = false, size = question.radio, style }: { selected: boolean; multiple?: boolean; size?: number; style?: ViewStyle }) {
   const colors = useColors();
   return (
     <View
       style={[
         {
-          width: question.radio,
-          height: question.radio,
+          width: size,
+          height: size,
           borderRadius: multiple ? question.checkCorner : radius.pill,
           alignItems: "center",
           justifyContent: "center",

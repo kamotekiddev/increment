@@ -16,7 +16,7 @@ export interface ButtonProps extends Omit<PressableProps, "children" | "style"> 
   variant?: "primary" | "secondary" | "danger" | "dangerText" | "dashed" | "outlined" | "text";
   /** Stretches to the full width and uses the taller 50 pt height of the main screen action (48 pt for secondary). */
   large?: boolean;
-  /** Stretches to the full width at 52 pt: the secondary buttons under a large one in a sheet. */
+  /** Stretches to the full width at 52 pt: the secondary buttons under a large one in a sheet. With `large` it is the pinned 52 pt button of an onboarding screen. */
   stretch?: boolean;
   /** An icon shown before the label. */
   icon?: ComponentProps<typeof Ionicons>["name"];
@@ -34,7 +34,7 @@ export function Button({ label, variant = "primary", large = false, stretch = fa
           ? colors.card
           : "transparent";
   const fullWidth = large || stretch;
-  const height = variant === "text" ? size.textButton : large ? (variant === "secondary" ? size.buttonLargeSecondary : size.buttonLarge) : stretch ? 52 : minTouch;
+  const height = variant === "text" ? size.textButton : large && stretch ? size.buttonOnboarding : large ? (variant === "secondary" ? size.buttonLargeSecondary : size.buttonLarge) : stretch ? 52 : minTouch;
   return (
     <Pressable
       accessibilityRole="button"

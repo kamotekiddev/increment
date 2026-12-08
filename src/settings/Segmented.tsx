@@ -5,7 +5,6 @@ import { fontFamily, fontSize, minTouch, radius, size as sizes, spacing, useColo
 
 /** The compact pill is 32 high: vertical hit slop takes each option to `minTouch` (it is already 46 wide). */
 const COMPACT_HEIGHT = 32;
-const COMPACT_SLOP = { top: (minTouch - COMPACT_HEIGHT) / 2, bottom: (minTouch - COMPACT_HEIGHT) / 2 } as const;
 
 export interface SegmentedOption<T extends string> {
   value: T;
@@ -27,6 +26,7 @@ export function Segmented<T extends string>({
   track,
   accessibilityLabel,
   square,
+  tall,
 }: {
   options: readonly SegmentedOption<T>[];
   value: T;
@@ -36,9 +36,13 @@ export function Segmented<T extends string>({
   accessibilityLabel: string;
   /** `compact` only: a rounded-rectangle track and options (the Settings Weights control) instead of a pill. */
   square?: boolean;
+  /** `compact` only: the taller option (Quick start's Weights row draws 38 x 48). */
+  tall?: boolean;
 }) {
   const colors = useColors();
   const compact = size === "compact";
+  const height = tall ? sizes.segmentTall : COMPACT_HEIGHT;
+  const slop = Math.max(0, (minTouch - height) / 2);
   return (
     <View
       accessibilityRole="radiogroup"
@@ -59,10 +63,10 @@ export function Segmented<T extends string>({
             accessibilityRole="radio"
             accessibilityLabel={option.label}
             accessibilityState={{ selected }}
-            hitSlop={compact ? COMPACT_SLOP : undefined}
+            hitSlop={compact ? { top: slop, bottom: slop } : undefined}
             onPress={() => onChange(option.value)}
             style={{
-              ...(compact ? { width: 46, height: COMPACT_HEIGHT } : { flex: 1, height: sizes.round - spacing.xs }),
+              ...(compact ? { width: tall ? sizes.segmentTallWidth : 46, height } : { flex: 1, height: sizes.round - spacing.xs }),
               borderRadius: compact ? (square ? radius.sm - 4 : radius.pill) : radius.inset,
               alignItems: "center",
               justifyContent: "center",

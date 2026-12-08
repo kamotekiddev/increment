@@ -1,26 +1,20 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, View } from "react-native";
+import { ActivityIndicator, Pressable, View } from "react-native";
 
-import { Button, Card, Text } from "@/components";
+import { Text } from "@/components";
 import { useIsPro } from "@/pro";
 import type { StoreAnswer } from "@/pro/entitlementDecision";
 import { proStore } from "@/pro/usePro";
-import { welcomeBackPro, type WelcomeBackProState } from "@/pro/welcomeBackPro";
-import { fontFamily, fontSize, lineHeight, question, radius, size, spacing, useColors } from "@/theme";
-
-/** First-draft copy for the owner to approve. */
-const COPY: Record<WelcomeBackProState, { title: string; subtitle: string }> = {
-  checking: { title: "Checking for Increment Pro", subtitle: "This only takes a moment." },
-  found: { title: "Increment Pro found", subtitle: "Pro is unlocked on this phone." },
-  pending: { title: "Your purchase is still processing", subtitle: "Pro unlocks when the store confirms it. Try Restore purchase again in a moment." },
-  "not-found": { title: "No Increment Pro found", subtitle: "Signed in with another account? Try Restore purchase." },
-  "could-not-check": { title: "Couldn't check for Pro", subtitle: "Check your connection, then try Restore purchase." },
-};
+import { welcomeBackPro } from "@/pro/welcomeBackPro";
+import { welcomeBackProText } from "@/pro/welcomeBackProText";
+import { fontFamily, fontSize, lineHeight, minTouch, opacity, quickStart, spacing, useColors, welcomeBack } from "@/theme";
 
 /**
- * Welcome back's Pro row. It runs the same store check as launch and Restore purchase on the Paywall
- * (`proStore.refresh`), so no purchase logic lives here; `welcomeBackPro` maps the answer to the row.
+ * Welcome back's "Increment Pro" section (frames `DataRestore`, `DataRestoreNotFound`): a muted title, then one text row with the
+ * status or the Restore purchase link at its right. It runs the same store check as launch and Restore purchase on the Paywall
+ * (`proStore.refresh`), so no purchase logic lives here; `welcomeBackPro` maps the answer to the state and `welcomeBackProText`
+ * to the words.
  */
 export function WelcomeBackProRow() {
   const colors = useColors();
@@ -49,46 +43,44 @@ export function WelcomeBackProRow() {
   }
 
   const row = welcomeBackPro({ isPro, answer });
-  const copy = COPY[row.state];
-  const found = row.state === "found";
+  const { text, right } = welcomeBackProText(row.state);
 
   return (
-    <Card style={{ borderRadius: question.cardCorner, gap: spacing.md }}>
-      <View
-        accessible
-        accessibilityRole="summary"
-        accessibilityLabel={`${copy.title}. ${copy.subtitle}`}
-        accessibilityLiveRegion="polite"
-        style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}
-      >
-        <View
-          style={{
-            width: size.tile,
-            height: size.tile,
-            borderRadius: radius.tile,
-            backgroundColor: found ? colors.accent : colors.sunk,
-            alignItems: "center",
-            justifyContent: "center",
-          }}
+    <View style={{ marginTop: welcomeBack.sectionGap }}>
+      <Text accessibilityRole="header" tone="muted" style={{ marginHorizontal: quickStart.headingInset, marginBottom: spacing.xs, fontSize: fontSize.small, lineHeight: lineHeight.subtitle, fontFamily: fontFamily.semibold }}>
+        Increment Pro
+      </Text>
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: minTouch, paddingHorizontal: quickStart.headingInset }}>
+        <Text
+          accessible
+          accessibilityLiveRegion="polite"
+          tone={right === "active" ? "soft" : "muted"}
+          style={{ flex: 1, fontSize: fontSize.label, lineHeight: lineHeight.label }}
         >
-          {row.state === "checking" ? (
-            <ActivityIndicator size="small" color={colors.iconFaint} />
-          ) : (
-            <Ionicons
-              name={found ? "checkmark" : "lock-closed-outline"}
-              size={size.icon}
-              color={found ? colors.onAccent : colors.ink}
-            />
-          )}
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text style={{ fontSize: fontSize.body, fontFamily: fontFamily.semibold }}>{copy.title}</Text>
-          <Text tone="muted" style={{ fontSize: fontSize.caption, lineHeight: lineHeight.detail }}>
-            {copy.subtitle}
-          </Text>
-        </View>
+          {text}
+        </Text>
+        {right === "active" ? (
+          <View accessible accessibilityLabel="Active" style={{ flexDirection: "row", alignItems: "center", gap: spacing.snug }}>
+            <Ionicons name="checkmark" size={welcomeBack.check} color={colors.accent} />
+            <Text tone="accent" style={{ fontSize: fontSize.label, lineHeight: lineHeight.label, fontFamily: fontFamily.semibold }}>
+              Active
+            </Text>
+          </View>
+        ) : right === "checking" ? (
+          <ActivityIndicator size="small" color={colors.iconFaint} />
+        ) : (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Restore purchase"
+            onPress={restore}
+            style={({ pressed }) => ({ minHeight: minTouch, justifyContent: "center", opacity: pressed ? opacity.pressed : 1 })}
+          >
+            <Text tone="accent" style={{ fontSize: fontSize.label, fontFamily: fontFamily.semibold }}>
+              Restore purchase
+            </Text>
+          </Pressable>
+        )}
       </View>
-      {row.showRestore ? <Button label="Restore purchase" variant="outlined" stretch onPress={restore} /> : null}
-    </Card>
+    </View>
   );
 }

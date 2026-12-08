@@ -136,6 +136,7 @@ export function QuestionShell({
         <Button
           label="Continue"
           large
+          stretch
           onPress={once(() => {
             onContinue?.();
             const { route, method } = continueNav(step, questionsStore);
@@ -245,7 +246,7 @@ export function InfoNote({ children, live }: { children: string; live?: boolean 
       }}
     >
       <Ionicons name="information-circle-outline" size={question.noteGlyph} color={colors.accent} />
-      <Text tone="soft" accessibilityLiveRegion={live ? "polite" : undefined} style={{ flex: 1, fontSize: fontSize.meta, lineHeight: question.noteLine }}>
+      <Text tone="soft" accessibilityLiveRegion={live ? "polite" : undefined} style={{ flex: 1, fontSize: fontSize.small, lineHeight: question.noteLine }}>
         {children}
       </Text>
     </View>

@@ -1,4 +1,5 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
@@ -79,10 +80,10 @@ export function QuickStartScreen() {
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <ScrollView
         contentContainerStyle={{
-          paddingTop: Math.max(insets.top, spacing.xl),
+          paddingTop: Math.max(insets.top, spacing.xl) + spacing.xl,
           paddingHorizontal: onboardingGutter,
           paddingBottom: footer.paddingBottom,
-          gap: quickStart.contentGap,
+          gap: quickStart.sectionGap,
         }}
       >
         <View style={{ gap: spacing.snug, paddingHorizontal: quickStart.headingInset }}>
@@ -92,7 +93,7 @@ export function QuickStartScreen() {
           </Text>
         </View>
 
-        <View style={{ gap: spacing.sm }}>
+        <View style={{ gap: quickStart.sectionTitleGap }}>
           <Text accessibilityRole="header" tone="muted" style={{ fontSize: fontSize.small, fontFamily: fontFamily.semibold, paddingHorizontal: quickStart.headingInset }}>
             Your settings
           </Text>
@@ -130,12 +131,12 @@ export function QuickStartScreen() {
               <Text tone="muted" style={{ flex: 1, fontSize: fontSize.label }}>
                 Weights
               </Text>
-              <Segmented options={UNIT_OPTIONS} value={unit} onChange={setUnit} size="compact" track="sunk" accessibilityLabel="Weight unit" />
+              <Segmented options={UNIT_OPTIONS} value={unit} onChange={setUnit} size="compact" track="sunk" square tall accessibilityLabel="Weight unit" />
             </View>
           </View>
         </View>
 
-        <View style={{ gap: spacing.sm }}>
+        <View style={{ gap: quickStart.sectionTitleGap }}>
           <Text accessibilityRole="header" tone="muted" style={{ fontSize: fontSize.small, fontFamily: fontFamily.semibold, paddingHorizontal: quickStart.headingInset }}>
             Your week
           </Text>
@@ -167,13 +168,19 @@ export function QuickStartScreen() {
         </View>
       </ScrollView>
 
-      <OnboardingFooter gap={spacing.sm} onHeight={footer.onHeight}>
+      <LinearGradient
+        pointerEvents="none"
+        colors={[colors.bgClear, colors.bg, colors.bg]}
+        locations={quickStart.fadeStops}
+        style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: quickStart.fadeHeight }}
+      />
+      <OnboardingFooter gap={quickStart.footerGap} onHeight={footer.onHeight}>
         {error ? (
           <Text tone="danger" accessibilityRole="alert" style={{ textAlign: "center", fontSize: fontSize.small }}>
             {error}
           </Text>
         ) : null}
-        <Button label="Start training" large onPress={start} />
+        <Button label="Start training" large stretch onPress={start} />
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Answer the questions instead"
