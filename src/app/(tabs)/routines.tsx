@@ -99,7 +99,10 @@ export default function RoutinesScreen() {
               accessibilityLabel={atLimit ? proActionLabel("New routine", isPro) : "New routine"}
               onPress={create}
               style={({ pressed }) => ({
-                minHeight: minTouch,
+                marginTop: spacing.md,
+                height: 52,
+                borderRadius: radius.panel,
+                backgroundColor: colors.card,
                 flexDirection: "row",
                 alignItems: "center",
                 justifyContent: "center",
@@ -110,7 +113,7 @@ export default function RoutinesScreen() {
               <Text tone="accent" variant="label" style={{ fontSize: fontSize.body }}>
                 New routine
               </Text>
-              {atLimit ? <ProTag /> : null}
+              {atLimit ? <ProTag onFill /> : null}
             </Pressable>
           </>
         )}
