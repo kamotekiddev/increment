@@ -2,6 +2,7 @@ import { router, Stack } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { ScrollView, View } from "react-native";
 
+import { BottomBar, Button, DiscardChangesSheet, isDirty, SubScreenHeader, useDiscardGuard } from "@/components";
 import { exerciseMeta } from "@/library/exerciseMeta";
 import { db } from "@/db/client";
 import { checkDraftSave } from "@/routines/draftSaveCheck";
@@ -9,8 +10,8 @@ import { isProNow } from "@/routines/lockedRoutines";
 import { EmptyExercises } from "@/routines/EmptyExercises";
 import { ExerciseSetupSheet } from "@/routines/ExerciseSetupSheet";
 import { LimitSheet } from "@/routines/LimitSheet";
-import { PageTitle, PinnedAction, SectionHeader, TextLink, TopBar, TopIcon } from "@/routines/RoutineChrome";
-import { emptyDraft, removeFromDraft, renameDraft, toggleDraftDay, updateInDraft } from "@/routines/routineDraft";
+import { SectionHeader, TextLink } from "@/routines/RoutineChrome";
+import { emptyDraft, type RoutineDraft, removeFromDraft, renameDraft, toggleDraftDay, updateInDraft } from "@/routines/routineDraft";
 import { useRoutineDraft } from "@/routines/routineDraftStore";
 import { RoutineExerciseCard } from "@/routines/RoutineExerciseCard";
 import { RoutineFormCard } from "@/routines/RoutineFormCard";
@@ -18,7 +19,7 @@ import { routineNameMessage } from "@/routines/routineNameMessage";
 import { loadRoutines, saveRoutineDraft } from "@/routines/routineQueries";
 import { RemoveExerciseSheet } from "@/routines/RemoveExerciseSheet";
 import type { ExerciseSetup } from "@/routines/routineSetup";
-import { fontSize, routinePage, spacing, useColors } from "@/theme";
+import { routinePage, spacing, useColors } from "@/theme";
 import type { OverloadRule } from "@/engine";
 import type { Jumps } from "@/units";
 import { findInProgressWorkout } from "@/workout/inProgressQueries";
@@ -34,6 +35,9 @@ export default function NewRoutineScreen() {
   const [saving, setSaving] = useState(false);
   const [editingKey, setEditingKey] = useState<string | null>(null);
   const [confirmingRemove, setConfirmingRemove] = useState(false);
+
+  const [start] = useState<RoutineDraft>(emptyDraft);
+  const guard = useDiscardGuard(!!draft && isDirty(draft, start));
 
   useEffect(() => {
     useRoutineDraft.getState().begin(emptyDraft());
@@ -76,16 +80,13 @@ export default function NewRoutineScreen() {
     <>
       <Stack.Screen options={{ headerShown: false }} />
       <View style={{ flex: 1, backgroundColor: colors.bg }}>
-        <TopBar left={<TopIcon icon="close" label="Cancel" onPress={() => router.back()} />} />
+        <SubScreenHeader title="New routine" variant="close" onBack={guard.close} />
         {draft ? (
           <ScrollView
-            contentContainerStyle={{ paddingHorizontal: routinePage.side, paddingBottom: routinePage.pinnedClearance, flexGrow: 1 }}
+            contentContainerStyle={{ paddingHorizontal: routinePage.side, paddingBottom: spacing.lg, flexGrow: 1 }}
             keyboardShouldPersistTaps="handled"
           >
-            <View style={{ marginHorizontal: -routinePage.side }}>
-              <PageTitle top={20}>New routine</PageTitle>
-            </View>
-            <View style={{ marginTop: 22 }}>
+            <View style={{ marginTop: spacing.lg }}>
               <RoutineFormCard
                 name={draft.name}
                 onChangeName={(text) => {
@@ -106,10 +107,7 @@ export default function NewRoutineScreen() {
                   top={22}
                   right={rows.length > 1 ? <TextLink label="Reorder" onPress={() => router.push("/routines/reorder")} /> : undefined}
                 />
-                <RoutineExerciseCard rows={rows} onPress={(row) => setEditingKey(row.key)} />
-                <View style={{ alignSelf: "flex-start", marginTop: spacing.xs, paddingHorizontal: 2 }}>
-                  <TextLink label="+ Add exercise" size={fontSize.label} onPress={addExercises} />
-                </View>
+                <RoutineExerciseCard rows={rows} onPress={(row) => setEditingKey(row.key)} addRow={{ label: "Add exercise", onPress: addExercises }} />
               </>
             ) : (
               <View style={{ flex: 1, justifyContent: "center" }}>
@@ -118,7 +116,9 @@ export default function NewRoutineScreen() {
             )}
           </ScrollView>
         ) : null}
-        <PinnedAction label="Create routine" disabled={saving || !draft || draft.name.trim() === ""} onPress={() => void create()} />
+        <BottomBar>
+          <Button label="Create routine" stretch disabled={saving || !draft || draft.name.trim() === "" || rows.length === 0} onPress={() => void create()} />
+        </BottomBar>
       </View>
       {editing ? (
         <>
@@ -149,6 +149,7 @@ export default function NewRoutineScreen() {
           />
         </>
       ) : null}
+      <DiscardChangesSheet {...guard.sheetProps} />
       <LimitSheet visible={limitOpen} onDismiss={() => setLimitOpen(false)} backTo="/(tabs)/routines" />
     </>
   );

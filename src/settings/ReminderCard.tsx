@@ -21,7 +21,7 @@ const NO_LOCKED: ReadonlySet<number> = new Set();
 
 /**
  * The Reminders card of Settings: the Training day reminders switch and, while it is on, the Time row
- * (opens the Reminder time sheet) and the days note. The switch turns on only once notifications are allowed.
+ * (opens the Reminder time sheet) and the days note, always shown. The switch turns on only once notifications are allowed.
  */
 export function ReminderCard() {
   const colors = useColors();
@@ -94,9 +94,9 @@ export function ReminderCard() {
         <Text style={[mutedNote, { fontFamily: fontFamily.semibold, color: colors.accent }]}>Turn on in phone settings</Text>
       </Pressable>
     </View>
-  ) : remindersOn ? (
+  ) : (
     remindersNote(days)
-  ) : undefined;
+  );
 
   return (
     <>
@@ -104,13 +104,11 @@ export function ReminderCard() {
         <SettingsRow label="Training day reminders">
           <SettingsSwitch accessibilityLabel="Training day reminders" value={remindersOn} onValueChange={onToggle} />
         </SettingsRow>
-        {remindersOn ? (
-          <SettingsRow label="Time" chevron accessibilityLabel={`Time ${formatReminderTime(reminderTimeMin)}`} onPress={() => setSheetOpen(true)}>
-            <Text tone="muted" style={{ fontSize: fontSize.label }}>
-              {formatReminderTime(reminderTimeMin)}
-            </Text>
-          </SettingsRow>
-        ) : null}
+        <SettingsRow label="Time" chevron accessibilityLabel={`Time ${formatReminderTime(reminderTimeMin)}`} onPress={() => setSheetOpen(true)}>
+          <Text tone="muted" style={{ fontSize: fontSize.label }}>
+            {formatReminderTime(reminderTimeMin)}
+          </Text>
+        </SettingsRow>
       </SettingsSection>
       <ReminderTimeSheet
         visible={sheetOpen}
