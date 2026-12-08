@@ -116,10 +116,10 @@ export const size = {
   radio: 22,
   radioDot: 8,
   /** The iOS-style Settings switch drawn on Android: track, thumb and the gap between thumb and track edge. */
-  switchTrackWidth: 51,
-  switchTrackHeight: 31,
-  switchThumb: 27,
-  switchInset: 2,
+  switchTrackWidth: 48,
+  switchTrackHeight: 28,
+  switchThumb: 22,
+  switchInset: 3,
   /** The lock glyph in a Locked routine's tile. */
   lockGlyph: 14,
 } as const;
