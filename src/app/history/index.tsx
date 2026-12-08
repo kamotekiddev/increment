@@ -35,7 +35,7 @@ export default function HistoryScreen() {
               lineHeight: lineHeight.subtitle,
             }}
           >
-            {section.title}
+            {section.header}
           </Text>
         )}
         renderItem={({ item, index, section }) => (

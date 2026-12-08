@@ -2,15 +2,21 @@ import { and, asc, countDistinct, desc, eq } from "drizzle-orm";
 
 import { db } from "@/db/client";
 import { exercises, routines, sets, workoutExercises, workouts } from "@/db/schema";
+import { workoutRecordTags } from "@/records/recordsQueries";
 import { exerciseCountText } from "@/today/todayText";
-import { kgIn, loggedWeightText, type Unit } from "@/units";
+import { kgIn, loggedWeightText, loggedWeightWithUnit, weightKg, type Unit } from "@/units";
 import { durationMinutes } from "@/workout/durationMinutes";
 import { repsText } from "@/workout/repsText";
 import { routineLabel } from "@/workout/routineLabel";
 
+import { dateLabel, monthTitle, shortDateLabel } from "./dateText";
+import { historyRowText, monthHeader, pastDetailText, setDescription, setVerdict, type SetVerdict } from "./historyText";
+
 /** One month of History: its title (`November 2026`) and its rows, newest first. */
 export interface HistorySection {
   title: string;
+  /** `November 2026 · 5 workouts` */
+  header: string;
   data: HistoryRow[];
 }
 
@@ -23,33 +29,16 @@ export interface HistoryRow {
   routineLabel: string;
   /** `5 exercises · 48 min` */
   detail: string;
+  /** The date tile: `Thu` above `12`. */
+  weekday: string;
+  day: string;
+  /** `3 records`, or null when the workout set none. */
+  recordTag: string | null;
+  /** The whole row spoken as one phrase. */
+  label: string;
 }
 
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-
-/** The parts of a stored local `YYYY-MM-DD`, split by hand so it is never read as UTC. */
-function dateParts(date: string): { year: number; month: number; day: number } {
-  const [year, month, day] = date.split("-").map(Number);
-  return { year, month, day };
-}
-
-/** `12 Nov`: a date label without its weekday. */
-export function shortDateLabel(date: string): string {
-  const { month, day } = dateParts(date);
-  return `${day} ${MONTHS[month - 1].slice(0, 3)}`;
-}
-
-export function dateLabel(date: string): string {
-  const { year, month, day } = dateParts(date);
-  const weekday = new Date(year, month - 1, day).getDay();
-  return `${WEEKDAYS[weekday]}, ${shortDateLabel(date)}`;
-}
-
-function monthTitle(date: string): string {
-  const { year, month } = dateParts(date);
-  return `${MONTHS[month - 1]} ${year}`;
-}
+export { dateLabel, shortDateLabel };
 
 /** `48 min`, `1 h`, `1 h 12 min`: the Workout summary's minutes. A finished Workout always has a finish time. */
 function durationText({ startedAt, finishedAt }: { startedAt: number; finishedAt: number | null }): string {
@@ -87,24 +76,25 @@ export function workoutHistory(): HistorySection[] {
     const title = monthTitle(row.date);
     let section = sections.get(title);
     if (!section) {
-      section = { title, data: [] };
+      section = { title, header: "", data: [] };
       sections.set(title, section);
     }
-    section.data.push({
-      workoutId: row.id,
-      dateLabel: dateLabel(row.date),
-      routineLabel: routineLabel(row.routineName),
-      detail: `${exerciseCountText(row.exercises)} · ${durationText(row)}`,
-    });
+    const routine = routineLabel(row.routineName);
+    const detail = `${exerciseCountText(row.exercises)} · ${durationText(row)}`;
+    const records = Object.values(workoutRecordTags(row.id)).reduce((n, tags) => n + tags.length, 0);
+    const text = historyRowText({ date: row.date, routineLabel: routine, detail, records });
+    section.data.push({ workoutId: row.id, dateLabel: dateLabel(row.date), routineLabel: routine, detail, ...text });
   }
-  return [...sections.values()];
+  const result = [...sections.values()];
+  for (const section of result) section.header = monthHeader(section.title, section.data.length);
+  return result;
 }
 
 /** One finished Workout on Past workout, as display text. */
 export interface PastWorkout {
   /** The Routine's current name, or `Workout`. */
   routineLabel: string;
-  /** `Thu, 12 Nov · 48 min` */
+  /** `Thu, 12 Nov · 48 min · 5 exercises` */
   detail: string;
   /** One per Workout exercise with a done Working set, in the Workout's order. */
   cards: PastExerciseCard[];
@@ -118,6 +108,16 @@ export interface PastExerciseCard {
   target: string | null;
   /** One per done Working set, in set order: `62.5 × 8`, or `≈20.4 × 10` for a set logged in the other Unit. */
   chips: string[];
+  /** The same sets with their spoken description (`Set 3, 62.5 × 7, below target`) and verdict against the Target. */
+  sets: PastSetChip[];
+  /** True when this exercise set a Record in this Workout. */
+  newRecord: boolean;
+}
+
+export interface PastSetChip {
+  text: string;
+  description: string;
+  verdict: SetVerdict | null;
 }
 
 /**
@@ -135,7 +135,7 @@ function targetText(
   if (loadType === "bodyweight") return `Target ${repsText(reps)}`;
   if (weightKg === null) return null;
   const from = setIn ?? "kg";
-  return `Target ${loggedWeightText({ value: kgIn(weightKg, from), unit: from }, unit)} × ${reps}`;
+  return `Target ${loggedWeightWithUnit({ value: kgIn(weightKg, from), unit: from }, unit)} × ${reps}`;
 }
 
 /** One finished Workout as display text: its header and exercise cards. */
@@ -171,31 +171,44 @@ export function pastWorkout(id: number, unit: Unit): PastWorkout | null {
     .where(and(eq(workoutExercises.workoutId, id), eq(sets.done, true), eq(sets.isWarmup, false)))
     .orderBy(asc(sets.idx), asc(sets.id))
     .all();
-  const chips = new Map<number, string[]>();
+  const rowOf = new Map(rows.map((r) => [r.workoutExerciseId, r]));
+  const chips = new Map<number, PastSetChip[]>();
   for (const set of workingSets) {
     const list = chips.get(set.workoutExerciseId) ?? [];
     // Any weight above 0 shows, so added weight logged on a bodyweight exercise stays visible. A set shows exactly in
     // its own Unit, or converted to one decimal with "≈" in the other; never rounded to a plate weight (ADR 0003).
     const logged = { value: set.weight, unit: set.weightUnit };
-    list.push(set.weight > 0 ? `${loggedWeightText(logged, unit)} × ${set.reps}` : repsText(set.reps));
+    const text = set.weight > 0 ? `${loggedWeightText(logged, unit)} × ${set.reps}` : repsText(set.reps);
+    const row = rowOf.get(set.workoutExerciseId);
+    const target =
+      row && row.targetReps !== null && (row.loadType === "bodyweight" || row.targetWeightKg !== null)
+        ? { weightKg: row.targetWeightKg ?? 0, reps: row.targetReps, loadType: row.loadType }
+        : null;
+    const verdict = setVerdict({ weightKg: weightKg(logged), reps: set.reps }, target);
+    list.push({ text, description: setDescription(list.length + 1, text, verdict), verdict });
     chips.set(set.workoutExerciseId, list);
   }
 
+  const tags = workoutRecordTags(id);
+  // Only exercises with a done Working set get a card; a warm-up-only exercise was not trained.
+  const cards = rows.flatMap((row) => {
+    const done = chips.get(row.workoutExerciseId);
+    if (!done) return [];
+    return [
+      {
+        workoutExerciseId: row.workoutExerciseId,
+        name: row.name,
+        target: targetText(row.loadType, row.targetWeightKg, row.targetReps, row.targetUnit, unit),
+        chips: done.map((c) => c.text),
+        sets: done,
+        newRecord: (tags[row.workoutExerciseId]?.length ?? 0) > 0,
+      },
+    ];
+  });
+
   return {
     routineLabel: routineLabel(workout.routineName),
-    detail: `${dateLabel(workout.date)} · ${durationText(workout)}`,
-    // Only exercises with a done Working set get a card; a warm-up-only exercise was not trained.
-    cards: rows.flatMap((row) => {
-      const done = chips.get(row.workoutExerciseId);
-      if (!done) return [];
-      return [
-        {
-          workoutExerciseId: row.workoutExerciseId,
-          name: row.name,
-          target: targetText(row.loadType, row.targetWeightKg, row.targetReps, row.targetUnit, unit),
-          chips: done,
-        },
-      ];
-    }),
+    detail: pastDetailText(dateLabel(workout.date), durationText(workout), cards.length),
+    cards,
   };
 }
