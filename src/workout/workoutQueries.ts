@@ -9,6 +9,7 @@ import { pickStore } from "@/progress/pickStore";
 import { jumpKgFor, type Jumps, type Unit } from "@/units";
 
 import { toHistory, type PastExercise } from "./historyInputs";
+import { addSetRow } from "./addSet";
 import { applyEdit, type SetEdit } from "./applyEdit";
 import { followUnitRows } from "./followUnit";
 import { initialSetRows } from "./initialSetRows";
@@ -357,6 +358,36 @@ export function editSet(rows: LiveSet[], index: number, edit: SetEdit, unit: Uni
     if (wrote) touchWorkout(tx, next[0].setId);
   });
   return next.map((r, i) => (changed(r, i) ? r : rows[i]));
+}
+
+/**
+ * Adds a set to this workout's exercise only (the routine's planned count never changes): the last row as shown in
+ * `unit`, copied, not done and not edited, saved at the next position. Returns the exercise's rows with the new one.
+ */
+export function addSet(rows: LiveSet[], unit: Unit, jumpKg: number): LiveSet[] {
+  const shown = followUnitRows(rows, unit, jumpKg);
+  const added = addSetRow(shown)[shown.length];
+  const last = rows[rows.length - 1];
+  if (!added || !last) return rows;
+  const row = db.transaction((tx) => {
+    const owner = tx.select().from(sets).where(eq(sets.id, last.setId)).get();
+    if (!owner) return null;
+    const { id } = tx
+      .insert(sets)
+      .values({
+        workoutExerciseId: owner.workoutExerciseId,
+        exerciseId: owner.exerciseId,
+        idx: rows.length,
+        weight: weightToStore(added.weight),
+        weightUnit: added.unit,
+        reps: added.reps,
+      })
+      .returning({ id: sets.id })
+      .get();
+    touchWorkout(tx, id);
+    return { ...added, setId: id };
+  });
+  return row ? [...rows, row] : rows;
 }
 
 /**
