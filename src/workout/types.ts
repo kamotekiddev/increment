@@ -10,6 +10,8 @@ export interface SetRow {
   done: boolean;
   /** The lifter typed or nudged this row themselves. Edited rows never follow. */
   edited: boolean;
+  /** A warm-up set; an added set never copies from one. Absent means a working set. */
+  isWarmup?: boolean;
 }
 
 /** The workout in progress, as the bar, the Resume prompt and the routine lock read it. */

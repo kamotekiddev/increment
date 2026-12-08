@@ -208,6 +208,11 @@ export default function LiveWorkoutScreen() {
   const away = useRef<AwayTrace | null>(trackAway(null, AppState.currentState ?? "active", Date.now()));
   const restExercises = useMemo(() => (workout ? toRestExercises(workout.exercises, unit) : []), [workout, unit]);
   // The latest exercises and viewed index, so a rest ending reads them at call time, not from a stale render.
+  // The newest workout, updated at once by Add set so rapid taps build on each other instead of on one render.
+  const newest = useRef(workout);
+  useEffect(() => {
+    newest.current = workout;
+  }, [workout]);
   const latest = useRef({ restExercises, current, unit });
   useEffect(() => {
     latest.current = { restExercises, current, unit };
@@ -364,11 +369,16 @@ export default function LiveWorkoutScreen() {
   }
 
   function add() {
-    if (!workout || !exercise) return;
-    const rows = addSet(exercise.rows, unit, jumpKg);
-    if (rows === exercise.rows) return;
+    // Read the newest workout, not this render's: a second tap before the re-render must see the first tap's row.
+    const base = newest.current;
+    const target = base?.exercises.find((e) => e.id === exercise?.id);
+    if (!base || !target) return;
+    const rows = addSet(target.rows, unit, jumpKg);
+    if (rows === target.rows) return;
     haptic("setToggled");
-    setWorkout({ ...workout, exercises: workout.exercises.map((e) => (e === exercise ? { ...e, rows } : e)) });
+    const next = { ...base, exercises: base.exercises.map((e) => (e === target ? { ...e, rows } : e)) };
+    newest.current = next;
+    setWorkout(next);
   }
 
   function toggle(index: number) {
