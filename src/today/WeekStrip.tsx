@@ -13,9 +13,9 @@ const tickSize = 12;
 
 /**
  * Seven days, Sunday first, each a day name over a date number, drawn straight on the screen (no
- * card). Today is filled with the accent, also on a rest day; a day with a finished workout is
- * tinted; a dot marks a planned day still to do. Not tappable, and a passed planned day has no
- * "missed" look.
+ * card). Today is filled with the accent, also on a rest day, with a white dot while its workout is
+ * still to do (a tick once done); an accent dot under another day means a workout was done there.
+ * Not tappable, and a passed planned day has no "missed" look.
  */
 export function WeekStrip({ days }: { days: StripDay[] }) {
   const colors = useColors();
@@ -23,8 +23,7 @@ export function WeekStrip({ days }: { days: StripDay[] }) {
     <View accessibilityLabel="This week" style={{ flexDirection: "row", gap: spacing.xs }}>
       {days.map((day) => {
         const filled = day.isToday;
-        const tinted = day.done && !filled;
-        const tick = stripTickCue({ done: day.done, filled });
+        const tick = filled ? stripTickCue({ done: day.done, filled }) : null;
         return (
           <View
             key={day.label}
@@ -37,11 +36,11 @@ export function WeekStrip({ days }: { days: StripDay[] }) {
               paddingTop: spacing.sm,
               paddingBottom: 7,
               borderRadius: radius.sm,
-              backgroundColor: filled ? colors.accent : tinted ? colors.accentTint : "transparent",
+              backgroundColor: filled ? colors.accent : "transparent",
             }}
           >
             <Text
-              tone={filled ? "onAccent" : tinted ? "accent" : "muted"}
+              tone={filled ? "onAccent" : "muted"}
               style={{ fontFamily: fontFamily.medium, fontSize: train.stripDay, lineHeight: train.stripDayLine }}
               numberOfLines={1}
             >
@@ -49,7 +48,7 @@ export function WeekStrip({ days }: { days: StripDay[] }) {
             </Text>
             <Text
               numeric
-              tone={filled ? "onAccent" : tinted ? "accent" : "ink"}
+              tone={filled ? "onAccent" : "ink"}
               style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.action, lineHeight: 20 }}
             >
               {day.dayNumber}
@@ -64,7 +63,7 @@ export function WeekStrip({ days }: { days: StripDay[] }) {
                     width: size.dot,
                     height: size.dot,
                     borderRadius: radius.pill,
-                    backgroundColor: day.planned && !day.done ? (filled ? colors.onAccent : colors.accent) : "transparent",
+                    backgroundColor: filled ? (day.planned && !day.done ? colors.onAccent : "transparent") : day.done ? colors.accent : "transparent",
                   }}
                 />
               )}
