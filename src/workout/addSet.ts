@@ -6,7 +6,9 @@ import type { SetRow } from "./types";
  * touched. With no previous set there is nothing to copy and the rows come back unchanged.
  */
 export function addSetRow<R extends SetRow>(rows: R[]): SetRow[] {
-  const previous = rows[rows.length - 1];
-  if (!previous) return rows;
+  const last = rows[rows.length - 1];
+  if (!last) return rows;
+  // A warm-up is not a working set to repeat: copy the last working set instead, when there is one.
+  const previous = last.isWarmup ? ([...rows].reverse().find((r) => !r.isWarmup) ?? last) : last;
   return [...rows, { weight: previous.weight, unit: previous.unit, reps: previous.reps, done: false, edited: false }];
 }

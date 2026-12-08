@@ -164,4 +164,3 @@ describe("toHistory with sets added past the plan (Add set)", () => {
     expect(history[0].sets).toHaveLength(3);
   });
 });
-

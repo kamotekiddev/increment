@@ -24,6 +24,16 @@ describe("addSetRow", () => {
     expect(next[0]).toBe(rows[0]);
   });
 
+  it("copies the last working set when the previous row is a warm-up, without making the new row a warm-up", () => {
+    const next = addSetRow([row({ weight: 100, reps: 5 }), row({ weight: 40, reps: 10, isWarmup: true })]);
+    expect(next[2]).toEqual({ weight: 100, unit: "kg", reps: 5, done: false, edited: false });
+  });
+
+  it("falls back to the previous row when every row is a warm-up", () => {
+    const next = addSetRow([row({ weight: 20, reps: 12, isWarmup: true }), row({ weight: 40, reps: 10, isWarmup: true })]);
+    expect(next[2]).toEqual({ weight: 40, unit: "kg", reps: 10, done: false, edited: false });
+  });
+
   it("adds nothing when there is no previous set", () => {
     expect(addSetRow([])).toEqual([]);
   });
