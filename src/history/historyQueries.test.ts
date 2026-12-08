@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { exercises, routines, sets, workoutExercises, workouts } from "@/db/schema";
 
-import { pastWorkout, workoutHistory } from "./historyQueries";
+import { lastWorkoutDate, pastWorkout, workoutHistory } from "./historyQueries";
 
 // workoutHistory reads the app's `db`; point that at an in-memory database with every migration applied.
 jest.mock("@/db/client", () => ({ db: jest.requireActual("../../test-support/testDb").createTestDb() }));
@@ -55,6 +55,17 @@ function saveWorkout({ routineId, date, startedAt, minutes = 45, exercises: coun
 
 /** Epoch ms of a local time, the way the app stamps startedAt. */
 const at = (y: number, m: number, d: number, h = 18) => new Date(y, m - 1, d, h).getTime();
+
+describe("lastWorkoutDate", () => {
+  it("is null before a first finished Workout, then the latest finished one's date, ignoring one in progress", () => {
+    expect(lastWorkoutDate()).toBeNull();
+    const push = routine("Push day A");
+    saveWorkout({ routineId: push, date: "2026-11-09", startedAt: at(2026, 11, 9) });
+    saveWorkout({ routineId: push, date: "2026-11-12", startedAt: at(2026, 11, 12) });
+    saveWorkout({ routineId: push, date: "2026-11-13", startedAt: at(2026, 11, 13), inProgress: true });
+    expect(lastWorkoutDate()).toBe("Thu, 12 Nov");
+  });
+});
 
 describe("workoutHistory", () => {
   it("returns no sections when no Workout is finished", () => {

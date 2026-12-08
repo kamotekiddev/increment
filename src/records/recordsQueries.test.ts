@@ -1,7 +1,7 @@
 import type { Db } from "@/db/client";
 import { exercises, routines, sets, workoutExercises, workouts } from "@/db/schema";
 
-import { chartSeries, chartSeriesFrom, chartSource, exerciseRecords, workoutRecordTags } from "./recordsQueries";
+import { chartSeries, chartSeriesFrom, chartSource, exerciseRecords, recordCountsByWorkout, workoutRecordTags } from "./recordsQueries";
 
 // The module reads the app's `db`; point that at an in-memory database with every migration applied.
 jest.mock("@/db/client", () => ({ db: jest.requireActual("../../test-support/testDb").createTestDb() }));
@@ -82,6 +82,23 @@ function save({ day, routineId = null, inProgress = false, deload = false, lifts
 function tagsOf(w: { id: number; weIds: number[] }): string[] {
   return workoutRecordTags(w.id)[w.weIds[0]] ?? [];
 }
+
+describe("recordCountsByWorkout", () => {
+  it("matches the per-workout tag counts across exercises and load types", () => {
+    const bench = exercise("Bench");
+    const pull = exercise("Pull-up", "bodyweight");
+    const a = save({ day: 0, lifts: [{ exerciseId: bench, sets: [{ w: 60, r: 8 }] }, { exerciseId: pull, sets: [{ w: 0, r: 5 }] }] });
+    const b = save({ day: 2, lifts: [{ exerciseId: bench, sets: [{ w: 62.5, r: 8 }] }, { exerciseId: pull, sets: [{ w: 0, r: 7 }] }] });
+    const c = save({ day: 4, lifts: [{ exerciseId: bench, sets: [{ w: 60, r: 8 }] }] });
+    const live = save({ day: 6, inProgress: true, lifts: [{ exerciseId: bench, sets: [{ w: 100, r: 8 }] }] });
+    const counts = recordCountsByWorkout();
+    for (const w of [a, b, c, live]) {
+      const expected = Object.values(workoutRecordTags(w.id)).reduce((n, t) => n + t.length, 0);
+      expect(counts.get(w.id) ?? 0).toBe(expected);
+    }
+    expect(counts.get(b.id)).toBeGreaterThan(0);
+  });
+});
 
 describe("workoutRecordTags", () => {
   it("returns no tags for the first Workout of an exercise", () => {

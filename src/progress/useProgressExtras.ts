@@ -1,7 +1,7 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 
-import { workoutHistory } from "@/history/historyQueries";
+import { lastWorkoutDate } from "@/history/historyQueries";
 
 import { pickerExercises, type PickerExercise } from "./progressQueries";
 
@@ -17,7 +17,7 @@ export function useProgressExtras(): ProgressExtras {
   const [extras, setExtras] = useState<ProgressExtras>({ exercises: [], lastWorkoutDate: null });
   useFocusEffect(
     useCallback(() => {
-      setExtras({ exercises: pickerExercises(), lastWorkoutDate: workoutHistory()[0]?.data[0]?.dateLabel ?? null });
+      setExtras({ exercises: pickerExercises(), lastWorkoutDate: lastWorkoutDate() });
     }, []),
   );
   return extras;

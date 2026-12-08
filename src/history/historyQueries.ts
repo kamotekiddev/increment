@@ -2,7 +2,7 @@ import { and, asc, countDistinct, desc, eq } from "drizzle-orm";
 
 import { db } from "@/db/client";
 import { exercises, routines, sets, workoutExercises, workouts } from "@/db/schema";
-import { workoutRecordTags } from "@/records/recordsQueries";
+import { recordCountsByWorkout, workoutRecordTags } from "@/records/recordsQueries";
 import { exerciseCountText } from "@/today/todayText";
 import { kgIn, loggedWeightText, loggedWeightWithUnit, weightKg, type Unit } from "@/units";
 import { durationMinutes } from "@/workout/durationMinutes";
@@ -11,6 +11,18 @@ import { routineLabel } from "@/workout/routineLabel";
 
 import { dateLabel, monthTitle, shortDateLabel } from "./dateText";
 import { historyRowText, monthHeader, pastDetailText, setDescription, setVerdict, type SetVerdict } from "./historyText";
+
+/** The date label of the last finished Workout (`Thu, 12 Nov`), or null before the first. One row read, no history. */
+export function lastWorkoutDate(): string | null {
+  const row = db
+    .select({ date: workouts.date })
+    .from(workouts)
+    .where(eq(workouts.inProgress, false))
+    .orderBy(desc(workouts.startedAt), desc(workouts.id))
+    .limit(1)
+    .get();
+  return row ? dateLabel(row.date) : null;
+}
 
 /** One month of History: its title (`November 2026`) and its rows, newest first. */
 export interface HistorySection {
@@ -70,6 +82,7 @@ export function workoutHistory(): HistorySection[] {
     .orderBy(desc(workouts.startedAt), desc(workouts.id))
     .all();
 
+  const recordCounts = recordCountsByWorkout();
   // Keyed by title, so a month shows once even if a row's date and start time disagree on the order.
   const sections = new Map<string, HistorySection>();
   for (const row of rows) {
@@ -81,7 +94,7 @@ export function workoutHistory(): HistorySection[] {
     }
     const routine = routineLabel(row.routineName);
     const detail = `${exerciseCountText(row.exercises)} · ${durationText(row)}`;
-    const records = Object.values(workoutRecordTags(row.id)).reduce((n, tags) => n + tags.length, 0);
+    const records = recordCounts.get(row.id) ?? 0;
     const text = historyRowText({ date: row.date, routineLabel: routine, detail, records });
     section.data.push({ workoutId: row.id, dateLabel: dateLabel(row.date), routineLabel: routine, detail, ...text });
   }
