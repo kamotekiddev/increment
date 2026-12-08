@@ -167,10 +167,6 @@ export const libraryPage = {
   statSize: 19,
   statLine: 24,
   chipHeight: 36,
-  /** The Library's solid Create button: its height, and the Pro pill's text inside it. */
-  createHeight: 34,
-  createTag: 10,
-  createTagLine: 12,
   /** The no-match card's title line. */
   emptyTitleLine: 26,
 } as const;
@@ -507,4 +503,20 @@ export const question = {
   /** Where the fade's three colors (clear, bg, bg) sit: it is solid from the middle down. */
   fadeStops: [0, 0.5, 1],
   footerSpace: 130,
+} as const;
+
+/** Shared header pill button and tag family (design polish). */
+export const headerPill = {
+  /** Visible height; the touch area is `targetHeight`. */
+  height: 34,
+  targetHeight: 44,
+  /** Space between a trailing Pro tag and the pill's right edge. */
+  tagInset: 6,
+} as const;
+
+export const tag = {
+  fontSize: 10,
+  lineHeight: 12,
+  paddingX: 6,
+  paddingY: 2,
 } as const;
