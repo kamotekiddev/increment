@@ -7,7 +7,7 @@ import { db } from "@/db/client";
 import { onboardingStore } from "@/onboarding";
 import { refreshReminders } from "@/reminders";
 import { reminderStore, unitStore, workoutStore } from "@/settings";
-import { fontFamily, fontSize, lineHeight, opacity, size, spacing, useColors } from "@/theme";
+import { fontFamily, fontSize, opacity, size, spacing, useColors } from "@/theme";
 
 import { backupCounts } from "./backupFile";
 import { fileSizeText, settingsSummary } from "./backupText";
@@ -103,15 +103,18 @@ export function RestorePreviewScreen() {
             </Text>
           </Pressable>
         </FileSummaryCard>
-        <Text tone="muted" style={{ marginHorizontal: 2, marginTop: spacing.md, fontSize: fontSize.small, lineHeight: lineHeight.small }}>
-          <Text tone="ink" style={{ fontSize: fontSize.small, fontFamily: fontFamily.semibold }}>
-            This replaces everything on this phone
-          </Text>
-          : routines, workouts, custom exercises and settings. It can’t be undone. Your Pro purchase isn’t touched.
-        </Text>
       </ScrollView>
-      <BottomBar>
-        <Button label="Restore this backup" stretch disabled={busy} onPress={onRestore} />
+      <BottomBar
+        warning={
+          <>
+            <Text tone="ink" style={{ fontSize: fontSize.small, fontFamily: fontFamily.semibold }}>
+              This replaces everything on this phone
+            </Text>
+            : routines, workouts, custom exercises and settings. It can’t be undone. Your Pro purchase isn’t touched.
+          </>
+        }
+      >
+        <Button label="Restore this backup" variant="danger" stretch disabled={busy} onPress={onRestore} />
       </BottomBar>
     </View>
   );
