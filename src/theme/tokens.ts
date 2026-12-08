@@ -181,8 +181,9 @@ export const progressPage = {
   /** All records: one record line, and a muscle chip. */
   allRow: 52,
   /** A History row, its date column, and the Past workout set chip (three to a row). */
-  historyRow: 60,
-  historyDate: 84,
+  historyRow: 64,
+  /** The History date tile (weekday over day number). */
+  historyTile: 44,
   setChipHeight: 32,
   setChipWidth: "31.5%",
   /** The History empty state: least height and the space kept under its centered text. */
