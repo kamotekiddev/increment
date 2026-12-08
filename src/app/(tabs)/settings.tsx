@@ -14,7 +14,7 @@ export default function SettingsScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: insets.top + spacing.xl }}>
+    <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: insets.top + spacing.lg }}>
       <Text accessibilityRole="header" style={[textStyle.screenTitle, { fontFamily: fontFamily.bold, paddingHorizontal: spacing.lg + 2 }]}>
         Settings
       </Text>

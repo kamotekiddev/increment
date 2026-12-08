@@ -38,7 +38,7 @@ export default function RoutinesScreen() {
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <ScrollView
         contentContainerStyle={{
-          paddingTop: insets.top + spacing.xl,
+          paddingTop: insets.top + spacing.lg,
           paddingHorizontal: spacing.lg,
           paddingBottom: spacing.xxl * 4,
           gap: spacing.md,
