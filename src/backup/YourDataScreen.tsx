@@ -73,16 +73,16 @@ export function YourDataScreen() {
             <View style={{ flexDirection: "row" }}>
               {figures.map((f) => (
                 <View key={f.label} style={{ flex: 1, gap: 2 }}>
-                  <Text style={{ fontSize: fontSize.screen, lineHeight: lineHeight.title, fontFamily: fontFamily.bold, letterSpacing: -0.7 }}>{f.value}</Text>
-                  <Text tone="muted" style={{ fontSize: fontSize.small }}>
+                  <Text style={{ fontSize: fontSize.screen, lineHeight: lineHeight.screenHeader, fontFamily: fontFamily.bold, letterSpacing: -0.7 }}>{f.value}</Text>
+                  <Text tone="muted" style={{ fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}>
                     {f.label}
                   </Text>
                 </View>
               ))}
             </View>
             <Text
-              tone="soft"
-              style={{ marginTop: spacing.md + 2, paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: colors.line, fontSize: fontSize.small, lineHeight: lineHeight.small }}
+              tone={hasBackup ? "muted" : "soft"}
+              style={{ marginTop: spacing.md + 2, paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: colors.line, fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}
             >
               {status}
             </Text>
@@ -90,11 +90,12 @@ export function YourDataScreen() {
           <View style={{ marginTop: spacing.md }}>
             <Button
               label={createBackupBtn.label}
-              large
+              stretch
+              lead
               onPress={() => (createBackupBtn.paywall ? router.push(createBackupBtn.paywall) : onCreateBackup())}
             />
           </View>
-          <Text tone="muted" style={{ marginHorizontal: 2, marginTop: spacing.sm, fontSize: fontSize.caption, lineHeight: lineHeight.small }}>
+          <Text tone="muted" style={{ marginHorizontal: 2, marginTop: spacing.sm, fontSize: fontSize.caption, lineHeight: lineHeight.detail }}>
             One file with everything, ready to move to a new phone.
           </Text>
         </View>

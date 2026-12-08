@@ -55,8 +55,8 @@ export function HeaderPillButton({
           flexDirection: "row",
           alignItems: "center",
           gap: spacing.snug,
-          paddingLeft: spacing.md,
-          paddingRight: pro && !isPro ? headerPill.tagInset : spacing.md,
+          paddingLeft: spacing.md + 2,
+          paddingRight: pro && !isPro ? headerPill.tagInset : spacing.md + 2,
           borderRadius: radius.sm,
           backgroundColor: colors.card,
           borderWidth: focused ? 2 : 0,
@@ -65,7 +65,7 @@ export function HeaderPillButton({
       >
         <Text
           tone="accent"
-          style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.small }}
+          style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.label }}
         >
           {label}
         </Text>

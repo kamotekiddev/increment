@@ -26,6 +26,8 @@ export const lightColors = {
   accentLayer1: "#73AF89",
   accentLayer2: "#B9D7C4",
   onAccent: "#FFFFFF",
+  /** A tag drawn on an accent button (the Pro tag on Create “Name”): white at 18%. */
+  onAccentTint: "#FFFFFF2E",
   danger: "#C62828",
   /** Soft red behind a destructive icon (delete and remove sheets). */
   dangerTint: "#FDECEC",
@@ -96,7 +98,7 @@ export const size = {
   /** The back arrow of a screen header (SubScreenHeader). */
   backIcon: 24,
   /** A text Button (Cancel under a sheet's main button). */
-  textButton: 46,
+  textButton: 48,
   dot: 6,
   heroTile: 64,
   heroIcon: 32,
@@ -106,8 +108,15 @@ export const size = {
   emptyIcon: 60,
   hero: 190,
   stepNumber: 26,
+  /** The taller compact kg / lb control of Quick start: option height and width. */
+  segmentTall: 38,
+  segmentTallWidth: 48,
+  /** A pinned onboarding button (a large Button that stretches). */
+  buttonOnboarding: 52,
   /** A Settings list row (Default rest, Show previous set). */
   settingsRow: 54,
+  /** A row of a Settings or Your data card (the canvas draws 52). */
+  settingsCardRow: 52,
   /** The round − / + of a Settings row (Default rest); hitSlop takes its touch target to `minTouch`. */
   stepper: 40,
   /** The least width of a value between − and + (Default rest), so the row does not shift as the value changes. */
@@ -116,10 +125,10 @@ export const size = {
   radio: 22,
   radioDot: 8,
   /** The iOS-style Settings switch drawn on Android: track, thumb and the gap between thumb and track edge. */
-  switchTrackWidth: 51,
-  switchTrackHeight: 31,
-  switchThumb: 27,
-  switchInset: 2,
+  switchTrackWidth: 48,
+  switchTrackHeight: 28,
+  switchThumb: 22,
+  switchInset: 3,
   /** The lock glyph in a Locked routine's tile. */
   lockGlyph: 14,
 } as const;
@@ -266,8 +275,8 @@ export const train = {
   tabLabel: 11,
   tabLabelLine: 14,
   /** A sheet's text link under its button. */
-  sheetLink: 46,
-  sheetButton: 50,
+  sheetLink: 48,
+  sheetButton: 52,
   sheetCorner: 16,
 } as const;
 
@@ -311,6 +320,8 @@ export const lineHeight = {
   body: 21,
   /** An empty state's heading at `fontSize.action`. */
   action: 22,
+  /** A heading at `fontSize.titleLg` (Choose exercise, the empty Progress heading). */
+  heading: 28,
   title: 24,
   /** A bottom sheet's title at `fontSize.title` (`textStyle.sheetTitle`). */
   sheetTitle: 26,
@@ -344,14 +355,14 @@ export const welcomeHero = {
   /** Room kept above the hero when the device has no top inset. */
   topInset: 36,
   /** Corner radius of the hero box. */
-  corner: 16,
+  corner: 12,
   /** Gap between the hero and the heading block, and inside it. */
   sectionGap: 20,
   textGap: 8,
   /** The muted line under the heading, at `fontSize.lead`. */
   leadLine: 23,
   /** Padding of the Target card and the Set card. */
-  targetPadV: 14,
+  targetPadV: 12,
   setPadV: 10,
   setPadRight: 10,
   setGap: 10,
@@ -411,12 +422,31 @@ export const quickStart = {
   titleTracking: -0.9,
   /** Gap between the blocks of the screen. */
   contentGap: 14,
+  /** Quick start: the gap between its heading and its two cards, and a card's title-to-card gap. */
+  sectionGap: 24,
+  sectionTitleGap: 8,
+  /** Reminders: the gap between its heading and the time choices. */
+  remindersGap: 16,
+  /** The fade under Quick start's pinned buttons, and the gap between those buttons. */
+  fadeHeight: 170,
+  fadeStops: [0, 0.55, 1],
+  footerGap: 6,
   /** The heading block's side inset. */
   headingInset: 2,
   /** The heading of Quick start and Your plan (the question screens use `title`). */
   heading: 32,
   headingLine: 38,
   headingTracking: -1,
+} as const;
+
+/** Welcome back (frames `DataRestore`, `DataRestoreNotFound`): the gaps and the list rows, in points. */
+export const welcomeBack = {
+  /** Space under the Back row, and above the list and the Pro section. */
+  headerGap: 28,
+  sectionGap: 28,
+  /** A row of the "What comes back" list, and its check. */
+  rowHeight: 50,
+  check: 18,
 } as const;
 
 /** Your plan (`OnbPlan`): the answers line and the week list, in points. Shares `quickStart` for the heading. */
@@ -444,7 +474,7 @@ export const onboardingGutter = 16;
 /** The question screens (`OnbGoal`, `OnbExperience` and the rest): header, progress bar, choice cards and the fade, in points. */
 export const question = {
   /** Space between the header row, the heading block and the choices. */
-  sectionGap: 12,
+  sectionGap: 10,
   headerGap: 6,
   headerHeight: 44,
   /** The progress bar: its height and corner. */
@@ -476,15 +506,15 @@ export const question = {
   radio: 24,
   radioGlyph: 15,
   /** The square checkbox of a multi-select card (Equipment) takes the radio's size and glyph; only its corner differs. */
-  checkCorner: 7,
+  checkCorner: 8,
   cardTitleLine: 21,
   cardDescLine: 18,
   cardTextGap: 2,
   /** The info note: corner, padding, glyph and text line. */
-  noteCorner: 18,
-  notePadV: 12,
-  notePadH: 14,
-  noteGap: 10,
+  noteCorner: 10,
+  notePadV: 10,
+  notePadH: 12,
+  noteGap: 8,
   noteGlyph: 17,
   noteLine: 19,
   /** Schedule: one row of the day list (height, side padding, gap), its checkbox (size, corner, tick) and the summary's inset. */
@@ -495,11 +525,15 @@ export const question = {
   dayCheckCorner: 6,
   dayCheckGlyph: 14,
   daysLabelInset: 2,
+  /** The gap inside the summary under the day list. */
+  daysSummaryGap: 2,
   /** Units: a kg / lb card (height, corner, padding, text gap, the radio's inset from the corner), the big "kg" / "lb" and the gap between the cards. */
   unitHeight: 170,
   unitCorner: 12,
   unitPad: 20,
-  unitTextGap: 4,
+  unitTextGap: 2,
+  /** The radio of a kg / lb card (bigger than a choice card's). */
+  unitRadio: 26,
   unitRadioInset: 20,
   unitGlyph: 64,
   unitGlyphLine: 60,
@@ -508,6 +542,7 @@ export const question = {
   /** Space above the cards, and the line of the note under them. */
   unitPadTop: 10,
   unitNoteLine: 19,
+  unitNotePadTop: 6,
   /** Height of the fade under the pinned Continue, and the room left under the content for it. */
   fadeHeight: 130,
   /** Where the fade's three colors (clear, bg, bg) sit: it is solid from the middle down. */

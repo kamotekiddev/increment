@@ -66,7 +66,7 @@ export default function ProgressScreen() {
         ) : progress === null ? (
           <Text tone="muted">No workouts yet.</Text>
         ) : null}
-        <View style={{ marginTop: spacing.xl }}>
+        <View style={{ marginTop: spacing.md }}>
           <NavigationRow
             label="Workout history"
             icon="calendar-outline"

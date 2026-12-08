@@ -25,7 +25,7 @@ export function RecordsFrame({
             accessibilityLabel={link.accessibilityLabel}
             onPress={link.onPress}
             hitSlop={{ top: 13, bottom: 13, left: spacing.sm, right: spacing.sm }}
-            style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: spacing.xs, opacity: pressed ? opacity.pressed : 1 })}
+            style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: spacing.snug, opacity: pressed ? opacity.pressed : 1 })}
           >
             <Text tone="accent" style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.small }}>
               {link.label}

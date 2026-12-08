@@ -80,7 +80,7 @@ export function SubScreenHeader({ title, variant = "back", backTo, titleLabel, s
         {right}
       </View>
       {subtitle ? (
-        <Text tone="muted" style={{ marginTop: spacing.xs, paddingHorizontal: 2, fontSize: fontSize.body, lineHeight: lineHeight.body }}>
+        <Text tone="muted" style={{ marginTop: spacing.snug, paddingHorizontal: 2, fontSize: fontSize.body, lineHeight: lineHeight.action }}>
           {subtitle}
         </Text>
       ) : null}

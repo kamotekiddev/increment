@@ -7,7 +7,9 @@ import {
   notificationsOffNote,
   requestForReminders,
 } from "@/notifications";
-import { refreshReminders, remindersDaysNote, remindersNote } from "@/reminders";
+import { router } from "expo-router";
+
+import { NO_DAYS_LINK, NO_DAYS_TEXT, refreshReminders, remindersDaysNote, remindersNote } from "@/reminders";
 import { useLockedRoutineIds } from "@/routines/lockedRoutines";
 import { useRoutines } from "@/routines/routineQueries";
 import { fontFamily, fontSize, lineHeight, minTouch, opacity, spacing, useColors } from "@/theme";
@@ -79,7 +81,7 @@ export function ReminderCard() {
 
   const days = remindersDaysNote(routines ?? [], lockedIds ?? NO_LOCKED);
 
-  const mutedNote = { marginHorizontal: spacing.snug, fontSize: fontSize.small, lineHeight: lineHeight.small } as const;
+  const mutedNote = { marginHorizontal: 2, fontSize: fontSize.caption, lineHeight: lineHeight.detail } as const;
   const note = offNote ? (
     <View style={{ marginTop: spacing.sm }}>
       <Text variant="caption" tone="muted" style={mutedNote}>
@@ -94,6 +96,20 @@ export function ReminderCard() {
         <Text style={[mutedNote, { fontFamily: fontFamily.semibold, color: colors.accent }]}>Turn on in phone settings</Text>
       </Pressable>
     </View>
+  ) : days === null ? (
+    <View style={{ marginTop: spacing.sm }}>
+      <Text variant="caption" tone="muted" style={mutedNote}>
+        {NO_DAYS_TEXT}
+      </Text>
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel={NO_DAYS_LINK}
+        onPress={() => router.navigate("/routines")}
+        style={({ pressed }) => ({ minHeight: minTouch, justifyContent: "center", opacity: pressed ? opacity.pressed : 1 })}
+      >
+        <Text style={[mutedNote, { fontFamily: fontFamily.semibold, color: colors.accent }]}>{NO_DAYS_LINK}</Text>
+      </Pressable>
+    </View>
   ) : (
     remindersNote(days)
   );
@@ -104,11 +120,14 @@ export function ReminderCard() {
         <SettingsRow label="Training day reminders">
           <SettingsSwitch accessibilityLabel="Training day reminders" value={remindersOn} onValueChange={onToggle} />
         </SettingsRow>
-        <SettingsRow label="Time" chevron accessibilityLabel={`Time ${formatReminderTime(reminderTimeMin)}`} onPress={() => setSheetOpen(true)}>
-          <Text tone="muted" style={{ fontSize: fontSize.label }}>
-            {formatReminderTime(reminderTimeMin)}
-          </Text>
-        </SettingsRow>
+        {/* The canvas hides the time while notifications are off: there is nothing for it to ring. */}
+        {offNote ? null : (
+          <SettingsRow label="Time" chevron accessibilityLabel={`Time ${formatReminderTime(reminderTimeMin)}`} onPress={() => setSheetOpen(true)}>
+            <Text tone="muted" style={{ fontSize: fontSize.label }}>
+              {formatReminderTime(reminderTimeMin)}
+            </Text>
+          </SettingsRow>
+        )}
       </SettingsSection>
       <ReminderTimeSheet
         visible={sheetOpen}

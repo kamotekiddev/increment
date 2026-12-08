@@ -33,7 +33,7 @@ export function TrainSheet({
           {body}
         </Text>
       </View>
-      <View style={{ gap: spacing.snug }}>{children}</View>
+      <View style={{ gap: spacing.snug, marginTop: spacing.sm }}>{children}</View>
     </BottomSheet>
   );
 }

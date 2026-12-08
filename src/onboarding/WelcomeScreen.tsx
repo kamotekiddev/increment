@@ -45,9 +45,9 @@ export function WelcomeScreen() {
               top: welcomeHero.targetCardTop,
               width: welcomeHero.targetCardWidth,
               backgroundColor: colors.card,
-              borderRadius: radius.row,
+              borderRadius: radius.panel,
               paddingVertical: welcomeHero.targetPadV,
-              paddingHorizontal: spacing.lg,
+              paddingHorizontal: spacing.md,
               gap: spacing.snug,
               ...shadow,
             }}
@@ -80,9 +80,9 @@ export function WelcomeScreen() {
               alignItems: "center",
               gap: welcomeHero.setGap,
               backgroundColor: colors.card,
-              borderRadius: radius.row,
+              borderRadius: radius.panel,
               paddingVertical: welcomeHero.setPadV,
-              paddingLeft: spacing.lg,
+              paddingLeft: spacing.md,
               paddingRight: welcomeHero.setPadRight,
               ...shadow,
             }}

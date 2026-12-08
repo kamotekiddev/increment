@@ -1,24 +1,21 @@
 import * as DocumentPicker from "expo-document-picker";
 import { File } from "expo-file-system";
 import { router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { View } from "react-native";
 
 import { BottomSheet, Button, PromptHeader } from "@/components";
 import { db } from "@/db/client";
 import { SettingsRow } from "@/settings";
+import { spacing } from "@/theme";
+import { findInProgressWorkout } from "@/workout/inProgressQueries";
+import { openWorkout } from "@/workout/useStartWorkout";
 
 import { parseBackup } from "./backupFile";
 import { deleteCachedFile } from "./backupShare";
 import { hasWorkoutInProgress } from "./restoreBackup";
+import { restoreNotice, type RestoreNotice, type RestoreRefusal } from "./restoreNotice";
 import { usePickedBackup } from "./restoreStore";
-
-interface Notice {
-  title: string;
-  message: string;
-  icon: "time-outline" | "warning-outline" | "document-outline";
-}
-
-const BLOCKED: Notice = { title: "Workout in progress", message: "Finish or discard your workout first.", icon: "time-outline" };
 
 /**
  * The Restore from a backup flow, shared by Your data and Welcome: open for everyone, no Pro check. `pick` picks a file,
@@ -26,13 +23,17 @@ const BLOCKED: Notice = { title: "Workout in progress", message: "Finish or disc
  * an invalid file shows its sheet (or nothing) and changes nothing. Render `sheet` once beside the control that calls `pick`.
  */
 export function useRestorePicker() {
-  const [notice, setNotice] = useState<Notice | null>(null);
+  const [notice, setNotice] = useState<RestoreNotice | null>(null);
+  const refuse = (why: RestoreRefusal) => setNotice(restoreNotice(why));
   const [busy, setBusy] = useState(false);
+  // The delayed re-pick of "Choose another file": one at a time, and dropped if the screen goes away first.
+  const retry = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (retry.current) clearTimeout(retry.current); }, []);
 
   async function pick() {
     if (busy) return;
     if (hasWorkoutInProgress(db)) {
-      setNotice(BLOCKED);
+      refuse("workout_in_progress");
       return;
     }
     setBusy(true);
@@ -46,39 +47,51 @@ export function useRestorePicker() {
         text = await new File(asset.uri).text();
       } catch {
         deleteCachedFile(asset.uri);
-        setNotice({ title: "Can’t restore this file", message: "This file couldn’t be read.", icon: "document-outline" });
+        refuse("unreadable");
         return;
       }
       deleteCachedFile(asset.uri);
       const parsed = parseBackup(text);
       if (!parsed.ok) {
-        setNotice({
-          title: parsed.reason === "newer_version" ? "Can’t restore this backup" : "Can’t restore this file",
-          message: parsed.message,
-          icon: parsed.reason === "newer_version" ? "warning-outline" : "document-outline",
-        });
+        refuse(parsed.reason);
         return;
       }
       usePickedBackup.getState().set({ name: asset.name.replace(/\.increment$/, ""), bytes: asset.size ?? null, data: parsed.data });
       router.push("/restore-preview");
     } catch {
-      setNotice({ title: "Can’t restore this file", message: "This file couldn’t be opened.", icon: "document-outline" });
+      refuse("unopenable");
     } finally {
       setBusy(false);
     }
   }
 
+  function onPrimary(action: RestoreNotice["primary"]["action"]) {
+    setNotice(null);
+    const inProgress = action === "workout" ? findInProgressWorkout() : null;
+    // The workout ended while the sheet was open: nothing to go back to, so carry on with the restore.
+    const again = action === "pick" || (action === "workout" && !inProgress);
+    if (inProgress) openWorkout(inProgress.id);
+    // The picker cannot open over a sheet that is still closing.
+    if (again && !retry.current) {
+      retry.current = setTimeout(() => {
+        retry.current = null;
+        void pick();
+      }, 400);
+    }
+  }
+
   const sheet = (
-    <>
-      <BottomSheet visible={notice !== null} onDismiss={() => setNotice(null)}>
-        {notice && (
-          <>
-            <PromptHeader title={notice.title} body={notice.message} />
-            <Button label="OK" large onPress={() => setNotice(null)} />
-          </>
-        )}
-      </BottomSheet>
-    </>
+    <BottomSheet visible={notice !== null} onDismiss={() => setNotice(null)}>
+      {notice && (
+        <>
+          <PromptHeader title={notice.title} body={notice.body} emphasis={notice.emphasis} />
+          <View style={{ gap: spacing.snug }}>
+            <Button label={notice.primary.label} stretch lead onPress={() => onPrimary(notice.primary.action)} />
+            {notice.secondary ? <Button label={notice.secondary} variant="text" stretch onPress={() => setNotice(null)} /> : null}
+          </View>
+        </>
+      )}
+    </BottomSheet>
   );
   return { pick, sheet };
 }

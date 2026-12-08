@@ -2,9 +2,9 @@ import { RNHostView } from "@expo/ui";
 import { Column, Host, ModalBottomSheet, type ModalBottomSheetRef } from "@expo/ui/jetpack-compose";
 import { padding } from "@expo/ui/jetpack-compose/modifiers";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ScrollView, StyleSheet, useWindowDimensions } from "react-native";
+import { ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 
-import { sheetMaxHeightFraction, spacing, useColors } from "@/theme";
+import { chooseSheet, radius, sheetMaxHeightFraction, spacing, useColors } from "@/theme";
 
 export interface BottomSheetProps {
   visible: boolean;
@@ -18,6 +18,10 @@ export interface BottomSheetProps {
  * screen with its button below the fold. This one skips that state: the sheet is as tall as its content, up to the
  * screen. The content goes in an `RNHostView`, as on iOS.
  */
+/** The canvas draws the grabber 10 from the top and 18 above the title; Material's own handle pads itself to 48, so this one is drawn here. */
+const GRABBER_TOP = 10;
+const GRABBER_GAP = 18;
+
 export function BottomSheet({ visible, onDismiss, children }: BottomSheetProps) {
   const colors = useColors();
   const { height } = useWindowDimensions();
@@ -45,15 +49,20 @@ export function BottomSheet({ visible, onDismiss, children }: BottomSheetProps) 
   if (!mounted) return null;
   return (
     <Host style={StyleSheet.absoluteFill} pointerEvents="none">
-      <ModalBottomSheet key={generation} ref={sheetRef} onDismissRequest={onDismiss} skipPartiallyExpanded containerColor={colors.bg}>
+      <ModalBottomSheet key={generation} ref={sheetRef} onDismissRequest={onDismiss} skipPartiallyExpanded showDragHandle={false} containerColor={colors.bg}>
         <Column modifiers={[padding(0, 0, 0, 0)]}>
           <RNHostView matchContents={{ vertical: true }}>
             {/* At large text the content can be taller than the screen: it scrolls so every button stays reachable. */}
             <ScrollView
               keyboardShouldPersistTaps="handled"
               style={{ maxHeight: height * sheetMaxHeightFraction }}
-              contentContainerStyle={{ padding: spacing.xl, gap: spacing.lg }}
+              contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingTop: GRABBER_TOP, paddingBottom: spacing.xl, gap: spacing.lg }}
             >
+              <View
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+                style={{ alignSelf: "center", width: chooseSheet.grabberWidth, height: chooseSheet.grabberHeight, borderRadius: radius.pill, backgroundColor: colors.lineStrong, marginBottom: GRABBER_GAP - spacing.lg }}
+              />
               {children}
             </ScrollView>
           </RNHostView>

@@ -9,7 +9,7 @@ type SettingsSwitchProps = {
   accessibilityLabel: string;
 };
 
-/** The track is 31 high; vertical hit slop takes the Android switch to `minTouch`. */
+/** The track is 28 high; vertical hit slop takes the Android switch to `minTouch`. */
 const SWITCH_SLOP = { top: (minTouch - size.switchTrackHeight) / 2, bottom: (minTouch - size.switchTrackHeight) / 2 } as const;
 
 const TRAVEL = size.switchTrackWidth - size.switchThumb - size.switchInset * 2;
