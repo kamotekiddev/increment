@@ -62,14 +62,14 @@ export function ChooseExerciseSheet({ visible, exercises, currentId, onSelect, o
     onDismiss();
   };
 
-  const row = (e: ChooseExercise) => (
+  const row = (e: ChooseExercise, index: number, hideDetail = false) => (
     <Pressable
       key={e.exerciseId}
       accessibilityRole="button"
       accessibilityState={{ selected: e.exerciseId === currentId }}
       accessibilityLabel={`${e.name}, ${rowDetail(e)}`}
       onPress={() => pick(e.exerciseId)}
-      style={({ pressed }) => ({ minHeight: 56, flexDirection: "row", alignItems: "center", gap: spacing.md, paddingVertical: spacing.sm, opacity: pressed ? opacity.pressed : 1 })}
+      style={({ pressed }) => ({ minHeight: hideDetail ? 52 : 58, flexDirection: "row", alignItems: "center", gap: spacing.md, paddingVertical: spacing.sm, borderTopWidth: index === 0 ? 0 : 1, borderTopColor: colors.line, opacity: pressed ? opacity.pressed : 1 })}
     >
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text numberOfLines={1} style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.body, lineHeight: lineHeight.label }}>
@@ -79,16 +79,25 @@ export function ChooseExerciseSheet({ visible, exercises, currentId, onSelect, o
             </Text>
           ))}
         </Text>
-        <Text numeric tone="muted" numberOfLines={1} style={{ fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}>
-          {rowDetail(e)}
-        </Text>
+        {hideDetail ? null : (
+          <Text numeric tone="muted" numberOfLines={1} style={{ fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}>
+            {rowDetail(e)}
+          </Text>
+        )}
       </View>
       {e.exerciseId === currentId ? <Ionicons name="checkmark" size={22} color={colors.accent} /> : null}
     </Pressable>
   );
 
+  /** The rows of one section in a white card with hairline dividers, as on the canvas. */
+  const card = (rows: ChooseExercise[], hideDetail = false) => (
+    <View style={{ paddingLeft: spacing.lg, paddingRight: 14, borderRadius: radius.panel, backgroundColor: colors.card }}>
+      {rows.map((e, i) => row(e, i, hideDetail))}
+    </View>
+  );
+
   const sectionTitle = (title: string) => (
-    <Text tone="muted" accessibilityRole="header" style={{ marginTop: spacing.md, marginBottom: spacing.xs, fontFamily: fontFamily.semibold, fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}>
+    <Text tone="muted" accessibilityRole="header" style={{ marginTop: 18, marginBottom: spacing.sm, marginHorizontal: 2, fontFamily: fontFamily.semibold, fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}>
       {title}
     </Text>
   );
@@ -121,9 +130,9 @@ export function ChooseExerciseSheet({ visible, exercises, currentId, onSelect, o
               accessibilityLabel="Close"
               onPress={close}
               hitSlop={(minTouch - chooseSheet.close) / 2}
-              style={({ pressed }) => ({ width: chooseSheet.close, height: chooseSheet.close, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", backgroundColor: colors.sunk, opacity: pressed ? opacity.pressed : 1 })}
+              style={({ pressed }) => ({ width: chooseSheet.close, height: chooseSheet.close, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", opacity: pressed ? opacity.pressed : 1 })}
             >
-              <Ionicons name="close" size={20} color={colors.ink} />
+              <Ionicons name="close" size={22} color={colors.ink} />
             </Pressable>
           </View>
 
@@ -181,13 +190,13 @@ export function ChooseExerciseSheet({ visible, exercises, currentId, onSelect, o
                 {sections.trained.length > 0 ? (
                   <>
                     {sectionTitle("Trained recently")}
-                    {sections.trained.map(row)}
+                    {card(sections.trained)}
                   </>
                 ) : null}
                 {sections.untrained.length > 0 ? (
                   <>
                     {sectionTitle("Not trained yet")}
-                    {sections.untrained.map(row)}
+                    {card(sections.untrained, true)}
                   </>
                 ) : null}
               </>
@@ -196,7 +205,7 @@ export function ChooseExerciseSheet({ visible, exercises, currentId, onSelect, o
                 <Text tone="muted" accessibilityLiveRegion="polite" style={{ marginTop: spacing.md, marginBottom: spacing.xs, fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}>
                   {statusLine(results.length)}
                 </Text>
-                {results.map(row)}
+                {card(results)}
               </>
             ) : (
               <View style={{ marginTop: spacing.lg, padding: spacing.lg, gap: 6, borderRadius: radius.panel, backgroundColor: colors.card }}>
