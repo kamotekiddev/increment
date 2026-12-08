@@ -37,7 +37,6 @@ export default function NewRoutineScreen() {
   const [confirmingRemove, setConfirmingRemove] = useState(false);
 
   const [start] = useState<RoutineDraft>(emptyDraft);
-  const guard = useDiscardGuard(!!draft && isDirty(draft, start));
 
   useEffect(() => {
     useRoutineDraft.getState().begin(emptyDraft());
@@ -46,6 +45,16 @@ export default function NewRoutineScreen() {
 
   const editing = draft?.exercises.find((e) => e.key === editingKey) ?? null;
   const editingPast = useMemo(() => (editing ? pastExercises(db, 0, editing.exerciseId) : []), [editing]);
+
+  // Back dismisses the topmost sheet (Remove, Limit, then the setup sheet) before it asks to discard.
+  const guard = useDiscardGuard(!!draft && isDirty(draft, start), {
+    blocked: editing !== null || limitOpen,
+    onBlockedBack: () => {
+      if (confirmingRemove) setConfirmingRemove(false);
+      else if (limitOpen) setLimitOpen(false);
+      else setEditingKey(null);
+    },
+  });
 
   async function create() {
     if (!draft || saving) return;
@@ -78,7 +87,7 @@ export default function NewRoutineScreen() {
   const rows = draft?.exercises ?? [];
   return (
     <>
-      <Stack.Screen options={{ headerShown: false }} />
+      <Stack.Screen options={{ headerShown: false, gestureEnabled: guard.gestureEnabled }} />
       <View style={{ flex: 1, backgroundColor: colors.bg }}>
         <SubScreenHeader title="New routine" variant="close" onBack={guard.close} />
         {draft ? (

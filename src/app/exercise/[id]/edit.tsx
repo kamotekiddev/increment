@@ -48,7 +48,9 @@ function EditExerciseForm({ exercise }: { exercise: Exercise }) {
   const button = useSaveButtonKind();
   const [start] = useState<ExerciseDraft>(() => draftFromExercise(exercise));
   const [draft, setDraft] = useState<ExerciseDraft>(start);
-  const guard = useDiscardGuard(isDirty(draft, start));
+  // Read when the delete sheet opens, so the routines and the workout count are current.
+  const [deleteInfo, setDeleteInfo] = useState<ExerciseDeleteInfo | null>(null);
+  const guard = useDiscardGuard(isDirty(draft, start), { blocked: deleteInfo !== null, onBlockedBack: () => setDeleteInfo(null) });
   const [saving, setSaving] = useState(false);
   const deleting = useRef(false);
 
@@ -71,9 +73,6 @@ function EditExerciseForm({ exercise }: { exercise: Exercise }) {
       setSaving(false);
     }
   }
-
-  // Read when the sheet opens, so the routines and the workout count are current.
-  const [deleteInfo, setDeleteInfo] = useState<ExerciseDeleteInfo | null>(null);
 
   function openDeleteSheet() {
     setDeleteInfo(exerciseDeleteInfo(db, exercise.id));
@@ -102,7 +101,7 @@ function EditExerciseForm({ exercise }: { exercise: Exercise }) {
 
   return (
     <>
-      <Stack.Screen options={{ headerShown: false }} />
+      <Stack.Screen options={{ headerShown: false, gestureEnabled: guard.gestureEnabled }} />
       <View style={{ flex: 1, backgroundColor: colors.bg }}>
         <SubScreenHeader
           title="Edit exercise"
