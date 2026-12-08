@@ -85,7 +85,7 @@ export default function ExerciseDetailScreen() {
                   <Card style={{ borderRadius: radius.panel }}>
                     {exercise.instructions.map((step, index) => (
                       <CardRow key={index} first={index === 0} style={{ flexDirection: "row", gap: spacing.md, paddingVertical: 10 }}>
-                        <Text tone="accent" style={{ width: 18, fontFamily: fontFamily.bold, fontSize: fontSize.label, lineHeight: 20 }}>
+                        <Text tone="muted" style={{ width: 18, fontFamily: fontFamily.bold, fontSize: fontSize.label, lineHeight: 20 }}>
                           {index + 1}
                         </Text>
                         <Text style={{ flex: 1, fontSize: fontSize.label, lineHeight: 20 }}>{step}</Text>
