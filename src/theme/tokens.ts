@@ -26,6 +26,8 @@ export const lightColors = {
   accentLayer1: "#73AF89",
   accentLayer2: "#B9D7C4",
   onAccent: "#FFFFFF",
+  /** A tag drawn on an accent button (the Pro tag on Create “Name”): white at 18%. */
+  onAccentTint: "#FFFFFF2E",
   danger: "#C62828",
   /** Soft red behind a destructive icon (delete and remove sheets). */
   dangerTint: "#FDECEC",
@@ -96,7 +98,7 @@ export const size = {
   /** The back arrow of a screen header (SubScreenHeader). */
   backIcon: 24,
   /** A text Button (Cancel under a sheet's main button). */
-  textButton: 46,
+  textButton: 48,
   dot: 6,
   heroTile: 64,
   heroIcon: 32,
@@ -108,6 +110,8 @@ export const size = {
   stepNumber: 26,
   /** A Settings list row (Default rest, Show previous set). */
   settingsRow: 54,
+  /** A row of a Settings or Your data card (the canvas draws 52). */
+  settingsCardRow: 52,
   /** The round − / + of a Settings row (Default rest); hitSlop takes its touch target to `minTouch`. */
   stepper: 40,
   /** The least width of a value between − and + (Default rest), so the row does not shift as the value changes. */
@@ -311,6 +315,8 @@ export const lineHeight = {
   body: 21,
   /** An empty state's heading at `fontSize.action`. */
   action: 22,
+  /** A heading at `fontSize.titleLg` (Choose exercise, the empty Progress heading). */
+  heading: 28,
   title: 24,
   /** A bottom sheet's title at `fontSize.title` (`textStyle.sheetTitle`). */
   sheetTitle: 26,

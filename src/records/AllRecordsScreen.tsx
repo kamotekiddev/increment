@@ -2,7 +2,7 @@ import { router, useFocusEffect } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import { ScrollView, View } from "react-native";
 
-import { ChipRow, SubScreenHeader, Text } from "@/components";
+import { CHIP_SLOP, ChipRow, SubScreenHeader, Text } from "@/components";
 import { MUSCLE_GROUPS, type MuscleGroup } from "@/library/muscleGroups";
 import { useUnit } from "@/settings/useUnit";
 import { fontFamily, fontSize, lineHeight, radius, routinePage, spacing, useColors } from "@/theme";
@@ -32,14 +32,14 @@ export function AllRecordsScreen() {
       <ScrollView contentContainerStyle={{ paddingBottom: spacing.xxl * 2 }}>
         {data && data.exercises.length > 0 ? (
           <View>
-            <View style={{ marginTop: spacing.sm }}>
+            <View style={{ marginTop: spacing.md + 2 - CHIP_SLOP }}>
               <ChipRow options={groups} active={active} onToggle={setGroup} onClear={() => setGroup(null)} label="Muscle group" inset={routinePage.side} />
             </View>
             <Text
               accessible
               accessibilityLabel={data.summary.replace(" · ", ", ")}
               tone="muted"
-              style={{ marginTop: spacing.xs, marginHorizontal: routinePage.side + 2, fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}
+              style={{ marginTop: spacing.md - CHIP_SLOP, marginHorizontal: routinePage.side + 2, fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}
             >
               {`${data.recordCount} ${data.recordCount === 1 ? "record" : "records"}`}
               {data.newCount > 0 ? (

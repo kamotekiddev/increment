@@ -18,7 +18,7 @@ export default function SettingsScreen() {
       <Text accessibilityRole="header" style={[textStyle.screenTitle, { fontFamily: fontFamily.bold, paddingHorizontal: spacing.lg + 2 }]}>
         Settings
       </Text>
-      <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.xl - 4, paddingBottom: spacing.xxl * 4, gap: spacing.xl }}>
+      <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.xl - 4, paddingBottom: spacing.xxl * 4, gap: spacing.xl - 4 }}>
         <ProCard />
         <UnitCard />
         <WorkoutCard />

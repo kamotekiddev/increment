@@ -2,7 +2,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import type { ComponentProps } from "react";
 import { Pressable, type PressableProps } from "react-native";
 
-import { fontSize, minTouch, opacity, radius, size, spacing, useColors } from "@/theme";
+import { fontSize, minTouch, opacity, radius, size, spacing, train, useColors } from "@/theme";
 import { Text } from "./Text";
 
 export interface ButtonProps extends Omit<PressableProps, "children" | "style"> {
@@ -16,13 +16,15 @@ export interface ButtonProps extends Omit<PressableProps, "children" | "style"> 
   variant?: "primary" | "secondary" | "danger" | "dangerText" | "dashed" | "outlined" | "text";
   /** Stretches to the full width and uses the taller 50 pt height of the main screen action (48 pt for secondary). */
   large?: boolean;
+  /** Sets the label at 16 pt, the size of a screen's pinned buttons on the canvas (Your data, Backup ready, Restore). */
+  lead?: boolean;
   /** Stretches to the full width at 52 pt: the secondary buttons under a large one in a sheet. */
   stretch?: boolean;
   /** An icon shown before the label. */
   icon?: ComponentProps<typeof Ionicons>["name"];
 }
 
-export function Button({ label, variant = "primary", large = false, stretch = false, icon, disabled, ...rest }: ButtonProps) {
+export function Button({ label, variant = "primary", large = false, stretch = false, lead = false, icon, disabled, ...rest }: ButtonProps) {
   const colors = useColors();
   const filled = variant === "primary" || variant === "danger";
   const background =
@@ -34,7 +36,7 @@ export function Button({ label, variant = "primary", large = false, stretch = fa
           ? colors.card
           : "transparent";
   const fullWidth = large || stretch;
-  const height = variant === "text" ? size.textButton : large ? (variant === "secondary" ? size.buttonLargeSecondary : size.buttonLarge) : stretch ? 52 : minTouch;
+  const height = variant === "text" ? size.textButton : large ? (variant === "secondary" ? size.buttonLargeSecondary : size.buttonLarge) : stretch ? train.sheetButton : minTouch;
   return (
     <Pressable
       accessibilityRole="button"
@@ -62,7 +64,7 @@ export function Button({ label, variant = "primary", large = false, stretch = fa
       <Text
         variant="label"
         tone={filled ? "onAccent" : variant === "dangerText" ? "danger" : variant === "text" ? "soft" : "ink"}
-        style={variant === "text" ? { fontSize: fontSize.body } : large ? { fontSize: fontSize.action } : undefined}
+        style={variant === "text" ? { fontSize: fontSize.body } : large ? { fontSize: fontSize.action } : lead ? { fontSize: fontSize.lead } : undefined}
       >
         {label}
       </Text>

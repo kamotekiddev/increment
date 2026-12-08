@@ -24,12 +24,12 @@ export function RecordListRow({ row, first }: { row: RecordRow; first: boolean }
         borderTopColor: colors.line,
       }}
     >
-      <View style={{ flex: 1, minWidth: 0 }}>
+      <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
         <Text numberOfLines={1} style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.body, lineHeight: lineHeight.label }}>
           {row.label}
         </Text>
         {row.dateLabel ? (
-          <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.xs }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.snug }}>
             <Text numeric tone="muted" style={{ fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}>
               {row.dateLabel}
             </Text>
@@ -41,7 +41,7 @@ export function RecordListRow({ row, first }: { row: RecordRow; first: boolean }
         <Text numeric style={{ fontFamily: fontFamily.bold, fontSize: fontSize.body, lineHeight: lineHeight.label, letterSpacing: letterSpacing.value }}>
           {valueParts(row.value).map((part, i) =>
             part.unit ? (
-              <Text key={i} tone="muted" style={{ fontFamily: fontFamily.medium, fontSize: fontSize.label, letterSpacing: 0 }}>
+              <Text key={i} tone="muted" style={{ fontFamily: fontFamily.medium, fontSize: fontSize.caption, letterSpacing: 0 }}>
                 {part.text}
               </Text>
             ) : (

@@ -3,7 +3,7 @@ export { BottomSheet } from "./BottomSheet";
 export { Button } from "./Button";
 export { Card } from "./Card";
 export { HeaderPillButton } from "./HeaderPillButton";
-export { ChipRow } from "./ChipRow";
+export { CHIP_SLOP, ChipRow } from "./ChipRow";
 export { Input } from "./Input";
 export { NavigationRow } from "./NavigationRow";
 export { Pill } from "./Pill";

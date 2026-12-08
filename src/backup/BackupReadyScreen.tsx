@@ -1,9 +1,10 @@
 import { router } from "expo-router";
 import { useState, type ReactNode } from "react";
 import { Alert, Platform, ScrollView, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { SubScreenHeader, BottomBar, Button, Text } from "@/components";
-import { fontFamily, fontSize, lineHeight, spacing, useColors } from "@/theme";
+import { BottomBar, Button, Text } from "@/components";
+import { fontFamily, minTouch, fontSize, lineHeight, spacing, textStyle, useColors } from "@/theme";
 
 import { contentFingerprint } from "./autoBackupText";
 import { writeLastBackupHash } from "./autoBackupSettings";
@@ -40,6 +41,7 @@ const NEW_PHONE_STEPS: ReactNode[] = [
  */
 export function BackupReadyScreen() {
   const colors = useColors();
+  const insets = useSafeAreaInsets();
   const ready = useReadyBackup((s) => s.ready);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -104,8 +106,14 @@ export function BackupReadyScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <SubScreenHeader title="Backup ready" subtitle="Save it somewhere you can reach from your new phone." />
-      <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.xl - 4, paddingBottom: spacing.xl }}>
+      {/* The canvas draws Backup ready with a large title under an empty 44 pt header row (no way back from here). */}
+      <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingTop: insets.top + spacing.sm + minTouch + spacing.md, paddingBottom: spacing.xl }}>
+        <Text accessibilityRole="header" style={[textStyle.screenTitle, { fontFamily: fontFamily.bold, paddingHorizontal: 2 }]}>
+          Backup ready
+        </Text>
+        <Text tone="muted" style={{ marginTop: spacing.snug, paddingHorizontal: 2, marginBottom: spacing.xl - 4, fontSize: fontSize.body, lineHeight: lineHeight.action }}>
+          Save it somewhere you can reach from your new phone.
+        </Text>
         <FileSummaryCard name={backup.fileName.replace(/\.increment$/, "")} detail={`.increment file · ${fileSizeText(file.bytes)}`} rows={rows} />
         <Text
           accessibilityRole="header"
@@ -135,11 +143,11 @@ export function BackupReadyScreen() {
         ) : null}
         {isAndroid ? (
           <>
-            <Button label="Save to a folder" stretch disabled={busy} onPress={onSaveToFolder} />
-            <Button label="Share" variant="outlined" stretch disabled={busy} onPress={onShare} />
+            <Button label="Save to a folder" stretch lead disabled={busy} onPress={onSaveToFolder} />
+            <Button label="Share" variant="outlined" stretch lead disabled={busy} onPress={onShare} />
           </>
         ) : (
-          <Button label="Save or share file" stretch disabled={busy} onPress={onShare} />
+          <Button label="Save or share file" stretch lead disabled={busy} onPress={onShare} />
         )}
         <Button label="Done" variant="text" stretch onPress={close} />
       </BottomBar>

@@ -7,6 +7,9 @@ import { proActionLabel } from "@/components/proTag";
 import { useIsPro } from "@/pro";
 import { fontFamily, fontSize, lineHeight, noteRow, opacity, radius, size, spacing, useColors } from "@/theme";
 
+/** The muted note under a card: 12 on 17, 2 in from the card edge (as on the canvas). */
+export const settingsNote = { marginHorizontal: 2, marginTop: spacing.sm, fontSize: fontSize.caption, lineHeight: lineHeight.detail } as const;
+
 /**
  * One Settings section: a muted heading (optional), a white card of rows split by hairlines, and a muted
  * note under the card (optional: a string is drawn as the muted note, any other node as is). Falsy children are skipped, so a row can be switched on and off.
@@ -21,7 +24,7 @@ export function SettingsSection({ title, note, children }: { title?: string; not
           accessibilityRole="header"
           variant="caption"
           tone="muted"
-          style={{ fontSize: fontSize.small, fontFamily: fontFamily.semibold, marginHorizontal: spacing.snug, marginBottom: spacing.sm }}
+          style={{ fontSize: fontSize.small, fontFamily: fontFamily.semibold, marginHorizontal: 2, marginBottom: spacing.sm }}
         >
           {title}
         </Text>
@@ -34,7 +37,7 @@ export function SettingsSection({ title, note, children }: { title?: string; not
         ))}
       </View>
       {typeof note === "string" ? (
-        <Text variant="caption" tone="muted" style={{ marginHorizontal: spacing.snug, marginTop: spacing.sm, fontSize: fontSize.caption, lineHeight: lineHeight.small }}>
+        <Text variant="caption" tone="muted" style={settingsNote}>
           {note}
         </Text>
       ) : (
@@ -54,7 +57,7 @@ export function SettingsRow({
   onPress,
   chevron,
   accessibilityLabel,
-  labelWeight = "medium",
+  labelWeight = "regular",
   value,
   detail,
   proTag,
@@ -66,7 +69,7 @@ export function SettingsRow({
   onPress?: PressableProps["onPress"];
   chevron?: boolean;
   accessibilityLabel?: string;
-  labelWeight?: "medium" | "semibold";
+  labelWeight?: "regular" | "medium" | "semibold";
   /** A muted value before the chevron ("After every workout"). */
   value?: string;
   /** A muted line under the label ("Unlimited routines, charts and backups"). */
@@ -108,7 +111,7 @@ export function SettingsRow({
       {chevron ? <Ionicons name="chevron-forward" size={size.check} color={colors.iconFaint} /> : null}
     </>
   );
-  const style = { minHeight: size.settingsRow, paddingHorizontal: spacing.lg, flexDirection: "row", alignItems: "center", gap: noteRow.rowGap } as const;
+  const style = { minHeight: size.settingsCardRow, paddingHorizontal: spacing.lg, flexDirection: "row", alignItems: "center", gap: noteRow.rowGap } as const;
   if (!onPress) return <View style={style}>{content}</View>;
   return (
     <Pressable

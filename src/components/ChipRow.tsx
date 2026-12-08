@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { Pressable, ScrollView, type ScrollViewInstance } from "react-native";
 
-import { fontFamily, minTouch, radius, size, spacing, useColors } from "@/theme";
+import { fontFamily, fontSize, minTouch, radius, size, spacing, useColors } from "@/theme";
 import { ALL_KEY, chipRowItems, type ChipOption } from "./chipRowItems";
 import { Text } from "./Text";
 
@@ -22,9 +22,9 @@ export interface ChipRowProps<T extends string> {
 }
 
 /** Touch padding that lifts the 38 dp chip to the 44 dp minimum target. */
-const CHIP_SLOP = (minTouch - size.chip) / 2;
+export const CHIP_SLOP = (minTouch - size.chip) / 2;
 
-/** The shared chip row: 38 dp pills in a sideways scroll (no scrollbar, 16 dp end padding); the selected chip is accent-filled, announced as selected and scrolled into view. */
+/** The shared chip row: 38 dp pills 6 dp apart in a sideways scroll (no scrollbar, 16 dp end padding); the selected chip is accent-filled, announced as selected and scrolled into view. */
 export function ChipRow<T extends string>({ options, active, onToggle, onClear, label, inset = spacing.lg, leading }: ChipRowProps<T>) {
   const items = chipRowItems(options, active, onClear !== undefined);
   const scroll = useRef<ScrollViewInstance>(null);
@@ -57,7 +57,7 @@ export function ChipRow<T extends string>({ options, active, onToggle, onClear, 
       }}
       keyboardShouldPersistTaps="handled"
       accessibilityLabel={label}
-      contentContainerStyle={{ paddingHorizontal: inset, paddingVertical: CHIP_SLOP, gap: spacing.sm, alignItems: "center" }}
+      contentContainerStyle={{ paddingHorizontal: inset, paddingVertical: CHIP_SLOP, gap: spacing.snug, alignItems: "center" }}
     >
       {leading}
       {items.map((item) => (
@@ -89,16 +89,12 @@ function Chip({ label, selected, onPress, onLayout }: { label: string; selected:
       style={{
         height: size.chip,
         justifyContent: "center",
-        paddingHorizontal: spacing.lg,
+        paddingHorizontal: spacing.md + 2,
         borderRadius: radius.pill,
         backgroundColor: selected ? colors.accent : colors.card,
       }}
     >
-      <Text
-        variant="label"
-        tone={selected ? "onAccent" : "soft"}
-        style={{ fontFamily: selected ? fontFamily.semibold : fontFamily.medium }}
-      >
+      <Text tone={selected ? "onAccent" : "soft"} style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.small }}>
         {label}
       </Text>
     </Pressable>
