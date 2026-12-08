@@ -33,3 +33,34 @@ export function routineTileExercises(exerciseCount: number): string {
   if (exerciseCount === 0) return "No exercises yet";
   return `${exerciseCount} ${exerciseCount === 1 ? "exercise" : "exercises"}`;
 }
+
+export type RoutineRowVariant = "normal" | "inProgress" | "locked";
+
+export interface RoutineRowText {
+  name: string;
+  /** "In progress" beside the accent dot, or null. */
+  status: string | null;
+  /** The muted line: "Mon, Thu · 5 exercises", or just the days after "In progress". */
+  detail: string;
+  variant: RoutineRowVariant;
+  accessibilityLabel: string;
+}
+
+/**
+ * Pure: everything a Routines list row says. A Locked routine wins over in progress (it is shown grey,
+ * with a lock and Pro tag); an in-progress row swaps the exercise count for the "In progress" status.
+ */
+export function routineRowText(
+  routine: { name: string; days: number; exerciseCount: number },
+  state: { locked: boolean; inProgress: boolean },
+): RoutineRowText {
+  const days = routineTileDays(routine.days);
+  const variant: RoutineRowVariant = state.locked ? "locked" : state.inProgress ? "inProgress" : "normal";
+  return {
+    name: routine.name,
+    status: variant === "inProgress" ? "In progress" : null,
+    detail: variant === "inProgress" ? days : `${days} · ${routineTileExercises(routine.exerciseCount)}`,
+    variant,
+    accessibilityLabel: routineRowLabel(routine.name, routine.days, routine.exerciseCount, state.locked, variant === "inProgress"),
+  };
+}
