@@ -3,7 +3,7 @@ import { useCallback, useMemo, useState } from "react";
 import { Alert, Pressable, ScrollView, StyleSheet, View } from "react-native";
 
 import { shareFile, writeBackupFile } from "@/backup/backupShare";
-import { BackTitleHeader, BottomBar, Button, Text } from "@/components";
+import { SubScreenHeader, BottomBar, Button, Text } from "@/components";
 import { useUnit } from "@/settings";
 import { fontFamily, fontSize, lineHeight, noteRow, radius, rangeControl, size, spacing, useColors } from "@/theme";
 
@@ -63,7 +63,7 @@ export function ExportScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <BackTitleHeader title="Export progress" onBack={() => router.back()} />
+      <SubScreenHeader title="Export progress" onBack={() => router.back()} />
       <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.xl - 4, paddingBottom: spacing.xl, gap: spacing.xl - 4 }}>
         <View>
           <Text tone="muted" accessibilityRole="header" style={heading}>

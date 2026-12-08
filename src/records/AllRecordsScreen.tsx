@@ -1,16 +1,14 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
-import { Pressable, ScrollView, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ScrollView, View } from "react-native";
 
-import { Text } from "@/components";
+import { SubScreenHeader, Text } from "@/components";
 import { shortDateLabel } from "@/history/historyQueries";
 import { ChipRow } from "@/library/ChipRow";
 import { MUSCLE_GROUPS, type MuscleGroup } from "@/library/muscleGroups";
 import { thousands } from "@/progress/progressQueries";
 import { useUnit } from "@/settings/useUnit";
-import { fontFamily, fontSize, letterSpacing, lineHeight, opacity, progressPage, radius, routinePage, spacing, useColors } from "@/theme";
+import { fontFamily, fontSize, letterSpacing, lineHeight, progressPage, radius, routinePage, spacing, useColors } from "@/theme";
 import { repsText } from "@/workout/repsText";
 
 import { allRecords, type AllRecords, type AllRecordsExercise } from "./allRecordsQueries";
@@ -53,7 +51,6 @@ function linesOf(exercise: AllRecordsExercise, unit: string): Line[] {
 /** All records: every trained exercise's Records in one scroll, filterable by muscle group. Read-only. */
 export function AllRecordsScreen() {
   const colors = useColors();
-  const insets = useSafeAreaInsets();
   const { unit } = useUnit();
   const [data, setData] = useState<AllRecords | undefined>(undefined);
   const [group, setGroup] = useState<MuscleGroup | null>(null);
@@ -69,30 +66,8 @@ export function AllRecordsScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + spacing.sm, paddingBottom: spacing.xxl * 2 }}>
-        <View style={{ paddingHorizontal: routinePage.side }}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Back to progress"
-            onPress={() => router.back()}
-            style={({ pressed }) => ({
-              width: routinePage.topBar,
-              height: routinePage.topBar,
-              marginLeft: -10,
-              alignItems: "center",
-              justifyContent: "center",
-              opacity: pressed ? opacity.pressed : 1,
-            })}
-          >
-            <Ionicons name="chevron-back" size={24} color={colors.ink} />
-          </Pressable>
-          <Text
-            accessibilityRole="header"
-            style={{ marginTop: spacing.md, paddingHorizontal: 2, fontFamily: fontFamily.bold, fontSize: routinePage.titleSize, lineHeight: routinePage.titleLine, letterSpacing: -1 }}
-          >
-            Personal records
-          </Text>
-        </View>
+      <SubScreenHeader title="Personal records" backTo="progress" onBack={() => router.back()} />
+      <ScrollView contentContainerStyle={{ paddingBottom: spacing.xxl * 2 }}>
         {data && data.exercises.length > 0 ? (
           <View>
             <View style={{ marginTop: spacing.sm }}>

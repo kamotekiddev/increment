@@ -89,7 +89,7 @@ export const size = {
   tile: 40,
   icon: 20,
   check: 16,
-  /** The back arrow of a screen header (BackTitleHeader). */
+  /** The back arrow of a screen header (SubScreenHeader). */
   backIcon: 24,
   /** A text Button (Cancel under a sheet's main button). */
   textButton: 46,
