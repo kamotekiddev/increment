@@ -344,14 +344,14 @@ export const welcomeHero = {
   /** Room kept above the hero when the device has no top inset. */
   topInset: 36,
   /** Corner radius of the hero box. */
-  corner: 16,
+  corner: 12,
   /** Gap between the hero and the heading block, and inside it. */
   sectionGap: 20,
   textGap: 8,
   /** The muted line under the heading, at `fontSize.lead`. */
   leadLine: 23,
   /** Padding of the Target card and the Set card. */
-  targetPadV: 14,
+  targetPadV: 12,
   setPadV: 10,
   setPadRight: 10,
   setGap: 10,
