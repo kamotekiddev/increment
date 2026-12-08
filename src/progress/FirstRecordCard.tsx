@@ -1,10 +1,12 @@
 import { View } from "react-native";
 
 import { Text } from "@/components";
-import { fontFamily, fontSize, letterSpacing, lineHeight, useColors } from "@/theme";
+import { fontFamily, fontSize } from "@/theme";
 
-import type { RecordRow } from "./progressQueries";
-import { RecordsFrame, RecordsRowFrame } from "./RecordsFrame";
+import type { RecordRow } from "@/records/recordRowText";
+import { RecordListRow } from "@/records/RecordListRow";
+
+import { RecordsFrame } from "./RecordsFrame";
 
 /** The empty state's heading and line: no finished workout yet with this exercise. */
 export function FirstRecordCard({ exerciseName, bodyweight }: { exerciseName: string; bodyweight: boolean }) {
@@ -25,14 +27,10 @@ export function FirstRecordCard({ exerciseName, bodyweight }: { exerciseName: st
 
 /** The Records list of an exercise with no workout: each row reads "–", no dates, no "See all". */
 export function EmptyRecordsCard({ rows }: { rows: RecordRow[] }) {
-  const colors = useColors();
   return (
     <RecordsFrame>
       {rows.map((row, i) => (
-        <RecordsRowFrame key={row.name} first={i === 0} accessibilityLabel={`${row.label}, none yet`}>
-          <Text style={{ flex: 1, fontFamily: fontFamily.semibold, fontSize: fontSize.body, lineHeight: lineHeight.label }}>{row.label}</Text>
-          <Text style={{ color: colors.iconFaint, fontFamily: fontFamily.bold, fontSize: fontSize.body, letterSpacing: letterSpacing.value }}>–</Text>
-        </RecordsRowFrame>
+        <RecordListRow key={row.name} row={row} first={i === 0} />
       ))}
     </RecordsFrame>
   );

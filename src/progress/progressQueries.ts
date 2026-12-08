@@ -3,7 +3,8 @@ import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { exercises, routineExercises, routines, sets, workoutExercises, workouts } from "@/db/schema";
 import { dateLabel, shortDateLabel } from "@/history/historyQueries";
-import { exerciseRecords, isCountedSet, workoutRecordTags, type ExerciseRecords, type RecordName } from "@/records/recordsQueries";
+import { emptyRecordRows, recordRows, thousands, type RecordRow } from "@/records/recordRowText";
+import { exerciseRecords, isCountedSet, workoutRecordTags, type RecordName } from "@/records/recordsQueries";
 import { convert, formatNumber, loggedWeightText, weightKg, type Unit } from "@/units";
 import { repsText } from "@/workout/repsText";
 
@@ -160,76 +161,6 @@ export interface ExerciseProgress {
   records: RecordRow[];
 }
 
-/** One row of the Records card. */
-export interface RecordRow {
-  /** The record's pill name, the key of the workout's record tags. */
-  name: RecordName;
-  /** The row title: `Estimated 1-rep max` for the `1-rep max` record. */
-  label: string;
-  /** `62.5 × 8`, `79 kg`, `1,920 kg`, `10 reps`; null for a 1-rep max no counted set can give ("– – –"). */
-  value: string | null;
-  /** `Thu, 12 Nov`; null with no value. */
-  dateLabel: string | null;
-  /** The last workout set this record (the small "New" pill). */
-  isNew: boolean;
-}
-
-/** `1,920`: whole number with thousands commas, without depending on the runtime's Intl data. */
-export function thousands(n: number): string {
-  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-}
-
-/** The Records card rows of each load type: the record's pill name and its row title, declared once. */
-const RECORD_ROWS: Record<LoadType, { name: RecordName; label: string }[]> = {
-  weighted: [
-    { name: "Heaviest set", label: "Heaviest set" },
-    { name: "1-rep max", label: "Estimated 1-rep max" },
-    { name: "Most volume", label: "Most volume" },
-  ],
-  bodyweight: [
-    { name: "Most reps in a set", label: "Most reps in a set" },
-    { name: "Most reps in a workout", label: "Most reps in a workout" },
-  ],
-};
-
-type RecordValue = { value: string | null; date: string | null };
-
-/** The rows with their values, in order; a record with no entry in `values` is empty ("– – –"). */
-function rowsOf(loadType: LoadType, values: Partial<Record<RecordName, RecordValue>>, newNames: RecordName[]): RecordRow[] {
-  return RECORD_ROWS[loadType].map(({ name, label }) => {
-    const { value, date } = values[name] ?? { value: null, date: null };
-    return { name, label, value, dateLabel: date === null ? null : dateLabel(date), isNew: value !== null && newNames.includes(name) };
-  });
-}
-
-function recordRows(records: ExerciseRecords, unit: Unit, newNames: RecordName[]): RecordRow[] {
-  if (records.loadType === "bodyweight") {
-    return rowsOf(
-      "bodyweight",
-      {
-        "Most reps in a set": { value: repsText(records.mostRepsInSet.value), date: records.mostRepsInSet.date },
-        "Most reps in a workout": { value: repsText(records.mostRepsInWorkout.value), date: records.mostRepsInWorkout.date },
-      },
-      newNames,
-    );
-  }
-  const max = records.estimatedOneRepMax;
-  return rowsOf(
-    "weighted",
-    {
-      "Heaviest set": { value: records.heaviestSet.text, date: records.heaviestSet.date },
-      "1-rep max": { value: max && `${thousands(max.value)} ${unit}`, date: max?.date ?? null },
-      "Most volume": { value: `${thousands(records.mostVolume.value)} ${unit}`, date: records.mostVolume.date },
-    },
-    newNames,
-  );
-}
-
-/** The rows of an exercise nothing has been done with: every value empty. */
-function emptyRecordRows(loadType: LoadType): RecordRow[] {
-  return rowsOf(loadType, {}, []);
-}
-
 /** The Records the workout set for this exercise, from the records module's tags (never from dates). */
 function newRecordNames(workoutId: number, exerciseId: number): RecordName[] {
   const tags = workoutRecordTags(workoutId);
@@ -291,3 +222,5 @@ export function exerciseProgress(exerciseId: number, unit: Unit): ExerciseProgre
   }
   return { exerciseId, ...exercise, hero, records };
 }
+
+export { thousands, type RecordRow };

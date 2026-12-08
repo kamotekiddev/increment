@@ -3,50 +3,13 @@ import { useCallback, useMemo, useState } from "react";
 import { ScrollView, View } from "react-native";
 
 import { SubScreenHeader, Text } from "@/components";
-import { shortDateLabel } from "@/history/historyQueries";
 import { ChipRow } from "@/library/ChipRow";
 import { MUSCLE_GROUPS, type MuscleGroup } from "@/library/muscleGroups";
-import { thousands } from "@/progress/progressQueries";
 import { useUnit } from "@/settings/useUnit";
-import { fontFamily, fontSize, letterSpacing, lineHeight, progressPage, radius, routinePage, spacing, useColors } from "@/theme";
-import { repsText } from "@/workout/repsText";
+import { fontFamily, fontSize, lineHeight, radius, routinePage, spacing, useColors } from "@/theme";
 
 import { allRecords, type AllRecords, type AllRecordsExercise } from "./allRecordsQueries";
-import type { RecordName } from "./recordsQueries";
-
-interface Line {
-  name: RecordName;
-  label: string;
-  value: string;
-  date: string;
-}
-
-/** The record lines of one exercise, in display order; a 1-rep max no counted set can give is left out. */
-function linesOf(exercise: AllRecordsExercise, unit: string): Line[] {
-  const { records } = exercise;
-  if (records.loadType === "bodyweight") {
-    return [
-      { name: "Most reps in a set", label: "Most reps in a set", value: repsText(records.mostRepsInSet.value), date: records.mostRepsInSet.date },
-      {
-        name: "Most reps in a workout",
-        label: "Most reps in a workout",
-        value: repsText(records.mostRepsInWorkout.value),
-        date: records.mostRepsInWorkout.date,
-      },
-    ];
-  }
-  const lines: Line[] = [{ name: "Heaviest set", label: "Heaviest set", value: records.heaviestSet.text, date: records.heaviestSet.date }];
-  if (records.estimatedOneRepMax) {
-    lines.push({
-      name: "1-rep max",
-      label: "Est. 1-rep max",
-      value: `${thousands(records.estimatedOneRepMax.value)} ${unit}`,
-      date: records.estimatedOneRepMax.date,
-    });
-  }
-  lines.push({ name: "Most volume", label: "Most volume", value: `${thousands(records.mostVolume.value)} ${unit}`, date: records.mostVolume.date });
-  return lines;
-}
+import { RecordListRow } from "./RecordListRow";
 
 /** All records: every trained exercise's Records in one scroll, filterable by muscle group. Read-only. */
 export function AllRecordsScreen() {
@@ -75,11 +38,11 @@ export function AllRecordsScreen() {
             </View>
             <Text
               accessible
-              accessibilityLabel={`${data.recordCount} records, ${data.newCount} new`}
+              accessibilityLabel={data.summary.replace(" · ", ", ")}
               tone="muted"
               style={{ marginTop: spacing.xs, marginHorizontal: routinePage.side + 2, fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}
             >
-              {`${data.recordCount} records`}
+              {`${data.recordCount} ${data.recordCount === 1 ? "record" : "records"}`}
               {data.newCount > 0 ? (
                 <>
                   {" · "}
@@ -88,7 +51,7 @@ export function AllRecordsScreen() {
               ) : null}
             </Text>
             {shown.map((exercise) => (
-              <ExerciseCard key={exercise.exerciseId} exercise={exercise} unit={unit} />
+              <ExerciseCard key={exercise.exerciseId} exercise={exercise} />
             ))}
           </View>
         ) : data ? (
@@ -102,7 +65,7 @@ export function AllRecordsScreen() {
 }
 
 /** One exercise: its name as a muted section title, then a white list card with a row per record. */
-function ExerciseCard({ exercise, unit }: { exercise: AllRecordsExercise; unit: string }) {
+function ExerciseCard({ exercise }: { exercise: AllRecordsExercise }) {
   const colors = useColors();
   return (
     <View style={{ marginHorizontal: routinePage.side }}>
@@ -115,39 +78,9 @@ function ExerciseCard({ exercise, unit }: { exercise: AllRecordsExercise; unit: 
         {exercise.name}
       </Text>
       <View style={{ paddingHorizontal: routinePage.side, borderRadius: radius.panel, backgroundColor: colors.card }}>
-        {linesOf(exercise, unit).map((line, i) => {
-          const isNew = exercise.newRecords.includes(line.name);
-          return (
-            <View
-              key={line.name}
-              accessible
-              accessibilityLabel={[line.label, line.value, shortDateLabel(line.date), isNew ? "new" : null].filter(Boolean).join(", ")}
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                gap: spacing.md,
-                minHeight: progressPage.allRow,
-                borderTopWidth: i === 0 ? 0 : 1,
-                borderTopColor: colors.line,
-              }}
-            >
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.body, lineHeight: lineHeight.label }}>{line.label}</Text>
-                <Text tone="muted" style={{ fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}>
-                  {shortDateLabel(line.date)}
-                </Text>
-              </View>
-              <View style={{ alignItems: "flex-end" }}>
-                <Text style={{ fontFamily: fontFamily.bold, fontSize: fontSize.body, lineHeight: lineHeight.label, letterSpacing: letterSpacing.value }}>{line.value}</Text>
-                {isNew ? (
-                  <Text tone="accent" style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.caption, lineHeight: lineHeight.caption }}>
-                    New
-                  </Text>
-                ) : null}
-              </View>
-            </View>
-          );
-        })}
+        {exercise.rows.map((row, i) => (
+          <RecordListRow key={row.name} row={row} first={i === 0} />
+        ))}
       </View>
     </View>
   );
