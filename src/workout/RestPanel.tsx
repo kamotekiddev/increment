@@ -132,11 +132,14 @@ interface RestProps {
 export function RestPanel({
   nextUp,
   onLayout,
+  docked = false,
   ...rest
 }: RestProps & {
   nextUp: string | null;
   /** Reports the panel's height so the list can scroll clear of it. */
-  onLayout: (e: LayoutChangeEvent) => void;
+  onLayout?: (e: LayoutChangeEvent) => void;
+  /** Sits in the layout above a bottom bar instead of floating over the screen's bottom edge. */
+  docked?: boolean;
 }) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -144,16 +147,13 @@ export function RestPanel({
     <View
       onLayout={onLayout}
       style={{
-        position: "absolute",
-        left: 0,
-        right: 0,
-        bottom: 0,
+        ...(docked ? null : { position: "absolute" as const, left: 0, right: 0, bottom: 0 }),
         flexDirection: "row",
         alignItems: "center",
         gap: spacing.lg + 2,
         paddingTop: spacing.xl - spacing.xs,
         paddingHorizontal: spacing.xl - spacing.xs,
-        paddingBottom: Math.max(insets.bottom, spacing.xl - spacing.xs),
+        paddingBottom: docked ? spacing.lg : Math.max(insets.bottom, spacing.xl - spacing.xs),
         borderTopLeftRadius: restPanel.corner,
         borderTopRightRadius: restPanel.corner,
         backgroundColor: colors.card,

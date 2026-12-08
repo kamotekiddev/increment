@@ -1,4 +1,24 @@
-import { bannerText } from "./bannerText";
+import { bannerText, targetLine } from "./bannerText";
+
+describe("targetLine", () => {
+  const t = { weightKg: 62.5, reps: 8 };
+  it("keeps the Target text when the weight is going up", () => {
+    expect(targetLine(t, 60, "kg", "weighted", null)).toEqual({ text: "Target: 62.5 kg × 8", same: false });
+  });
+  it("reads Today {weight} when the weight is the same as last time", () => {
+    expect(targetLine(t, 62.5, "kg", "weighted", null)).toEqual({ text: "Today 62.5 kg", same: true });
+  });
+  it("tolerates float noise from a unit conversion", () => {
+    expect(targetLine({ weightKg: 60, reps: 8 }, 60.0000001, "lb", "weighted", null).same).toBe(true);
+  });
+  it("never says Today for a bodyweight exercise or with no last weight", () => {
+    expect(targetLine({ weightKg: 0, reps: 9 }, 0, "kg", "bodyweight", null)).toEqual({ text: "Target: 9 reps", same: false });
+    expect(targetLine(t, null, "kg", "weighted", null).same).toBe(false);
+  });
+  it("falls back to the first-time note with no Target", () => {
+    expect(targetLine(null, null, "kg", "weighted", null).text).toBe("First time on this exercise. Pick a weight you can do.");
+  });
+});
 
 describe("bannerText", () => {
   it("states the Target", () => {
