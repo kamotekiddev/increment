@@ -113,7 +113,10 @@ function RootStack() {
   // Start training sets the flag first, so the Reminders step is not part of the Welcome stack: it sits next to the tabs, opens once they are mounted and
   // closes itself (Turn on reminders or Not now).
   useEffect(() => {
-    if (onboarded && remindersStepOpen) router.navigate("/reminders");
+    if (!onboarded || !remindersStepOpen) return;
+    // Deferred a tick: in the commit that swaps Welcome for the tabs the guarded "reminders" route is not registered yet.
+    const id = setTimeout(() => router.navigate("/reminders"), 0);
+    return () => clearTimeout(id);
   }, [onboarded, remindersStepOpen]);
   // "I'll build my own routines" asks to land on Routines. This runs after the commit that swaps Welcome's screens for the
   // tabs, so the protected route exists by now (Start training asks for nothing and lands on Today).

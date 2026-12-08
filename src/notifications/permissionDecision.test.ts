@@ -21,6 +21,11 @@ describe("shouldAskPermission", () => {
     expect(shouldAskPermission("granted")).toBe(false);
     expect(shouldAskPermission("denied")).toBe(false);
   });
+  it("asks on Android's fresh-install denied while the OS still allows asking, and stops once it does not", () => {
+    expect(shouldAskPermission("denied", true)).toBe(true);
+    expect(shouldAskPermission("denied", false)).toBe(false);
+    expect(shouldAskPermission("granted", true)).toBe(false);
+  });
 });
 
 describe("remindersSwitchDecision", () => {
@@ -28,5 +33,8 @@ describe("remindersSwitchDecision", () => {
     expect(remindersSwitchDecision("undetermined")).toBe("ask");
     expect(remindersSwitchDecision("granted")).toBe("on");
     expect(remindersSwitchDecision("denied")).toBe("stay-off");
+  });
+  it("asks on a denied status the OS can still ask about", () => {
+    expect(remindersSwitchDecision("denied", true)).toBe("ask");
   });
 });

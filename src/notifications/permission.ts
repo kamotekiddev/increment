@@ -14,7 +14,7 @@ let permission: Promise<boolean> | null = null;
 export function ensurePermission(): Promise<boolean> {
   permission ??= (async () => {
     let result = await Notifications.getPermissionsAsync();
-    if (shouldAskPermission(result.status)) result = await Notifications.requestPermissionsAsync();
+    if (shouldAskPermission(result.status, result.canAskAgain)) result = await Notifications.requestPermissionsAsync();
     return result.granted;
   })().catch(() => {
     permission = null;
@@ -38,8 +38,8 @@ export async function isPermissionGranted(): Promise<boolean> {
  */
 export async function requestForReminders(): Promise<boolean> {
   try {
-    const { status } = await Notifications.getPermissionsAsync();
-    const decision = remindersSwitchDecision(status);
+    const { status, canAskAgain } = await Notifications.getPermissionsAsync();
+    const decision = remindersSwitchDecision(status, canAskAgain);
     if (decision === "on") return true;
     if (decision === "stay-off") return false;
     const result = await Notifications.requestPermissionsAsync();
