@@ -32,7 +32,7 @@ export default function ReorderScreen() {
     <>
       <Stack.Screen options={{ headerShown: false, gestureEnabled: false }} />
       <View style={{ flex: 1, backgroundColor: colors.bg }}>
-        <SubScreenHeader title="Reorder" variant="close" onBack={guard.close} right={<HeaderPillButton label="Done" onPress={done} />} />
+        <SubScreenHeader title="Reorder exercises" variant="close" onBack={guard.close} right={<HeaderPillButton label="Done" onPress={done} />} />
         <ScrollView scrollEnabled={!dragging} contentContainerStyle={{ paddingHorizontal: routinePage.side, paddingBottom: routinePage.side }}>
           <Text tone="muted" style={{ marginTop: 6, marginBottom: 20, paddingHorizontal: 2, fontSize: fontSize.label, lineHeight: lineHeight.label }}>
             Hold the handle and drag to move an exercise. This is the order you&apos;ll do them in.
