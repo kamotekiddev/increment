@@ -5,9 +5,13 @@ import type { PermissionStatus } from "expo-notifications";
 /** The OS permission status as its string value (what `PermissionStatus` holds), so tests can pass plain strings. */
 type PermissionStatusValue = `${PermissionStatus}`;
 
-/** Ask only while the OS has never been asked; a denial is never asked again. */
-export function shouldAskPermission(status: PermissionStatusValue): boolean {
-  return status === "undetermined";
+/**
+ * Ask only while the OS will still show its prompt. iOS reports "undetermined" before the first ask and `canAskAgain` false after a
+ * denial. Android 13+ reports "denied" with `canAskAgain` true on a fresh install (checked on an API 37 emulator), so that
+ * pair also asks; once the user has refused, Android sets `canAskAgain` false and the app stops asking.
+ */
+export function shouldAskPermission(status: PermissionStatusValue, canAskAgain = false): boolean {
+  return status === "undetermined" || (status === "denied" && canAskAgain);
 }
 
 /**
@@ -20,7 +24,7 @@ export function notificationsOffNote(state: { remindersOn: boolean; granted: boo
 }
 
 /** What turning Training day reminders on does, from the OS permission status. */
-export function remindersSwitchDecision(status: PermissionStatusValue): "ask" | "on" | "stay-off" {
-  if (shouldAskPermission(status)) return "ask";
+export function remindersSwitchDecision(status: PermissionStatusValue, canAskAgain = false): "ask" | "on" | "stay-off" {
+  if (shouldAskPermission(status, canAskAgain)) return "ask";
   return status === "granted" ? "on" : "stay-off";
 }
