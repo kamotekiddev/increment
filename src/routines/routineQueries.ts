@@ -1,4 +1,4 @@
-import { asc, count, eq } from "drizzle-orm";
+import { and, asc, count, desc, eq } from "drizzle-orm";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 
@@ -7,6 +7,8 @@ import { refreshReminders } from "@/reminders";
 import { defaultRule, type LoadType, type OverloadRule } from "@/engine";
 import type { Jumps } from "@/units";
 import { exercises, routineExercises, routines, workouts } from "@/db/schema";
+
+import { dateLabel } from "@/history/historyQueries";
 
 import { writeDraft } from "./routineDraftSave";
 import type { RoutineDraft } from "./routineDraft";
@@ -84,6 +86,17 @@ export function createRoutine(name: string, days: number): number {
 export async function loadRoutine(id: number) {
   const rows = await db.select().from(routines).where(eq(routines.id, id));
   return rows[0] ?? null;
+}
+
+/** The date label ("Thu, 12 Nov") of the routine's latest finished workout, or null when it was never done. */
+export async function loadLastDone(routineId: number): Promise<string | null> {
+  const rows = await db
+    .select({ date: workouts.date })
+    .from(workouts)
+    .where(and(eq(workouts.routineId, routineId), eq(workouts.inProgress, false)))
+    .orderBy(desc(workouts.startedAt), desc(workouts.id))
+    .limit(1);
+  return rows[0] ? dateLabel(rows[0].date) : null;
 }
 
 /** Saves a routine's name. The caller has already validated it. */
