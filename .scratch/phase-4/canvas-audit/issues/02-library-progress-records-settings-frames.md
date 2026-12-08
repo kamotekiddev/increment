@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] Each frame is compared and the result is listed in the ticket's notes.
 - [ ] Frames marked "Later" on the canvas (Automatic backups, Export, Keep sheet, Delete all data) are left as they are.

@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] Every sheet using the shared sheet is listed with its frame and the padding that frame draws.
 - [ ] Title, text, buttons and links sit as drawn on each; nothing is clipped at large text sizes (the sheet still scrolls).

@@ -1,7 +1,7 @@
 import * as DocumentPicker from "expo-document-picker";
 import { File } from "expo-file-system";
 import { router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 
 import { BottomSheet, Button, PromptHeader } from "@/components";
@@ -26,6 +26,9 @@ export function useRestorePicker() {
   const [notice, setNotice] = useState<RestoreNotice | null>(null);
   const refuse = (why: RestoreRefusal) => setNotice(restoreNotice(why));
   const [busy, setBusy] = useState(false);
+  // The delayed re-pick of "Choose another file": one at a time, and dropped if the screen goes away first.
+  const retry = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (retry.current) clearTimeout(retry.current); }, []);
 
   async function pick() {
     if (busy) return;
@@ -64,9 +67,17 @@ export function useRestorePicker() {
 
   function onPrimary(action: RestoreNotice["primary"]["action"]) {
     setNotice(null);
-    if (action === "workout") openWorkout(findInProgressWorkout()?.id ?? null);
+    const inProgress = action === "workout" ? findInProgressWorkout() : null;
+    // The workout ended while the sheet was open: nothing to go back to, so carry on with the restore.
+    const again = action === "pick" || (action === "workout" && !inProgress);
+    if (inProgress) openWorkout(inProgress.id);
     // The picker cannot open over a sheet that is still closing.
-    if (action === "pick") setTimeout(() => void pick(), 400);
+    if (again && !retry.current) {
+      retry.current = setTimeout(() => {
+        retry.current = null;
+        void pick();
+      }, 400);
+    }
   }
 
   const sheet = (

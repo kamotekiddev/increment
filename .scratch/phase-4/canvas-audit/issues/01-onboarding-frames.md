@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] Each of the seven frames is compared and the result (matches, fixed, or kept on purpose) is listed in the ticket's notes.
 - [x] Fixes use the existing theme tokens, no new hard-coded values.

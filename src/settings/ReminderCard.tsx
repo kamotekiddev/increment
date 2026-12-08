@@ -16,7 +16,7 @@ import { fontFamily, fontSize, lineHeight, minTouch, opacity, spacing, useColors
 
 import { formatReminderTime } from "./reminderTime";
 import { ReminderTimeSheet } from "./ReminderTimeSheet";
-import { SettingsRow, SettingsSection, settingsNote } from "./SettingsSection";
+import { SettingsRow, SettingsSection } from "./SettingsSection";
 import { useReminderTime, useRemindersOn } from "./useReminderSettings";
 
 const NO_LOCKED: ReadonlySet<number> = new Set();
@@ -97,12 +97,19 @@ export function ReminderCard() {
       </Pressable>
     </View>
   ) : days === null ? (
-    <Text variant="caption" tone="muted" style={settingsNote}>
-      {`${NO_DAYS_TEXT} `}
-      <Text accessibilityRole="link" onPress={() => router.navigate("/routines")} style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.caption, color: colors.accent }}>
-        {NO_DAYS_LINK}
+    <View style={{ marginTop: spacing.sm }}>
+      <Text variant="caption" tone="muted" style={mutedNote}>
+        {NO_DAYS_TEXT}
       </Text>
-    </Text>
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel={NO_DAYS_LINK}
+        onPress={() => router.navigate("/routines")}
+        style={({ pressed }) => ({ minHeight: minTouch, justifyContent: "center", opacity: pressed ? opacity.pressed : 1 })}
+      >
+        <Text style={[mutedNote, { fontFamily: fontFamily.semibold, color: colors.accent }]}>{NO_DAYS_LINK}</Text>
+      </Pressable>
+    </View>
   ) : (
     remindersNote(days)
   );
