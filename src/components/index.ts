@@ -5,6 +5,7 @@ export { Card } from "./Card";
 export { HeaderPillButton } from "./HeaderPillButton";
 export { ChipRow } from "./ChipRow";
 export { Input } from "./Input";
+export { NavigationRow } from "./NavigationRow";
 export { Pill } from "./Pill";
 export { PromptHeader, PromptSheet } from "./PromptSheet";
 export { RoundButton } from "./RoundButton";
