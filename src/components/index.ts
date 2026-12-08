@@ -12,3 +12,7 @@ export { SubScreenHeader } from "./SubScreenHeader";
 export { SettingsSwitch } from "./SettingsSwitch";
 export { ProTag, Tag } from "./Tag";
 export { Text } from "./Text";
+export { AddRow } from "./AddRow";
+export { DiscardChangesSheet } from "./DiscardChangesSheet";
+export { isDirty } from "./isDirty";
+export { useDiscardGuard } from "./useDiscardGuard";
