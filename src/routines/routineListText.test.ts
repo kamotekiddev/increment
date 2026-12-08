@@ -19,7 +19,7 @@ describe("routineRowText", () => {
     expect(row.variant).toBe("inProgress");
     expect(row.status).toBe("In progress");
     expect(row.detail).toBe("Mon, Thu");
-    expect(row.accessibilityLabel).toBe("Push day A, Monday and Thursday, 5 exercises, workout in progress");
+    expect(row.accessibilityLabel).toBe("Push day A, workout in progress, Monday and Thursday");
   });
 
   it("marks a Locked routine, whatever else is true of it", () => {
@@ -27,7 +27,7 @@ describe("routineRowText", () => {
     expect(row.variant).toBe("locked");
     expect(row.status).toBeNull();
     expect(row.detail).toBe("Mon, Thu · 5 exercises");
-    expect(row.accessibilityLabel).toBe("Push day A, Monday and Thursday, 5 exercises, locked, Pro");
+    expect(row.accessibilityLabel).toBe("Push day A, Monday and Thursday, 5 exercises, locked, needs Pro");
   });
 
   it("handles no days and no exercises", () => {
@@ -120,9 +120,9 @@ describe("routineRowLabel", () => {
     expect(routineRowLabel("Push", 0b1000000, 1, false)).toBe("Push, Sunday, 1 exercise");
   });
   it("says when its workout is in progress", () => {
-    expect(routineRowLabel("Push", 0b0000001, 5, false, true)).toBe("Push, Monday, 5 exercises, workout in progress");
+    expect(routineRowLabel("Push", 0b0000001, 5, false, true)).toBe("Push, workout in progress, Monday");
   });
   it("lists three days with commas and says locked", () => {
-    expect(routineRowLabel("Legs", 0b0010101, 4, true)).toBe("Legs, Monday, Wednesday and Friday, 4 exercises, locked, Pro");
+    expect(routineRowLabel("Legs", 0b0010101, 4, true)).toBe("Legs, Monday, Wednesday and Friday, 4 exercises, locked, needs Pro");
   });
 });
