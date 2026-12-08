@@ -10,7 +10,7 @@ export interface FinishCheck {
 }
 
 /** What to warn the lifter about at Finish. `exercises` holds each exercise's rows in workout order. */
-export function finishCheck(exercises: SetRow[][]): FinishCheck {
+export function finishCheck(exercises: Pick<SetRow, "done">[][]): FinishCheck {
   let uncheckedSets = 0;
   const skippedExercises: number[] = [];
   exercises.forEach((rows, index) => {
