@@ -1,4 +1,49 @@
-import { routineCounter, routineCounterParts, routineInfoLine, routineRowLabel, routineTileDays, routineTileExercises, routineTrainsLine } from "./routineListText";
+import { routineListState } from "./routineListState";
+import { routineCounter, routineCounterParts, routineInfoLine, routineRowLabel, routineRowText, routineTileDays, routineTileExercises, routineTrainsLine } from "./routineListText";
+
+describe("routineRowText", () => {
+  const push = { name: "Push day A", days: 0b0001001, exerciseCount: 5 };
+
+  it("reads days and exercise count under the name", () => {
+    expect(routineRowText(push, { locked: false, inProgress: false })).toEqual({
+      name: "Push day A",
+      status: null,
+      detail: "Mon, Thu · 5 exercises",
+      variant: "normal",
+      accessibilityLabel: "Push day A, Monday and Thursday, 5 exercises",
+    });
+  });
+
+  it("shows In progress first, then the days, for the routine with a workout in progress", () => {
+    const row = routineRowText(push, { locked: false, inProgress: true });
+    expect(row.variant).toBe("inProgress");
+    expect(row.status).toBe("In progress");
+    expect(row.detail).toBe("Mon, Thu");
+    expect(row.accessibilityLabel).toBe("Push day A, Monday and Thursday, 5 exercises, workout in progress");
+  });
+
+  it("marks a Locked routine, whatever else is true of it", () => {
+    const row = routineRowText(push, { locked: true, inProgress: true });
+    expect(row.variant).toBe("locked");
+    expect(row.status).toBeNull();
+    expect(row.detail).toBe("Mon, Thu · 5 exercises");
+    expect(row.accessibilityLabel).toBe("Push day A, Monday and Thursday, 5 exercises, locked, Pro");
+  });
+
+  it("handles no days and no exercises", () => {
+    expect(routineRowText({ name: "Empty", days: 0, exerciseCount: 0 }, { locked: false, inProgress: false }).detail).toBe(
+      "No days · No exercises yet",
+    );
+  });
+
+  it("locks exactly one row with 4 routines and no Pro", () => {
+    const ids = [1, 2, 3, 4];
+    const locked = routineListState(ids, false).lockedIds;
+    const rows = ids.map((id) => routineRowText(push, { locked: locked.has(id), inProgress: false }));
+    expect(rows.filter((r) => r.variant === "locked")).toHaveLength(1);
+  });
+});
+
 
 describe("routineTrainsLine", () => {
   it("speaks the set days in full, Sunday first", () => {

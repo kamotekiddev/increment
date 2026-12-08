@@ -131,8 +131,8 @@ export const noteRow = {
   rowGap: 10,
 } as const;
 
-/** The Routines tab's 2-column tile grid: gap between tiles, tile padding and least height, and the name's size and line. */
-export const routineTile = { gap: 10, padding: 16, minHeight: 150, nameSize: 19, nameLine: 24, dot: 7 } as const;
+/** The Routines tab's single-column list: a row's least height and side padding, and the in-progress dot. */
+export const routineRow = { minHeight: 72, paddingX: 16, dot: 7 } as const;
 
 /** The redrawn routine screens (View, Edit, New, Add exercises, Reorder): side margin, top bar, title and grouped card, in points. */
 export const routinePage = {
