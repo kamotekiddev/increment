@@ -110,10 +110,27 @@ export default function EditRoutineScreen() {
   }, [draft, blockedByWorkout, locked]);
 
   const dirty = !readOnly && !!draft && !!start && isDirty(draft, start);
-  const guard = useDiscardGuard(dirty);
 
   const editing = readOnly ? null : (draft?.exercises.find((e) => e.key === editingKey) ?? null);
   const editingPast = useMemo(() => (editing ? pastExercises(db, id, editing.exerciseId) : []), [editing, id]);
+
+  function dismissEditing() {
+    if (editing && seededKey.current === editing.key) {
+      change((d) => removeFromDraft(d, editing.key));
+      seededKey.current = null;
+    }
+    setEditingKey(null);
+  }
+
+  // Back dismisses the topmost sheet (Remove, Delete, then the setup sheet) before it asks to discard.
+  const guard = useDiscardGuard(dirty, {
+    blocked: editing !== null || deleting,
+    onBlockedBack: () => {
+      if (confirmingRemove) setConfirmingRemove(false);
+      else if (deleting) setDeleting(false);
+      else dismissEditing();
+    },
+  });
 
   async function save() {
     if (!draft || saving) return;
@@ -167,7 +184,7 @@ export default function EditRoutineScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ headerShown: false }} />
+      <Stack.Screen options={{ headerShown: false, gestureEnabled: guard.gestureEnabled }} />
       <View style={{ flex: 1, backgroundColor: colors.bg }}>
         <SubScreenHeader
           title="Edit routine"
@@ -260,13 +277,7 @@ export default function EditRoutineScreen() {
             past={editingPast}
             primaryLabel="Save"
             onSubmit={saveExercise}
-            onDismiss={() => {
-              if (seededKey.current === editing.key) {
-                change((d) => removeFromDraft(d, editing.key));
-                seededKey.current = null;
-              }
-              setEditingKey(null);
-            }}
+            onDismiss={dismissEditing}
             onRemove={() => setConfirmingRemove(true)}
           />
           <RemoveExerciseSheet

@@ -39,7 +39,7 @@ export function InProgressBar({ workout, now, onPress }: InProgressBarProps) {
         <Text tone="muted" style={{ fontFamily: fontFamily.medium, fontSize: fontSize.caption, lineHeight: 16 }}>
           Workout in progress
         </Text>
-        <Text numberOfLines={1} style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.body, lineHeight: 20 }}>
+        <Text numeric numberOfLines={1} style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.body, lineHeight: 20 }}>
           {barText(routineLabel(workout.routineName), workout.startedAt, now)}
         </Text>
       </View>

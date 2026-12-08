@@ -38,7 +38,7 @@ export function RoutineExerciseCard({ rows, onPress, trailing, dim, addRow }: Ro
               <Text numberOfLines={2} style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.body, lineHeight: lineHeight.label }}>
                 {row.name}
               </Text>
-              <Text tone="muted" style={{ fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}>
+              <Text numeric tone="muted" style={{ fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}>
                 {setupSubtitle(row)}
               </Text>
             </View>

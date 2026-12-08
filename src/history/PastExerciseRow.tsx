@@ -30,7 +30,7 @@ export function PastExerciseRow({ card, first }: PastExerciseRowProps) {
         {card.newRecord ? <Tag kind="record" label="New record" /> : null}
         <View style={{ flex: 1 }} />
         {card.target !== null && (
-          <Text tone="muted" style={{ fontSize: fontSize.caption, lineHeight: lineHeight.caption }}>
+          <Text numeric tone="muted" style={{ fontSize: fontSize.caption, lineHeight: lineHeight.caption }}>
             {card.target}
           </Text>
         )}
@@ -55,6 +55,7 @@ export function PastExerciseRow({ card, first }: PastExerciseRowProps) {
                 }}
               >
                 <Text
+                  numeric
                   tone={hit ? "accent" : "muted"}
                   numberOfLines={1}
                   adjustsFontSizeToFit

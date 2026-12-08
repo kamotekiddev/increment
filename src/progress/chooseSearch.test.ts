@@ -27,6 +27,11 @@ describe("searchRows", () => {
     expect(searchRows([list[2], list[0]], " ").map((e) => e.exerciseId)).toEqual([1, 3]);
   });
 
+  it("finds a match after a letter whose lowercase is longer", () => {
+    const incline: ChooseExercise = { exerciseId: 9, name: "İncline press", trained: null };
+    expect(searchRows([incline], "press").map((e) => e.exerciseId)).toEqual([9]);
+  });
+
   it("matches anywhere in the name, any case, trained first", () => {
     expect(searchRows(list, "PULL").map((e) => e.exerciseId)).toEqual([2, 4]);
     expect(searchRows(list, "bench").map((e) => e.exerciseId)).toEqual([1, 3]);
@@ -72,6 +77,17 @@ describe("highlightSegments", () => {
   it("returns the whole name unmarked for a blank query or no match", () => {
     expect(highlightSegments("Squat", " ")).toEqual([{ text: "Squat", match: false }]);
     expect(highlightSegments("Squat", "zz")).toEqual([{ text: "Squat", match: false }]);
+  });
+
+  it("keeps offsets right when lowercasing changes a letter's length (İ lowercases to two code units)", () => {
+    expect(highlightSegments("İncline press", "press")).toEqual([
+      { text: "İncline ", match: false },
+      { text: "press", match: true },
+    ]);
+    expect(highlightSegments("İncline press", "PRESS")).toEqual([
+      { text: "İncline ", match: false },
+      { text: "press", match: true },
+    ]);
   });
 });
 

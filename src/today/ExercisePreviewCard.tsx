@@ -41,7 +41,7 @@ export function ExercisePreviewCard({ preview, rowHeight = train.listRow }: { pr
                 <Text variant="label" numberOfLines={1} style={{ flex: 1, fontSize: fontSize.body }}>
                   {row.name}
                 </Text>
-                <Text style={{ fontFamily: fontFamily.semibold, letterSpacing: -0.3 }}>
+                <Text numeric style={{ fontFamily: fontFamily.semibold, letterSpacing: -0.3 }}>
                   {target.value}
                   <Text tone="muted" style={{ fontFamily: fontFamily.medium, fontSize: fontSize.caption, letterSpacing: 0 }}>
                     {target.unit}

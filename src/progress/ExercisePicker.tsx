@@ -58,7 +58,6 @@ export function ExercisePicker({ exerciseId, name, exercises }: { exerciseId: nu
   // The selected exercise may be missing from the list (its name is then all we know).
   const chips = progressChips(exercises, exerciseId);
   const chipList = chips.some((c) => c.exerciseId === exerciseId) ? chips : [...chips, { exerciseId, name, selected: true }];
-  const idByName = new Map(chipList.map((c) => [c.name, c.exerciseId]));
 
   return (
     <>
@@ -66,11 +65,11 @@ export function ExercisePicker({ exerciseId, name, exercises }: { exerciseId: nu
         <ChipRow
           label="Exercise"
           inset={routinePage.side}
-          options={chipList.map((c) => c.name)}
-          active={name}
-          onToggle={(chipName) => {
-            const id = idByName.get(chipName);
-            if (id !== undefined && id !== exerciseId) {
+          options={chipList.map((c) => ({ key: String(c.exerciseId), label: c.name }))}
+          active={String(exerciseId)}
+          onToggle={(key) => {
+            const id = Number(key);
+            if (id !== exerciseId) {
               haptic("choiceChanged");
               pickStore.getState().pick(id);
             }

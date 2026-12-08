@@ -48,6 +48,7 @@ export function WeekStrip({ days }: { days: StripDay[] }) {
               {day.label}
             </Text>
             <Text
+              numeric
               tone={filled ? "onAccent" : tinted ? "accent" : "ink"}
               style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.action, lineHeight: 20 }}
             >

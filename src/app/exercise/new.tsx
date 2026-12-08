@@ -49,7 +49,7 @@ export default function NewExerciseScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ headerShown: false }} />
+      <Stack.Screen options={{ headerShown: false, gestureEnabled: guard.gestureEnabled }} />
       <View style={{ flex: 1, backgroundColor: colors.bg }}>
         <SubScreenHeader title="New exercise" variant="close" onBack={guard.close} right={<ProTag />} />
         <ScrollView

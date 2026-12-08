@@ -59,6 +59,7 @@ export function WorkoutCard() {
       <SettingsRow label="Default rest">
         {stepper(-1)}
         <Text
+          numeric
           variant="label"
           accessibilityLabel={`Default rest ${restSpoken(defaultRestS)}`}
           style={{ minWidth: size.stepperValue, textAlign: "center", fontSize: fontSize.body, letterSpacing: letterSpacing.value }}

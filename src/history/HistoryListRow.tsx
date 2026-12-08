@@ -53,13 +53,13 @@ export function HistoryListRow({ row, first, last, onPress }: HistoryListRowProp
           <Text tone="muted" style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.caption, lineHeight: lineHeight.caption }}>
             {row.weekday}
           </Text>
-          <Text style={{ fontFamily: fontFamily.bold, fontSize: fontSize.body, lineHeight: lineHeight.label }}>{row.day}</Text>
+          <Text numeric style={{ fontFamily: fontFamily.bold, fontSize: fontSize.body, lineHeight: lineHeight.label }}>{row.day}</Text>
         </View>
         <View style={{ flex: 1 }}>
           <Text numberOfLines={1} style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.body, lineHeight: lineHeight.label }}>
             {row.routineLabel}
           </Text>
-          <Text tone="muted" style={{ fontSize: fontSize.caption, lineHeight: lineHeight.detail }}>
+          <Text numeric tone="muted" style={{ fontSize: fontSize.caption, lineHeight: lineHeight.detail }}>
             {row.detail}
           </Text>
         </View>

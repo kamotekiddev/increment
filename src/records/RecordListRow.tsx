@@ -30,7 +30,7 @@ export function RecordListRow({ row, first }: { row: RecordRow; first: boolean }
         </Text>
         {row.dateLabel ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.xs }}>
-            <Text tone="muted" style={{ fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}>
+            <Text numeric tone="muted" style={{ fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}>
               {row.dateLabel}
             </Text>
             {row.isNew ? <Tag kind="new" label="New" /> : null}
@@ -38,7 +38,7 @@ export function RecordListRow({ row, first }: { row: RecordRow; first: boolean }
         ) : null}
       </View>
       {row.value ? (
-        <Text style={{ fontFamily: fontFamily.bold, fontSize: fontSize.body, lineHeight: lineHeight.label, letterSpacing: letterSpacing.value }}>
+        <Text numeric style={{ fontFamily: fontFamily.bold, fontSize: fontSize.body, lineHeight: lineHeight.label, letterSpacing: letterSpacing.value }}>
           {row.value}
         </Text>
       ) : (
