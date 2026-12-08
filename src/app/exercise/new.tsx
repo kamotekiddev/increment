@@ -51,7 +51,7 @@ export default function NewExerciseScreen() {
     <>
       <Stack.Screen options={{ headerShown: false, gestureEnabled: guard.gestureEnabled }} />
       <View style={{ flex: 1, backgroundColor: colors.bg }}>
-        <SubScreenHeader title="New exercise" variant="close" onBack={guard.close} right={<ProTag />} />
+        <SubScreenHeader title="New exercise" variant="close" onBack={guard.close} titleTag={<ProTag />} />
         <ScrollView
           contentContainerStyle={{ paddingHorizontal: routinePage.side, paddingBottom: spacing.lg }}
           keyboardShouldPersistTaps="handled"

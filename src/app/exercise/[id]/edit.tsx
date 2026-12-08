@@ -107,12 +107,8 @@ function EditExerciseForm({ exercise }: { exercise: Exercise }) {
           title="Edit exercise"
           variant="close"
           onBack={guard.close}
-          right={
-            <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
-              <Tag kind="info" label="Custom" />
-              <TopIcon icon="ellipsis-horizontal" label="Delete exercise" onPress={openDeleteSheet} />
-            </View>
-          }
+          titleTag={<Tag kind="info" label="Custom" />}
+          right={<TopIcon icon="ellipsis-horizontal" label="Delete exercise" onPress={openDeleteSheet} />}
         />
         <ScrollView
           contentContainerStyle={{ paddingHorizontal: routinePage.side, paddingBottom: spacing.lg }}

@@ -20,6 +20,8 @@ export interface SubScreenHeaderProps {
   subtitle?: string;
   /** Leave out for a screen that cannot go back (Backup ready). */
   onBack?: () => void;
+  /** A tag right after the title (the Pro tag of New exercise, the Custom tag of Edit exercise). */
+  titleTag?: ReactNode;
   /** The right slot: a header pill button or a ⋯ menu. */
   right?: ReactNode;
 }
@@ -28,7 +30,7 @@ export interface SubScreenHeaderProps {
  * The header of a screen reached with a back button: the 44 pt back arrow (or close) and a one-line 24 pt title on one
  * row, with an optional right slot. Long titles shorten with an ellipsis. Tab screens keep their own headers.
  */
-export function SubScreenHeader({ title, variant = "back", backTo, titleLabel, subtitle, onBack, right }: SubScreenHeaderProps) {
+export function SubScreenHeader({ title, variant = "back", backTo, titleLabel, subtitle, onBack, titleTag, right }: SubScreenHeaderProps) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const [focused, setFocused] = useState(false);
@@ -57,22 +59,24 @@ export function SubScreenHeader({ title, variant = "back", backTo, titleLabel, s
             <Ionicons name={variant === "close" ? "close" : "chevron-back"} size={sizeTokens.backIcon} color={colors.ink} />
           </Pressable>
         ) : null}
-        <Text
-          accessibilityRole="header"
-          accessibilityLabel={titleLabel}
-          numberOfLines={1}
-          ellipsizeMode="tail"
-          style={{
-            flex: 1,
-            marginLeft: onBack ? spacing.xs : 2,
-            fontFamily: fontFamily.bold,
-            fontSize: fontSize.screen,
-            lineHeight: lineHeight.screenHeader,
-            letterSpacing: -0.7,
-          }}
-        >
-          {title}
-        </Text>
+        <View style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: spacing.sm, marginLeft: onBack ? spacing.xs : 2 }}>
+          <Text
+            accessibilityRole="header"
+            accessibilityLabel={titleLabel}
+            numberOfLines={1}
+            ellipsizeMode="tail"
+            style={{
+              flexShrink: 1,
+              fontFamily: fontFamily.bold,
+              fontSize: fontSize.screen,
+              lineHeight: lineHeight.screenHeader,
+              letterSpacing: -0.7,
+            }}
+          >
+            {title}
+          </Text>
+          {titleTag}
+        </View>
         {right}
       </View>
       {subtitle ? (
