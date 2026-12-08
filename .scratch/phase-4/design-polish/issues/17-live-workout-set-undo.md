@@ -6,12 +6,12 @@ Spec: `.scratch/phase-4/design-polish/spec.md`. Design log sizes and copy are th
 
 **Blocked by:** 16
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 ## Acceptance criteria
 
-- [ ] Undo restores the set and keeps values
-- [ ] Rest timer started by that tick stops
-- [ ] Segment and Next colour revert when it was the last checked set
-- [ ] Covered by pure workout-state tests
-- [ ] Typecheck, lint and Jest pass
+- [x] Undo restores the set and keeps values
+- [x] Rest timer started by that tick stops
+- [x] Segment and Next colour revert when it was the last checked set
+- [x] Covered by pure workout-state tests
+- [x] Typecheck, lint and Jest pass

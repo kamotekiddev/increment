@@ -6,12 +6,12 @@ Spec: `.scratch/phase-4/design-polish/spec.md`. Design log sizes and copy are th
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 ## Acceptance criteria
 
-- [ ] `BottomBar` is white with hairline and 12/16/30dp padding
-- [ ] Danger variant exists and uses a danger colour token
-- [ ] Restore shows the warning in the bar with a red icon above a red 'Restore this backup'
-- [ ] Backup ready step numbers 1 to 3 are grey
-- [ ] Typecheck, lint and Jest pass
+- [x] `BottomBar` is white with hairline and 12/16/30dp padding
+- [x] Danger variant exists and uses a danger colour token
+- [x] Restore shows the warning in the bar with a red icon above a red 'Restore this backup'
+- [x] Backup ready step numbers 1 to 3 are grey
+- [x] Typecheck, lint and Jest pass

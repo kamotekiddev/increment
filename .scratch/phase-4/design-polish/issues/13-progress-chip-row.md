@@ -6,11 +6,11 @@ Spec: `.scratch/phase-4/design-polish/spec.md`. Design log sizes and copy are th
 
 **Blocked by:** 03, 11
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 ## Acceptance criteria
 
-- [ ] Chip list rule (cap 5, selected included, routine fallback) is a tested pure function
-- [ ] Navigation row component built to the log
-- [ ] Free and Pro 'See all' behave per the log
-- [ ] Typecheck, lint and Jest pass
+- [x] Chip list rule (cap 5, selected included, routine fallback) is a tested pure function
+- [x] Navigation row component built to the log
+- [x] Free and Pro 'See all' behave per the log
+- [x] Typecheck, lint and Jest pass

@@ -6,10 +6,10 @@ Spec: `.scratch/phase-4/design-polish/spec.md`. Design log sizes and copy are th
 
 **Blocked by:** 02, 03
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 ## Acceptance criteria
 
-- [ ] Next and Finish state and routing are tested pure functions
-- [ ] Accessibility labels match the log
-- [ ] Typecheck, lint and Jest pass
+- [x] Next and Finish state and routing are tested pure functions
+- [x] Accessibility labels match the log
+- [x] Typecheck, lint and Jest pass

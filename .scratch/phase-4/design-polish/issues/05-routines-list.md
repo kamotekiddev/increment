@@ -6,12 +6,12 @@ Spec: `.scratch/phase-4/design-polish/spec.md`. Design log sizes and copy are th
 
 **Blocked by:** 03
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 ## Acceptance criteria
 
-- [ ] Row text, in-progress and locked variants come from one tested pure builder
-- [ ] Spoken labels match the log
-- [ ] With 4 routines and no Pro exactly 1 row is locked
-- [ ] Limit pop-up opens at the free limit including after a refund; Pro lifters never see the tag
-- [ ] Typecheck, lint and Jest pass
+- [x] Row text, in-progress and locked variants come from one tested pure builder
+- [x] Spoken labels match the log
+- [x] With 4 routines and no Pro exactly 1 row is locked
+- [x] Limit pop-up opens at the free limit including after a refund; Pro lifters never see the tag
+- [x] Typecheck, lint and Jest pass

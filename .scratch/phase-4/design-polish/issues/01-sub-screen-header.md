@@ -6,12 +6,12 @@ Spec: `.scratch/phase-4/design-polish/spec.md`. Design log sizes and copy are th
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 ## Acceptance criteria
 
-- [ ] One shared header component replaces `BackTitleHeader` and the sub-screen uses of `ScreenHeader`
-- [ ] Long titles ellipsize on one line
-- [ ] Listed screens adopt it and gain about 50dp of content
-- [ ] Visible focus outline and tabular digits on the component
-- [ ] Typecheck, lint and Jest pass
+- [x] One shared header component replaces `BackTitleHeader` and the sub-screen uses of `ScreenHeader`
+- [x] Long titles ellipsize on one line
+- [x] Listed screens adopt it and gain about 50dp of content
+- [x] Visible focus outline and tabular digits on the component
+- [x] Typecheck, lint and Jest pass

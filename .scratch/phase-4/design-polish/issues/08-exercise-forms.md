@@ -6,11 +6,11 @@ Spec: `.scratch/phase-4/design-polish/spec.md`. Design log sizes and copy are th
 
 **Blocked by:** 02, 03, 04
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 ## Acceptance criteria
 
-- [ ] `isDirty` covers both forms
-- [ ] Tags and the free paywall line follow Pro state
-- [ ] Bottom bar replaces the floating button
-- [ ] Typecheck, lint and Jest pass
+- [x] `isDirty` covers both forms
+- [x] Tags and the free paywall line follow Pro state
+- [x] Bottom bar replaces the floating button
+- [x] Typecheck, lint and Jest pass

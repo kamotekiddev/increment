@@ -6,11 +6,11 @@ Spec: `.scratch/phase-4/design-polish/spec.md`. Design log sizes and copy are th
 
 **Blocked by:** 01, 02, 03
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 ## Acceptance criteria
 
-- [ ] Day tiles use the existing Sunday-first display order
-- [ ] 'Last done' comes from Workout history and is hidden when none
-- [ ] Start workout sits in the bottom bar and keeps its play icon
-- [ ] Typecheck, lint and Jest pass
+- [x] Day tiles use the existing Sunday-first display order
+- [x] 'Last done' comes from Workout history and is hidden when none
+- [x] Start workout sits in the bottom bar and keeps its play icon
+- [x] Typecheck, lint and Jest pass

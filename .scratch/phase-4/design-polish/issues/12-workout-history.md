@@ -6,10 +6,10 @@ Spec: `.scratch/phase-4/design-polish/spec.md`. Design log sizes and copy are th
 
 **Blocked by:** 01, 03
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 ## Acceptance criteria
 
-- [ ] Row, month header and set descriptions come from tested pure builders
-- [ ] Go to Today opens Today
-- [ ] Typecheck, lint and Jest pass
+- [x] Row, month header and set descriptions come from tested pure builders
+- [x] Go to Today opens Today
+- [x] Typecheck, lint and Jest pass

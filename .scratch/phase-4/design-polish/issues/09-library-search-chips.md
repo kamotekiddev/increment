@@ -6,11 +6,11 @@ Spec: `.scratch/phase-4/design-polish/spec.md`. Design log sizes and copy are th
 
 **Blocked by:** 03
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 ## Acceptance criteria
 
-- [ ] Clear button empties the query and restores the list
-- [ ] Chips scroll sideways and none are cut off
-- [ ] Selected state is announced
-- [ ] Typecheck, lint and Jest pass
+- [x] Clear button empties the query and restores the list
+- [x] Chips scroll sideways and none are cut off
+- [x] Selected state is announced
+- [x] Typecheck, lint and Jest pass

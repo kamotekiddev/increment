@@ -6,11 +6,11 @@ Spec: `.scratch/phase-4/design-polish/spec.md`. Design log sizes and copy are th
 
 **Blocked by:** 03
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 ## Acceptance criteria
 
-- [ ] Record row text and the new-count come from tested pure builders
-- [ ] Row ends with ', new record' in its spoken label
-- [ ] Muscle chips use the shared chip row
-- [ ] Typecheck, lint and Jest pass
+- [x] Record row text and the new-count come from tested pure builders
+- [x] Row ends with ', new record' in its spoken label
+- [x] Muscle chips use the shared chip row
+- [x] Typecheck, lint and Jest pass

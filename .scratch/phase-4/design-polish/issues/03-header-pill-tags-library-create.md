@@ -6,13 +6,13 @@ Spec: `.scratch/phase-4/design-polish/spec.md`. Design log sizes and copy are th
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 ## Acceptance criteria
 
-- [ ] Header pill and tags built once with the log's sizes and fills
-- [ ] Pro tag follows Pro state from the single Pro-limits place
-- [ ] Library Create: label 'Create exercise, a Pro feature' for free, 'Create exercise' for Pro
-- [ ] Routing differs for free and Pro
-- [ ] Tag text and labels covered by pure tests
-- [ ] Typecheck, lint and Jest pass
+- [x] Header pill and tags built once with the log's sizes and fills
+- [x] Pro tag follows Pro state from the single Pro-limits place
+- [x] Library Create: label 'Create exercise, a Pro feature' for free, 'Create exercise' for Pro
+- [x] Routing differs for free and Pro
+- [x] Tag text and labels covered by pure tests
+- [x] Typecheck, lint and Jest pass

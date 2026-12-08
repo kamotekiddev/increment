@@ -1,6 +1,6 @@
 # Design polish
 
-Status: ready-for-agent
+Status: resolved
 
 Bring the Android code in line with the 2026-12-07 design polish on the Increment canvas (https://claude.ai/artifact/Ny2LFGjeieuBmcCGHeGb7e). Grilled 2026-12-08. The design log is the visual source of truth for sizes, colours and copy; this spec records what the log leaves open and the decisions made on top of it.
 

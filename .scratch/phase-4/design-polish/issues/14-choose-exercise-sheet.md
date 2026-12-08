@@ -6,11 +6,11 @@ Spec: `.scratch/phase-4/design-polish/spec.md`. Design log sizes and copy are th
 
 **Blocked by:** 13
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 ## Acceptance criteria
 
-- [ ] Search order, highlight ranges and result count are tested pure functions
-- [ ] Clearing returns to the two sections
-- [ ] Tapping a row dismisses keyboard and sheet
-- [ ] Typecheck, lint and Jest pass
+- [x] Search order, highlight ranges and result count are tested pure functions
+- [x] Clearing returns to the two sections
+- [x] Tapping a row dismisses keyboard and sheet
+- [x] Typecheck, lint and Jest pass

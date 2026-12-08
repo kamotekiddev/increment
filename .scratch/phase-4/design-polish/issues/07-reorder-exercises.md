@@ -6,12 +6,12 @@ Spec: `.scratch/phase-4/design-polish/spec.md`. Design log sizes and copy are th
 
 **Blocked by:** 03, 04
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 ## Acceptance criteria
 
-- [ ] Move up and Move down change the order without dragging
-- [ ] Handle label matches the log
-- [ ] List is the routine being edited, not a fixed sample
-- [ ] Pure test for the move-up/down order logic
-- [ ] Typecheck, lint and Jest pass
+- [x] Move up and Move down change the order without dragging
+- [x] Handle label matches the log
+- [x] List is the routine being edited, not a fixed sample
+- [x] Pure test for the move-up/down order logic
+- [x] Typecheck, lint and Jest pass

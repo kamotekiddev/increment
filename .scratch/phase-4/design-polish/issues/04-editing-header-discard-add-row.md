@@ -6,13 +6,13 @@ Spec: `.scratch/phase-4/design-polish/spec.md`. Design log sizes and copy are th
 
 **Blocked by:** 01, 02
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 ## Acceptance criteria
 
-- [ ] `isDirty` pure helper with tests for Edit routine and New routine
-- [ ] Shared Discard sheet used by ✕ and back gesture
-- [ ] No sheet when nothing changed
-- [ ] Add row replaces the loose 'Add exercise' link
-- [ ] Save and Create routine live in the bottom bar
-- [ ] Typecheck, lint and Jest pass
+- [x] `isDirty` pure helper with tests for Edit routine and New routine
+- [x] Shared Discard sheet used by ✕ and back gesture
+- [x] No sheet when nothing changed
+- [x] Add row replaces the loose 'Add exercise' link
+- [x] Save and Create routine live in the bottom bar
+- [x] Typecheck, lint and Jest pass

@@ -6,11 +6,11 @@ Spec: `.scratch/phase-4/design-polish/spec.md`. Design log sizes and copy are th
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 ## Acceptance criteria
 
-- [ ] Labels and dots rule come from tested pure builders
-- [ ] Weekly done-of-planned still derived from the schedule
-- [ ] Rows are 48dp with a 24dp gap under the strip
-- [ ] Typecheck, lint and Jest pass
+- [x] Labels and dots rule come from tested pure builders
+- [x] Weekly done-of-planned still derived from the schedule
+- [x] Rows are 48dp with a 24dp gap under the strip
+- [x] Typecheck, lint and Jest pass
