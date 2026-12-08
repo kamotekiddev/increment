@@ -1,4 +1,4 @@
-import { emptyRecordRows, recordRowLabel, recordRows, recordsSummary, thousands } from "./recordRowText";
+import { emptyRecordRows, recordRowLabel, recordRows, recordsSummary, thousands, valueParts } from "./recordRowText";
 import type { ExerciseRecords } from "./recordsQueries";
 
 // The module formats dates through History's helpers, which import the app's database.
@@ -72,4 +72,18 @@ describe("recordsSummary", () => {
 
 describe("thousands", () => {
   it("adds commas", () => expect(thousands(1920)).toBe("1,920"));
+});
+
+describe("valueParts", () => {
+  it("marks the unit of a weighted set and keeps the reps", () => {
+    expect(valueParts("62.5 kg × 8")).toEqual([
+      { text: "62.5", unit: false },
+      { text: " kg", unit: true },
+      { text: " × 8", unit: false },
+    ]);
+  });
+  it("marks the unit of a lone weight or a rep count", () => {
+    expect(valueParts("79 kg")).toEqual([{ text: "79", unit: false }, { text: " kg", unit: true }]);
+    expect(valueParts("10 reps")).toEqual([{ text: "10", unit: false }, { text: " reps", unit: true }]);
+  });
 });

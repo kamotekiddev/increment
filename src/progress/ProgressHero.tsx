@@ -110,10 +110,11 @@ export function ProgressHero({
           accessibilityLabel={`${topSet}, ${hero.dateLabel}`}
           style={{ fontFamily: fontFamily.bold, fontSize: progressPage.numeral, lineHeight: progressPage.numeralLine, letterSpacing: -1.8 }}
         >
-          {hero.topSet.text}
+          {hero.topSet.unit ? hero.topSet.text.split(" × ")[0] : hero.topSet.text}
           {hero.topSet.unit ? (
             <Text tone="muted" style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.action + 1, letterSpacing: 0 }}>{` ${hero.topSet.unit}`}</Text>
           ) : null}
+          {hero.topSet.unit && hero.topSet.text.includes(" × ") ? ` × ${hero.topSet.text.split(" × ")[1]}` : null}
         </Text>
         <ChangeLine hero={hero} />
       </View>

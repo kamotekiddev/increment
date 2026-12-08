@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { Tag, Text } from "@/components";
 import { fontFamily, fontSize, letterSpacing, lineHeight, progressPage, spacing, useColors } from "@/theme";
 
-import { recordRowLabel, type RecordRow } from "./recordRowText";
+import { recordRowLabel, valueParts, type RecordRow } from "./recordRowText";
 
 /**
  * The one record row (Progress and All records): name, then the date with the New tag after it, and the value with its
@@ -39,7 +39,15 @@ export function RecordListRow({ row, first }: { row: RecordRow; first: boolean }
       </View>
       {row.value ? (
         <Text numeric style={{ fontFamily: fontFamily.bold, fontSize: fontSize.body, lineHeight: lineHeight.label, letterSpacing: letterSpacing.value }}>
-          {row.value}
+          {valueParts(row.value).map((part, i) =>
+            part.unit ? (
+              <Text key={i} tone="muted" style={{ fontFamily: fontFamily.medium, fontSize: fontSize.label, letterSpacing: 0 }}>
+                {part.text}
+              </Text>
+            ) : (
+              part.text
+            ),
+          )}
         </Text>
       ) : (
         <Text style={{ color: colors.iconFaint, fontFamily: fontFamily.bold, fontSize: fontSize.body, letterSpacing: letterSpacing.value }}>–</Text>

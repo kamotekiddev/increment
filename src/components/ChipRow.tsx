@@ -29,9 +29,18 @@ export function ChipRow<T extends string>({ options, active, onToggle, onClear, 
   const items = chipRowItems(options, active, onClear !== undefined);
   const scroll = useRef<ScrollViewInstance>(null);
   const xs = useRef(new Map<string, number>());
+  const widths = useRef(new Map<string, number>());
+  const viewport = useRef(0);
   const reveal = (key: string) => {
     const x = xs.current.get(key);
-    if (x !== undefined) scroll.current?.scrollTo({ x: Math.max(0, x - inset), animated: true });
+    if (x === undefined) return;
+    // A chip that already fits in the first screen leaves the row at rest, so the leading button stays in view.
+    const w = widths.current.get(key) ?? 0;
+    if (viewport.current > 0 && x + w <= viewport.current - inset) {
+      scroll.current?.scrollTo({ x: 0, animated: true });
+      return;
+    }
+    scroll.current?.scrollTo({ x: Math.max(0, x - inset), animated: true });
   };
   const selectedKey = items.find((item) => item.selected)?.key;
   useEffect(() => {
@@ -43,6 +52,9 @@ export function ChipRow<T extends string>({ options, active, onToggle, onClear, 
       ref={scroll}
       horizontal
       showsHorizontalScrollIndicator={false}
+      onLayout={(e) => {
+        viewport.current = e.nativeEvent.layout.width;
+      }}
       keyboardShouldPersistTaps="handled"
       accessibilityLabel={label}
       contentContainerStyle={{ paddingHorizontal: inset, paddingVertical: CHIP_SLOP, gap: spacing.sm, alignItems: "center" }}
@@ -53,8 +65,9 @@ export function ChipRow<T extends string>({ options, active, onToggle, onClear, 
           key={item.key}
           label={item.label}
           selected={item.selected}
-          onLayout={(x) => {
+          onLayout={(x, w) => {
             xs.current.set(item.key, x);
+            widths.current.set(item.key, w);
             if (item.selected) reveal(item.key);
           }}
           onPress={() => (item.key === ALL_KEY ? onClear?.() : onToggle(item.key as T))}
@@ -64,14 +77,14 @@ export function ChipRow<T extends string>({ options, active, onToggle, onClear, 
   );
 }
 
-function Chip({ label, selected, onPress, onLayout }: { label: string; selected: boolean; onPress: () => void; onLayout: (x: number) => void }) {
+function Chip({ label, selected, onPress, onLayout }: { label: string; selected: boolean; onPress: () => void; onLayout: (x: number, width: number) => void }) {
   const colors = useColors();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
-      onLayout={(e) => onLayout(e.nativeEvent.layout.x)}
+      onLayout={(e) => onLayout(e.nativeEvent.layout.x, e.nativeEvent.layout.width)}
       hitSlop={CHIP_SLOP}
       style={{
         height: size.chip,

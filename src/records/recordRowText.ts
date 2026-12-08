@@ -95,3 +95,11 @@ export function recordsSummary(rows: RecordRow[]): { text: string; recordCount: 
   const base = `${recordCount} ${recordCount === 1 ? "record" : "records"}`;
   return { text: newCount > 0 ? `${base} · ${newCount} new` : base, recordCount, newCount };
 }
+
+/** Pure: a record value split so its unit can be drawn small and grey: "62.5 kg × 8" -> "62.5", " kg" (unit), " × 8". */
+export function valueParts(value: string): { text: string; unit: boolean }[] {
+  return value
+    .split(/( (?:kg|lb|reps?))/)
+    .filter((text) => text !== "")
+    .map((text) => ({ text, unit: /^ (?:kg|lb|reps?)$/.test(text) }));
+}
