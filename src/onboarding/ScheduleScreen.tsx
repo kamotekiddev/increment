@@ -103,7 +103,7 @@ export function ScheduleScreen() {
           );
         })}
       </View>
-      <View style={{ gap: spacing.xs, paddingTop: spacing.xs, paddingHorizontal: question.daysLabelInset }}>
+      <View style={{ gap: question.daysSummaryGap, paddingTop: spacing.xs, paddingHorizontal: question.daysLabelInset }}>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" }}>
           <Text accessibilityLiveRegion="polite" style={{ fontSize: fontSize.body, fontFamily: fontFamily.semibold }}>
             {`${count} days a week`}
