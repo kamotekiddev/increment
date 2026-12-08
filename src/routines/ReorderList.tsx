@@ -1,4 +1,3 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { useEffect, useRef, useState } from "react";
 import { Animated, PanResponder, useWindowDimensions, View } from "react-native";
 
@@ -6,6 +5,7 @@ import { Text } from "@/components";
 import { fontFamily, fontSize, lineHeight, minTouch, radius, routinePage, useColors } from "@/theme";
 
 import { canMoveExercise } from "./canMoveExercise";
+import { moveHandleLabel, stepIndex } from "./reorderSteps";
 import type { ExerciseSetup } from "./routineSetup";
 import { setupSubtitle } from "./setupText";
 
@@ -145,6 +145,14 @@ function ReorderItem({
         },
       ]}
     >
+      <Text
+        tone={held ? "accent" : "muted"}
+        style={{ width: 20, textAlign: "center", fontFamily: fontFamily.semibold, fontSize: fontSize.small }}
+        accessibilityElementsHidden
+        importantForAccessibility="no"
+      >
+        {index + 1}
+      </Text>
       <View style={{ flex: 1, gap: 2 }}>
         <Text numberOfLines={2} style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.body, lineHeight: lineHeight.label }}>
           {row.name}
@@ -157,18 +165,26 @@ function ReorderItem({
         {...pan.panHandlers}
         accessible
         accessibilityRole="button"
-        accessibilityLabel={`Move ${row.name}`}
-                accessibilityActions={[
+        accessibilityLabel={moveHandleLabel(row.name, index, count)}
+        accessibilityActions={[
           ...(canMoveExercise(count, index, "up") ? [{ name: "moveUp", label: "Move up" }] : []),
           ...(canMoveExercise(count, index, "down") ? [{ name: "moveDown", label: "Move down" }] : []),
         ]}
         onAccessibilityAction={(e) => {
-          if (e.nativeEvent.actionName === "moveUp") onStep(index - 1);
-          if (e.nativeEvent.actionName === "moveDown") onStep(index + 1);
+          if (e.nativeEvent.actionName === "moveUp") onStep(stepIndex(count, index, "up"));
+          if (e.nativeEvent.actionName === "moveDown") onStep(stepIndex(count, index, "down"));
         }}
         style={{ width: minTouch, height: minTouch, marginRight: -10, alignItems: "center", justifyContent: "center" }}
       >
-        <Ionicons name="reorder-two-outline" size={22} color={colors.iconFaint} />
+        <View style={{ flexDirection: "row", gap: 4 }}>
+          {[0, 1].map((col) => (
+            <View key={col} style={{ gap: 4 }}>
+              {[0, 1, 2].map((row) => (
+                <View key={row} style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: colors.iconFaint }} />
+              ))}
+            </View>
+          ))}
+        </View>
       </View>
     </Animated.View>
   );
