@@ -105,7 +105,7 @@ export const size = {
   /** A Settings list row (Default rest, Show previous set). */
   settingsRow: 54,
   /** The round − / + of a Settings row (Default rest); hitSlop takes its touch target to `minTouch`. */
-  stepper: 36,
+  stepper: 40,
   /** The least width of a value between − and + (Default rest), so the row does not shift as the value changes. */
   stepperValue: 62,
   /** A radio circle at the end of a picker row (the Overload rule panel's rule types), and its selected dot. */

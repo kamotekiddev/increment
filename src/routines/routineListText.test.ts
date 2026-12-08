@@ -1,5 +1,5 @@
 import { routineListState } from "./routineListState";
-import { routineCounter, routineCounterParts, routineRowLabel, routineRowText, routineTileDays, routineTileExercises } from "./routineListText";
+import { routineCounter, routineCounterParts, routineInfoLine, routineRowLabel, routineRowText, routineTileDays, routineTileExercises, routineTrainsLine } from "./routineListText";
 
 describe("routineRowText", () => {
   const push = { name: "Push day A", days: 0b0001001, exerciseCount: 5 };
@@ -41,6 +41,28 @@ describe("routineRowText", () => {
     const locked = routineListState(ids, false).lockedIds;
     const rows = ids.map((id) => routineRowText(push, { locked: locked.has(id), inProgress: false }));
     expect(rows.filter((r) => r.variant === "locked")).toHaveLength(1);
+  });
+});
+
+
+describe("routineTrainsLine", () => {
+  it("speaks the set days in full, Sunday first", () => {
+    expect(routineTrainsLine(0b0001001)).toBe("Trains on Monday and Thursday");
+    expect(routineTrainsLine(0b1000001)).toBe("Trains on Sunday and Monday");
+    expect(routineTrainsLine(0b0000100)).toBe("Trains on Wednesday");
+  });
+  it("says so when no day is set", () => {
+    expect(routineTrainsLine(0)).toBe("No training days");
+  });
+});
+
+describe("routineInfoLine", () => {
+  it("joins the exercise count and the last done date", () => {
+    expect(routineInfoLine(5, "Thu, 12 Nov")).toBe("5 exercises · Last done Thu, 12 Nov");
+  });
+  it("hides Last done when the routine was never done", () => {
+    expect(routineInfoLine(5, null)).toBe("5 exercises");
+    expect(routineInfoLine(0, null)).toBe("No exercises yet");
   });
 });
 

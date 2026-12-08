@@ -2,16 +2,17 @@ import { Redirect, router, Stack, useFocusEffect, useLocalSearchParams } from "e
 import { useCallback, useState } from "react";
 import { ScrollView, View } from "react-native";
 
-import { Text } from "@/components";
+import { BottomBar, Button, HeaderPillButton, SubScreenHeader, Text } from "@/components";
+import { DAY_LABELS, DISPLAY_ORDER, isDaySet } from "@/routines/routineDays";
 import { splitTarget } from "@/today/nextPreview";
 import { previewRowLabel } from "@/today/todayText";
 import { useNextPreview } from "@/today/todayQueries";
 import { useLockedRoutineIds } from "@/routines/lockedRoutines";
-import { Card, PageTitle, PinnedAction, SectionHeader, TopBar, TopIcon, TopText } from "@/routines/RoutineChrome";
+import { Card, SectionHeader } from "@/routines/RoutineChrome";
 import { RoutineExerciseCard } from "@/routines/RoutineExerciseCard";
-import { routineTileDays, routineTileExercises } from "@/routines/routineListText";
-import { loadRoutine, useRoutineExercises, useRoutines } from "@/routines/routineQueries";
-import { fontFamily, fontSize, lineHeight, routinePage, spacing, useColors } from "@/theme";
+import { routineInfoLine, routineTrainsLine } from "@/routines/routineListText";
+import { loadLastDone, loadRoutine, useRoutineExercises, useRoutines } from "@/routines/routineQueries";
+import { fontFamily, fontSize, lineHeight, radius, routinePage, spacing, useColors } from "@/theme";
 import { useStartWorkout } from "@/workout/useStartWorkout";
 
 type Loaded = Awaited<ReturnType<typeof loadRoutine>>;
@@ -22,6 +23,7 @@ export default function RoutineViewScreen() {
   const { id: idParam } = useLocalSearchParams<{ id: string }>();
   const id = Number(idParam);
   const [routine, setRoutine] = useState<Loaded | undefined>(undefined);
+  const [lastDone, setLastDone] = useState<string | null>(null);
   const rows = useRoutineExercises(id);
   const preview = useNextPreview(rows === undefined ? undefined : id);
   const lockedIds = useLockedRoutineIds(useRoutines());
@@ -31,6 +33,7 @@ export default function RoutineViewScreen() {
   useFocusEffect(
     useCallback(() => {
       loadRoutine(id).then(setRoutine);
+      loadLastDone(id).then(setLastDone);
     }, [id]),
   );
 
@@ -42,23 +45,58 @@ export default function RoutineViewScreen() {
     <>
       <Stack.Screen options={{ headerShown: false }} />
       <View style={{ flex: 1, backgroundColor: colors.bg }}>
-        <TopBar
-          left={<TopIcon icon="chevron-back" label="Back" onPress={() => router.back()} />}
-          right={routine ? <TopText label="Edit" onPress={() => router.push({ pathname: "/routines/[id]/edit", params: { id: String(id) } })} /> : undefined}
+        <SubScreenHeader
+          title={routine?.name ?? ""}
+          onBack={() => router.back()}
+          right={
+            routine ? (
+              <HeaderPillButton
+                label="Edit"
+                onPress={() => router.push({ pathname: "/routines/[id]/edit", params: { id: String(id) } })}
+              />
+            ) : undefined
+          }
         />
         {routine ? (
-          <ScrollView contentContainerStyle={{ paddingHorizontal: routinePage.side, paddingBottom: routinePage.pinnedClearance }}>
-            <View style={{ marginHorizontal: -routinePage.side }}>
-              <PageTitle>{routine.name}</PageTitle>
+          <ScrollView contentContainerStyle={{ paddingHorizontal: routinePage.side, paddingBottom: spacing.xl }}>
+            <View
+              accessible
+              accessibilityLabel={routineTrainsLine(routine.days)}
+              style={{ flexDirection: "row", gap: routinePage.dayGap, marginTop: spacing.md }}
+            >
+              {DISPLAY_ORDER.map((index) => {
+                const on = isDaySet(routine.days, index);
+                return (
+                  <View
+                    key={index}
+                    style={{
+                      flex: 1,
+                      height: routinePage.dayHeight,
+                      alignItems: "center",
+                      justifyContent: "center",
+                      borderRadius: radius.sm,
+                      backgroundColor: on ? colors.accent : colors.card,
+                    }}
+                  >
+                    <Text
+                      tone={on ? "onAccent" : "soft"}
+                      style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.caption }}
+                    >
+                      {DAY_LABELS[index]}
+                    </Text>
+                  </View>
+                );
+              })}
             </View>
             <Text
-              tone="accent"
-              style={{ marginTop: spacing.xs, paddingHorizontal: 2, fontFamily: fontFamily.semibold, fontSize: fontSize.label, lineHeight: lineHeight.label }}
+              tone="muted"
+              style={{ marginTop: spacing.sm, fontFamily: fontFamily.medium, fontSize: fontSize.small, lineHeight: lineHeight.small }}
             >
-              {`${routineTileDays(routine.days)} · ${routineTileExercises(count)}`}
+              {routineInfoLine(count, lastDone)}
             </Text>
             <SectionHeader
               title="Exercises"
+              top={22}
               right={
                 count > 0 ? (
                   <Text tone="muted" style={{ fontFamily: fontFamily.medium, fontSize: fontSize.small }}>
@@ -98,7 +136,11 @@ export default function RoutineViewScreen() {
             <Text tone="muted">Routine not found.</Text>
           </View>
         ) : null}
-        {routine && lockedIds ? <PinnedAction icon="play" label="Start workout" disabled={count === 0} onPress={() => void start(id, routine.name)} /> : null}
+        {routine && lockedIds ? (
+          <BottomBar>
+            <Button icon="play" label="Start workout" stretch disabled={count === 0} onPress={() => void start(id, routine.name)} />
+          </BottomBar>
+        ) : null}
       </View>
       {sheet}
     </>

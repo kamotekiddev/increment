@@ -36,7 +36,8 @@ export function ProCard() {
         <SettingsRow
           label="Increment Pro"
           labelWeight="semibold"
-          accessibilityLabel={`Increment Pro, ${state.label}`}
+          detail={state.detail ?? undefined}
+          accessibilityLabel={`Increment Pro, ${state.label}. ${state.detail}`}
           onPress={() => router.push("/paywall")}
         >
           {trailing}

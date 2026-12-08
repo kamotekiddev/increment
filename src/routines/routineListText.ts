@@ -28,7 +28,18 @@ export function routineTileDays(days: number): string {
   return daysLabel(days).split(" · ").join(", ");
 }
 
-/** Pure: a tile's footer, e.g. "5 exercises", "1 exercise" or "No exercises yet". */
+/** Pure: the Routine screen's spoken day line, e.g. "Trains on Monday and Thursday", or "No training days". */
+export function routineTrainsLine(days: number): string {
+  return days === 0 ? "No training days" : `Trains on ${daysSpoken(days)}`;
+}
+
+/** Pure: the grey info line, e.g. "5 exercises · Last done Thu, 12 Nov"; "Last done" is left out when the routine was never done. */
+export function routineInfoLine(exerciseCount: number, lastDone: string | null): string {
+  const count = routineTileExercises(exerciseCount);
+  return lastDone ? `${count} · Last done ${lastDone}` : count;
+}
+
+/** Pure: a tile's footer,e.g. "5 exercises", "1 exercise" or "No exercises yet". */
 export function routineTileExercises(exerciseCount: number): string {
   if (exerciseCount === 0) return "No exercises yet";
   return `${exerciseCount} ${exerciseCount === 1 ? "exercise" : "exercises"}`;
