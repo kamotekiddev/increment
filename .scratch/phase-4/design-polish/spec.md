@@ -142,3 +142,7 @@ Build the polish once as shared pieces, then adopt them screen by screen:
 - The weekly "done of planned" count already comes from the schedule (`weekTotals`); the Rest day card only changes its presentation.
 - Update `docs/screens.md` and `docs/design-system.md` in each branch when it changes behaviour or a pattern they describe (process rule 17), and update the design log checkboxes as items land.
 - Follow-up for **`/to-tickets`**: cut tickets along the six branches above; the foundation branch is the only blocker.
+
+## Decided after implementation (2026-12-08)
+
+- **Demo row on New and Edit exercise:** not built, no disabled placeholder. Stays an open decision in `docs/decisions.md` until demos get their own spec (owner).
