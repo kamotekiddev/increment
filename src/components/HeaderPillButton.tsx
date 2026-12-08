@@ -22,7 +22,7 @@ export interface HeaderPillButtonProps {
   pro?: boolean;
 }
 
-/** Text-only header button: 34dp visible inside a 44dp touch area, with an optional trailing Pro tag. */
+/** Text-only header button (white fill, accent label): 34dp visible inside a 44dp touch area, with an optional trailing Pro tag. */
 export function HeaderPillButton({
   label,
   onPress,
@@ -54,18 +54,18 @@ export function HeaderPillButton({
           paddingLeft: spacing.md,
           paddingRight: pro && !isPro ? headerPill.tagInset : spacing.md,
           borderRadius: radius.sm,
-          backgroundColor: colors.accent,
+          backgroundColor: colors.card,
           borderWidth: focused ? 2 : 0,
           borderColor: colors.ink,
         }}
       >
         <Text
-          tone="onAccent"
+          tone="accent"
           style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.small }}
         >
           {label}
         </Text>
-        {pro ? <ProTag onFill /> : null}
+        {pro ? <ProTag /> : null}
       </View>
     </Pressable>
   );
