@@ -4,8 +4,8 @@
 
 **Blocked by:** 01, 02, 03
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Screenshots of each changed screen on both platforms are compared with its frame.
-- [ ] `docs/decisions.md` lists every difference kept on purpose.
-- [ ] `npx tsc --noEmit`, `npx expo lint` and `npx jest` pass.
+- [x] Screenshots of each changed screen on both platforms are compared with its frame.
+- [x] `docs/decisions.md` lists every difference kept on purpose.
+- [x] `npx tsc --noEmit`, `npx expo lint` and `npx jest` pass.
