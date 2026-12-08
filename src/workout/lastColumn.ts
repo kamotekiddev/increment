@@ -1,5 +1,5 @@
 import type { LoadType } from "../engine";
-import { formatNumber, loadableIn, type Unit, type Weight } from "../units";
+import { formatNumber, loadableIn, weightKg, type Unit, type Weight } from "../units";
 import type { PastExercise } from "./historyInputs";
 import { repsText } from "./repsText";
 
@@ -8,6 +8,13 @@ export interface LastSet {
   weight: number;
   unit: Unit;
   reps: number;
+}
+
+/** The heaviest done working set of the last workout, in kg (in memory only), or null when there is none. */
+export function lastTopKg(last: PastExercise | null): number | null {
+  const done = (last?.sets ?? []).filter((s) => s.done && !s.isWarmup);
+  if (done.length === 0) return null;
+  return Math.max(...done.map((s) => weightKg({ value: s.weight, unit: s.weightUnit })));
 }
 
 /**

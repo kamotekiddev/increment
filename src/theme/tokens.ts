@@ -225,7 +225,10 @@ export const train = {
   /** The live workout: title, thin progress bar, set rows and their columns. */
   title: 30,
   titleLine: 36,
-  progressBar: 3,
+  /** One segment per exercise in the live workout's progress. */
+  segment: 4,
+  /** The live workout's bottom bar: the square Previous button and the Next button. */
+  navButton: 60,
   setHeader: 36,
   setRow: 60,
   setCol: 28,
