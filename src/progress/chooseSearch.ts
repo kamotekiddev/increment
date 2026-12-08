@@ -12,10 +12,31 @@ export function chooseSections(list: readonly ChooseExercise[]): { trained: Choo
   return { trained: list.filter((e) => e.trained), untrained: list.filter((e) => !e.trained) };
 }
 
+/**
+ * `name` lowercased one character at a time, with where each folded code unit came from. Some letters change length
+ * when lowercased ("İ" becomes two code units), so offsets found in the folded text are mapped back to the original.
+ */
+function fold(name: string): { text: string; from: number[]; to: number[] } {
+  let text = "";
+  const from: number[] = [];
+  const to: number[] = [];
+  let at = 0;
+  for (const char of name) {
+    const lower = char.toLowerCase();
+    for (let k = 0; k < lower.length; k++) {
+      from.push(at);
+      to.push(at + char.length);
+    }
+    text += lower;
+    at += char.length;
+  }
+  return { text, from, to };
+}
+
 /** The flat search list: names containing the query (any case), trained first, each group keeping the list's order. */
 export function searchRows(list: readonly ChooseExercise[], query: string): ChooseExercise[] {
-  const q = query.trim().toLowerCase();
-  const matches = q === "" ? [...list] : list.filter((e) => e.name.toLowerCase().includes(q));
+  const q = fold(query.trim()).text;
+  const matches = q === "" ? [...list] : list.filter((e) => fold(e.name).text.includes(q));
   const { trained, untrained } = chooseSections(matches);
   return [...trained, ...untrained];
 }
@@ -37,15 +58,17 @@ export interface Segment {
 
 /** Splits a name into plain and matched parts (every case-insensitive occurrence of the query); text keeps its own case. */
 export function highlightSegments(name: string, query: string): Segment[] {
-  const q = query.trim().toLowerCase();
+  const q = fold(query.trim()).text;
   if (q === "") return [{ text: name, match: false }];
-  const lower = name.toLowerCase();
+  const { text: lower, from, to } = fold(name);
   const out: Segment[] = [];
   let at = 0;
-  for (let i = lower.indexOf(q); i !== -1; i = lower.indexOf(q, at)) {
-    if (i > at) out.push({ text: name.slice(at, i), match: false });
-    out.push({ text: name.slice(i, i + q.length), match: true });
-    at = i + q.length;
+  for (let i = lower.indexOf(q); i !== -1; i = lower.indexOf(q, i + q.length)) {
+    const start = from[i];
+    const end = to[i + q.length - 1];
+    if (start > at) out.push({ text: name.slice(at, start), match: false });
+    out.push({ text: name.slice(start, end), match: true });
+    at = end;
   }
   if (at < name.length) out.push({ text: name.slice(at), match: false });
   return out.length > 0 ? out : [{ text: name, match: false }];
