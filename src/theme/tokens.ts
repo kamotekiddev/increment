@@ -203,7 +203,15 @@ export const progressPage = {
 export const borderWidth = { outline: 2 } as const;
 
 /** The Today routine carousel: card height and gap in points, and how much of the next card peeks in. */
-export const deck = { cardHeight: 190, gap: 10, peek: 30 } as const;
+export const deck = {
+  cardHeight: 190,
+  gap: 10,
+  peek: 30,
+  /** The pagination dots: a 6dp dot, a 16dp wide pill for the current one, and the gap between them. */
+  dot: 6,
+  dotCurrentWidth: 16,
+  dotGap: 6,
+} as const;
 
 /** The redrawn Train screens (Today, live workout, rest, Offer, Summary, their sheets): sizes in points. */
 export const train = {
@@ -214,7 +222,7 @@ export const train = {
   stripDayLine: 14,
   /** A row of the "In this workout" list and of the rest-day list, and its "No exercises yet" row. */
   listRow: 48,
-  restDayRow: 50,
+  restDayRow: 48,
   emptyRow: 44,
   /** The rest-day progress bars (one per planned workout). */
   weekBar: 6,

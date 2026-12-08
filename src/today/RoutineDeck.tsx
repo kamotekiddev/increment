@@ -1,10 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, ScrollView, type ScrollViewInstance, useWindowDimensions } from "react-native";
+import {
+  AccessibilityInfo,
+  ScrollView,
+  View,
+  type ScrollViewInstance,
+  useWindowDimensions,
+} from "react-native";
 
 import { useReduceMotion } from "@/a11y/useReduceMotion";
-import { deck, train } from "@/theme";
+import { deck, radius, spacing, train, useColors } from "@/theme";
 
-import { deckPositionLabel } from "./todayText";
+import { deckDots, deckDotsLabel, deckPositionLabel } from "./todayText";
 import { RoutineHeroCard } from "./RoutineHeroCard";
 import type { TodayCard } from "./todayState";
 
@@ -33,11 +39,22 @@ function useReportTop(card: TodayCard, onTopChange: DeckProps["onTopChange"]) {
 }
 
 export function RoutineDeck({ cards, onStart, onTopChange }: DeckProps) {
-  if (cards.length === 1) return <SingleCard card={cards[0]} onStart={onStart} onTopChange={onTopChange} />;
+  if (cards.length === 1)
+    return (
+      <SingleCard card={cards[0]} onStart={onStart} onTopChange={onTopChange} />
+    );
   return <Carousel cards={cards} onStart={onStart} onTopChange={onTopChange} />;
 }
 
-function SingleCard({ card, onStart, onTopChange }: { card: TodayCard; onStart: DeckProps["onStart"]; onTopChange: DeckProps["onTopChange"] }) {
+function SingleCard({
+  card,
+  onStart,
+  onTopChange,
+}: {
+  card: TodayCard;
+  onStart: DeckProps["onStart"];
+  onTopChange: DeckProps["onTopChange"];
+}) {
   useReportTop(card, onTopChange);
   return <RoutineHeroCard card={card} onStart={() => onStart(card)} />;
 }
@@ -60,7 +77,9 @@ function Carousel({ cards, onStart, onTopChange }: DeckProps) {
   useEffect(() => {
     if (shownTop.current === top) return;
     shownTop.current = top;
-    AccessibilityInfo.announceForAccessibility(deckPositionLabel(top + 1, n, topName));
+    AccessibilityInfo.announceForAccessibility(
+      deckPositionLabel(top + 1, n, topName),
+    );
   }, [top, n, topName]);
 
   function settle(x: number) {
@@ -74,33 +93,74 @@ function Carousel({ cards, onStart, onTopChange }: DeckProps) {
   }
 
   return (
-    <ScrollView
-      ref={scroller}
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      snapToInterval={step}
-      snapToAlignment="start"
-      decelerationRate="fast"
-      // A slow drag released on a snap point never starts a momentum scroll, so a release at rest settles too; a flick waits for the momentum end.
-      onMomentumScrollEnd={(e) => settle(e.nativeEvent.contentOffset.x)}
-      onScrollEndDrag={(e) => {
-        const v = e.nativeEvent.velocity?.x;
-        if (v !== undefined && Math.abs(v) < 0.05) settle(e.nativeEvent.contentOffset.x);
+    <View>
+      <ScrollView
+        ref={scroller}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        snapToInterval={step}
+        snapToAlignment="start"
+        decelerationRate="fast"
+        // A slow drag released on a snap point never starts a momentum scroll, so a release at rest settles too; a flick waits for the momentum end.
+        onMomentumScrollEnd={(e) => settle(e.nativeEvent.contentOffset.x)}
+        onScrollEndDrag={(e) => {
+          const v = e.nativeEvent.velocity?.x;
+          if (v !== undefined && Math.abs(v) < 0.05)
+            settle(e.nativeEvent.contentOffset.x);
+        }}
+        // Bleeds to the screen's right edge so the next card peeks in; the end padding lets the last card reach the left edge.
+        style={{ marginRight: -train.side, flexGrow: 0 }}
+        contentContainerStyle={{
+          gap: deck.gap,
+          paddingRight: deck.peek + train.side,
+        }}
+      >
+        {cards.map((card, i) => (
+          <RoutineHeroCard
+            key={card.routineId}
+            card={card}
+            width={cardWidth}
+            onStart={() => onStart(card)}
+            deckPosition={{ position: i + 1, total: n }}
+            onNext={next}
+          />
+        ))}
+      </ScrollView>
+      <DeckDots total={n} index={top} />
+    </View>
+  );
+}
+
+/** One dot per Routine under the carousel: a 16dp accent pill for the current one, 6dp grey for the rest. */
+function DeckDots({ total, index }: { total: number; index: number }) {
+  const colors = useColors();
+  const dots = deckDots(total, index);
+  if (dots.length === 0) return null;
+  return (
+    <View
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={deckDotsLabel(index + 1, total)}
+      // The page gap is 24dp; pull the next section up so the dots sit 16dp above "In this workout".
+      style={{
+        flexDirection: "row",
+        justifyContent: "center",
+        gap: deck.dotGap,
+        marginTop: spacing.md,
+        marginBottom: -spacing.sm,
       }}
-      // Bleeds to the screen's right edge so the next card peeks in; the end padding lets the last card reach the left edge.
-      style={{ marginRight: -train.side, flexGrow: 0 }}
-      contentContainerStyle={{ gap: deck.gap, paddingRight: deck.peek + train.side }}
     >
-      {cards.map((card, i) => (
-        <RoutineHeroCard
-          key={card.routineId}
-          card={card}
-          width={cardWidth}
-          onStart={() => onStart(card)}
-          deckPosition={{ position: i + 1, total: n }}
-          onNext={next}
+      {dots.map((d, i) => (
+        <View
+          key={i}
+          style={{
+            width: d.current ? deck.dotCurrentWidth : deck.dot,
+            height: deck.dot,
+            borderRadius: radius.pill,
+            backgroundColor: d.current ? colors.accent : colors.line,
+          }}
         />
       ))}
-    </ScrollView>
+    </View>
   );
 }

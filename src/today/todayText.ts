@@ -19,20 +19,31 @@ export function screenTitle(stateKind: string): string {
   return stateKind === "rest" ? "Rest day" : "Today";
 }
 
-/** The rest-day banner body, from the Routine-days planned this week and the workouts done this week. */
-export function restBannerText(planned: number, done: number): string {
-  if (done === 0) return "Muscles grow while you rest.";
-  if (done <= planned) return `${done} of ${planned} workouts done this week. Muscles grow while you rest.`;
-  return `${done} ${done === 1 ? "workout" : "workouts"} done this week.`;
+/** The rest card's progress readout: "3 of 3 workouts done this week" (just the count when more was done than planned). */
+export function restCardText(planned: number, done: number): string {
+  if (done <= planned) return `${done} of ${planned} ${planned === 1 ? "workout" : "workouts"} done this week`;
+  return `${done} ${done === 1 ? "workout" : "workouts"} done this week`;
 }
 
-/** Screen-reader label of a strip cell: "Mon 9, planned", "Tue 10, workout done". */
+/** Screen-reader label of a strip cell: "Thursday 12, today, workout planned". */
 export function stripLabel(day: StripDay): string {
-  const parts = [`${day.label} ${day.dayNumber}`];
+  const parts = [`${WEEKDAYS[new Date(day.date).getDay()]} ${day.dayNumber}`];
   if (day.isToday) parts.push("today");
   if (day.done) parts.push("workout done");
-  else if (day.planned) parts.push("planned");
+  else if (day.planned) parts.push("workout planned");
   return parts.join(", ");
+}
+
+/** The pagination dots under the deck, one per Routine with the current one marked; none for fewer than two. */
+export function deckDots(total: number, index: number): { current: boolean }[] {
+  if (total < 2) return [];
+  const at = Math.min(Math.max(0, index), total - 1);
+  return Array.from({ length: total }, (_, i) => ({ current: i === at }));
+}
+
+/** The dots as one phrase: "Routine 2 of 3 today, swipe for the next". */
+export function deckDotsLabel(position: number, total: number): string {
+  return `Routine ${position} of ${total} today, swipe for the next`;
 }
 
 /** "5 exercises", "1 exercise". */
