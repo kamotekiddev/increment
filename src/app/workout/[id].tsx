@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AppState, Pressable, ScrollView, View } from "react-native";
 
 import { haptic } from "@/haptics";
-import { BottomBar, HeaderPillButton, Input, Text } from "@/components";
+import { AddRow, BottomBar, HeaderPillButton, Input, Text } from "@/components";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fontFamily, fontSize, minTouch, opacity, radius, spacing, train, useColors } from "@/theme";
 import { inCurrentUnit } from "@/engine";
@@ -35,6 +35,7 @@ import { canMarkDone } from "@/workout/markDone";
 import { firstOpenExercise } from "@/workout/resume";
 import { loadOffers } from "@/workout/summaryQueries";
 import {
+  addSet,
   discardWorkout,
   editSet,
   finishWorkout,
@@ -207,6 +208,11 @@ export default function LiveWorkoutScreen() {
   const away = useRef<AwayTrace | null>(trackAway(null, AppState.currentState ?? "active", Date.now()));
   const restExercises = useMemo(() => (workout ? toRestExercises(workout.exercises, unit) : []), [workout, unit]);
   // The latest exercises and viewed index, so a rest ending reads them at call time, not from a stale render.
+  // The newest workout, updated at once by Add set so rapid taps build on each other instead of on one render.
+  const newest = useRef(workout);
+  useEffect(() => {
+    newest.current = workout;
+  }, [workout]);
   const latest = useRef({ restExercises, current, unit });
   useEffect(() => {
     latest.current = { restExercises, current, unit };
@@ -360,6 +366,19 @@ export default function LiveWorkoutScreen() {
       ...workout,
       exercises: workout.exercises.map((e) => (e === exercise ? { ...e, rows } : e)),
     });
+  }
+
+  function add() {
+    // Read the newest workout, not this render's: a second tap before the re-render must see the first tap's row.
+    const base = newest.current;
+    const target = base?.exercises.find((e) => e.id === exercise?.id);
+    if (!base || !target) return;
+    const rows = addSet(target.rows, unit, jumpKg);
+    if (rows === target.rows) return;
+    haptic("setToggled");
+    const next = { ...base, exercises: base.exercises.map((e) => (e === target ? { ...e, rows } : e)) };
+    newest.current = next;
+    setWorkout(next);
   }
 
   function toggle(index: number) {
@@ -619,6 +638,9 @@ export default function LiveWorkoutScreen() {
                   </View>
                 );
               })}
+            </View>
+            <View style={{ alignSelf: "flex-start", marginTop: spacing.xs }}>
+              <AddRow label="Add set" onPress={add} />
             </View>
           </ScrollView>
         ) : workout === null ? (

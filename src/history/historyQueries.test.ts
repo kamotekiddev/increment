@@ -297,6 +297,25 @@ describe("pastWorkout", () => {
     expect(pastWorkout(id, "kg")?.cards[0].chips).toEqual(["62.5 × 8", "60 × 8", "62.5 × 7"]);
   });
 
+  it("shows a done extra set (Add set) as a chip: hit target when it beats the Target, below when it falls short, nothing for an undone one", () => {
+    const sets3 = [
+      { idx: 0, weight: 62.5, reps: 8 },
+      { idx: 1, weight: 62.5, reps: 8 },
+      { idx: 2, weight: 62.5, reps: 8 },
+    ];
+    const id = logWorkout({ routineId: routine("Push day A"), date: "2026-11-12", startedAt: at(2026, 11, 12) }, [
+      {
+        name: "Barbell bench press",
+        position: 0,
+        target: [62.5, 8],
+        sets: [...sets3, { idx: 3, weight: 65, reps: 8 }, { idx: 4, weight: 62.5, reps: 5 }, { idx: 5, weight: 62.5, reps: 8, done: false }],
+      },
+    ]);
+    const card = pastWorkout(id, "kg")?.cards[0];
+    expect(card?.chips).toEqual(["62.5 × 8", "62.5 × 8", "62.5 × 8", "65 × 8", "62.5 × 5"]);
+    expect(card?.sets.slice(3).map((s) => s.description)).toEqual(["Set 4, 65 × 8, hit target", "Set 5, 62.5 × 5, below target"]);
+  });
+
   it("describes each set against the Target, and counts the exercises in the header", () => {
     const id = logWorkout({ routineId: routine("Push day A"), date: "2026-11-12", startedAt: at(2026, 11, 12), minutes: 48 }, [
       { name: "Barbell bench press", position: 0, target: [62.5, 8], sets: [{ weight: 62.5, reps: 8 }, { weight: 62.5, reps: 7 }] },
