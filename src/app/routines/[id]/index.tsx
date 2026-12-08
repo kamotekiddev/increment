@@ -75,11 +75,11 @@ export default function RoutineViewScreen() {
                       alignItems: "center",
                       justifyContent: "center",
                       borderRadius: radius.sm,
-                      backgroundColor: on ? colors.accent : colors.card,
+                      backgroundColor: on ? colors.accentTint : colors.card,
                     }}
                   >
                     <Text
-                      tone={on ? "onAccent" : "soft"}
+                      tone={on ? "accent" : "muted"}
                       style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.caption }}
                     >
                       {DAY_LABELS[index]}
