@@ -3,7 +3,7 @@ import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ScrollView, View } from "react-native";
 
-import { Text } from "@/components";
+import { BottomBar, Button, DiscardChangesSheet, isDirty, SubScreenHeader, Text, useDiscardGuard } from "@/components";
 import { db } from "@/db/client";
 import { exerciseMeta } from "@/library/exerciseMeta";
 import { PAYWALL_PATH } from "@/pro/proRoutes";
@@ -14,8 +14,8 @@ import { ExerciseSetupSheet } from "@/routines/ExerciseSetupSheet";
 import { LOCKED_ROUTINE_NOTE, WORKOUT_NOTE } from "@/routines/lockedRoutineText";
 import { isProNow, useLockedRoutineIds } from "@/routines/lockedRoutines";
 import { RemoveExerciseSheet } from "@/routines/RemoveExerciseSheet";
-import { PageTitle, PinnedAction, SectionHeader, TextLink, TopBar, TopIcon } from "@/routines/RoutineChrome";
-import { addToDraft, draftFromSaved, hasExercise, removeFromDraft, renameDraft, toggleDraftDay, updateInDraft, type DraftExercise } from "@/routines/routineDraft";
+import { SectionHeader, TextLink, TopIcon } from "@/routines/RoutineChrome";
+import { addToDraft, draftFromSaved, type RoutineDraft, hasExercise, removeFromDraft, renameDraft, toggleDraftDay, updateInDraft, type DraftExercise } from "@/routines/routineDraft";
 import { useRoutineDraft } from "@/routines/routineDraftStore";
 import { RoutineExerciseCard } from "@/routines/RoutineExerciseCard";
 import { RoutineFormCard } from "@/routines/RoutineFormCard";
@@ -60,6 +60,8 @@ export default function EditRoutineScreen() {
   const [deleting, setDeleting] = useState(false);
   const [workoutCount, setWorkoutCount] = useState(0);
   const [savedName, setSavedName] = useState("");
+  // The draft as it was loaded from what is saved: close and Android back ask "Discard changes?" only when it differs.
+  const [start, setStart] = useState<RoutineDraft | null>(null);
   // The exercise "Add to routine" put in the draft: closing its setup sheet without saving takes it out again.
   const seededKey = useRef<string | null>(null);
   const { defaultRestS } = useDefaultRest();
@@ -79,6 +81,7 @@ export default function EditRoutineScreen() {
       if (!routine) return setMissing(true);
       setSavedName(routine.name);
       let seeded = draftFromSaved(routine, rows);
+      setStart(seeded);
       // Opened by "Add to routine" on Exercise detail: the exercise joins the draft with the default setup, and its setup sheet opens.
       const picked = add ? loadPicked(Number(add)) : null;
       if (picked && !hasExercise(seeded, picked.exerciseId)) {
@@ -106,8 +109,28 @@ export default function EditRoutineScreen() {
     }
   }, [draft, blockedByWorkout, locked]);
 
+  const dirty = !readOnly && !!draft && !!start && isDirty(draft, start);
+
   const editing = readOnly ? null : (draft?.exercises.find((e) => e.key === editingKey) ?? null);
   const editingPast = useMemo(() => (editing ? pastExercises(db, id, editing.exerciseId) : []), [editing, id]);
+
+  function dismissEditing() {
+    if (editing && seededKey.current === editing.key) {
+      change((d) => removeFromDraft(d, editing.key));
+      seededKey.current = null;
+    }
+    setEditingKey(null);
+  }
+
+  // Back dismisses the topmost sheet (Remove, Delete, then the setup sheet) before it asks to discard.
+  const guard = useDiscardGuard(dirty, {
+    blocked: editing !== null || deleting,
+    onBlockedBack: () => {
+      if (confirmingRemove) setConfirmingRemove(false);
+      else if (deleting) setDeleting(false);
+      else dismissEditing();
+    },
+  });
 
   async function save() {
     if (!draft || saving) return;
@@ -161,26 +184,19 @@ export default function EditRoutineScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ headerShown: false }} />
+      <Stack.Screen options={{ headerShown: false, gestureEnabled: guard.gestureEnabled }} />
       <View style={{ flex: 1, backgroundColor: colors.bg }}>
-        <TopBar
-          left={
-            readOnly ? (
-              <TopIcon icon="chevron-back" label="Back" onPress={() => router.back()} />
-            ) : (
-              <TopIcon icon="close" label="Cancel" onPress={() => router.back()} />
-            )
-          }
+        <SubScreenHeader
+          title="Edit routine"
+          variant={readOnly ? "back" : "close"}
+          onBack={readOnly ? () => router.back() : guard.close}
           right={!readOnly && draft ? <TopIcon icon="ellipsis-horizontal" label="Delete routine" onPress={() => void openDelete()} /> : undefined}
         />
         {draft ? (
           <ScrollView
-            contentContainerStyle={{ paddingHorizontal: routinePage.side, paddingBottom: routinePage.pinnedClearance }}
+            contentContainerStyle={{ paddingHorizontal: routinePage.side, paddingBottom: spacing.lg }}
             keyboardShouldPersistTaps="handled"
           >
-            <View style={{ marginHorizontal: -routinePage.side }}>
-              <PageTitle>Edit routine</PageTitle>
-            </View>
             {note ? (
               <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, marginTop: 14, marginHorizontal: 2 }}>
                 {blockedByWorkout ? (
@@ -214,8 +230,12 @@ export default function EditRoutineScreen() {
                   top={22}
                   right={!readOnly && rows.length > 1 ? <ReorderLink /> : undefined}
                 />
-                <RoutineExerciseCard rows={rows} dim={readOnly} onPress={readOnly ? undefined : (row) => setEditingKey(row.key)} />
-                {!readOnly ? <AddLink onPress={addExercises} /> : null}
+                <RoutineExerciseCard
+                  rows={rows}
+                  dim={readOnly}
+                  onPress={readOnly ? undefined : (row) => setEditingKey(row.key)}
+                  addRow={readOnly ? undefined : { label: "Add exercise", onPress: addExercises }}
+                />
               </>
             ) : readOnly ? (
               <SectionHeader title="Exercises" top={22} />
@@ -230,11 +250,17 @@ export default function EditRoutineScreen() {
         ) : null}
         {draft && !pending ? (
           blockedByWorkout && inProgress ? (
-            <PinnedAction icon="play" label="Resume workout" onPress={() => openWorkout(inProgress.id)} />
+            <BottomBar>
+              <Button label="Resume workout" icon="play" stretch onPress={() => openWorkout(inProgress.id)} />
+            </BottomBar>
           ) : locked ? (
-            <PinnedAction label="Unlock Pro" onPress={() => router.push(PAYWALL_PATH)} />
+            <BottomBar>
+              <Button label="Unlock Pro" stretch onPress={() => router.push(PAYWALL_PATH)} />
+            </BottomBar>
           ) : (
-            <PinnedAction label="Save" disabled={saving} onPress={() => void save()} />
+            <BottomBar>
+              <Button label="Save" stretch disabled={saving} onPress={() => void save()} />
+            </BottomBar>
           )
         ) : null}
       </View>
@@ -251,13 +277,7 @@ export default function EditRoutineScreen() {
             past={editingPast}
             primaryLabel="Save"
             onSubmit={saveExercise}
-            onDismiss={() => {
-              if (seededKey.current === editing.key) {
-                change((d) => removeFromDraft(d, editing.key));
-                seededKey.current = null;
-              }
-              setEditingKey(null);
-            }}
+            onDismiss={dismissEditing}
             onRemove={() => setConfirmingRemove(true)}
           />
           <RemoveExerciseSheet
@@ -269,6 +289,7 @@ export default function EditRoutineScreen() {
           />
         </>
       ) : null}
+      <DiscardChangesSheet {...guard.sheetProps} />
       <DeleteRoutineSheet
         visible={deleting}
         routineName={savedName}
@@ -282,12 +303,4 @@ export default function EditRoutineScreen() {
 
 function ReorderLink() {
   return <TextLink label="Reorder" onPress={() => router.push("/routines/reorder")} />;
-}
-
-function AddLink({ onPress }: { onPress: () => void }) {
-  return (
-    <View style={{ alignSelf: "flex-start", marginTop: spacing.xs, paddingHorizontal: 2 }}>
-      <TextLink label="+ Add exercise" accessibilityLabel="Add exercise" size={fontSize.label} onPress={onPress} />
-    </View>
-  );
 }

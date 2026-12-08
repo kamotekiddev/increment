@@ -2,7 +2,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 
-import { Text } from "@/components";
+import { AddRow, Text } from "@/components";
 import { fontFamily, fontSize, lineHeight, opacity, routinePage, spacing, useColors } from "@/theme";
 
 import { Card, CardRow } from "./RoutineChrome";
@@ -22,10 +22,12 @@ export interface RoutineExerciseCardProps {
   trailing?: (row: ExerciseCardRow, index: number) => ReactNode;
   /** Read-only and dimmed: the routine is Locked or its workout is in progress. */
   dim?: boolean;
+  /** The shared add row ("Add exercise"), drawn as the card's last row. */
+  addRow?: { label: string; onPress: () => void };
 }
 
 /** The white card of exercises: name, then "4 sets · 6–8 reps · 2:30 rest". */
-export function RoutineExerciseCard({ rows, onPress, trailing, dim }: RoutineExerciseCardProps) {
+export function RoutineExerciseCard({ rows, onPress, trailing, dim, addRow }: RoutineExerciseCardProps) {
   const colors = useColors();
   return (
     <Card dim={dim} style={onPress ? { paddingRight: 14 } : undefined}>
@@ -36,7 +38,7 @@ export function RoutineExerciseCard({ rows, onPress, trailing, dim }: RoutineExe
               <Text numberOfLines={2} style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.body, lineHeight: lineHeight.label }}>
                 {row.name}
               </Text>
-              <Text tone="muted" style={{ fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}>
+              <Text numeric tone="muted" style={{ fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}>
                 {setupSubtitle(row)}
               </Text>
             </View>
@@ -65,6 +67,11 @@ export function RoutineExerciseCard({ rows, onPress, trailing, dim }: RoutineExe
           </CardRow>
         );
       })}
+      {addRow ? (
+        <CardRow first={rows.length === 0}>
+          <AddRow label={addRow.label} onPress={addRow.onPress} />
+        </CardRow>
+      ) : null}
     </Card>
   );
 }

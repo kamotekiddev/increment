@@ -1,8 +1,8 @@
-import { Pressable } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { SettingsSwitch, Text } from "@/components";
-import { restLabel, stepDefaultRest } from "@/routines";
-import { fontFamily, fontSize, letterSpacing, minTouch, opacity, radius, size, useColors } from "@/theme";
+import { restLabel, restSpoken, stepDefaultRest } from "@/routines";
+import { fontSize, letterSpacing, minTouch, opacity, radius, size, useColors } from "@/theme";
 
 import { SettingsRow, SettingsSection } from "./SettingsSection";
 import { useDefaultRest, useKeepScreenAwake, useShowPreviousSet } from "./useWorkoutSettings";
@@ -10,7 +10,9 @@ import { useDefaultRest, useKeepScreenAwake, useShowPreviousSet } from "./useWor
 /** The − / + buttons are drawn at `size.stepper`; hitSlop takes the touch target to `minTouch`. */
 const STEPPER_SLOP = (minTouch - size.stepper) / 2;
 
-const SIGNS = { "-1": "−", "1": "+" } as const;
+/** The drawn − and +: a 14dp glyph with 2dp bars. */
+const GLYPH = 14;
+const BAR = 2;
 const WORDS = { "-1": "Decrease", "1": "Increase" } as const;
 
 /**
@@ -44,9 +46,10 @@ export function WorkoutCard() {
           opacity: !enabled ? opacity.disabled : pressed ? opacity.pressed : 1,
         })}
       >
-        <Text variant="label" style={{ fontSize: fontSize.input, fontFamily: fontFamily.medium }}>
-          {SIGNS[`${direction}`]}
-        </Text>
+        <View style={{ width: GLYPH, height: GLYPH, alignItems: "center", justifyContent: "center" }}>
+          <View style={{ position: "absolute", width: GLYPH, height: BAR, borderRadius: BAR, backgroundColor: colors.ink }} />
+          {direction === 1 ? <View style={{ position: "absolute", width: BAR, height: GLYPH, borderRadius: BAR, backgroundColor: colors.ink }} /> : null}
+        </View>
       </Pressable>
     );
   };
@@ -56,8 +59,9 @@ export function WorkoutCard() {
       <SettingsRow label="Default rest">
         {stepper(-1)}
         <Text
+          numeric
           variant="label"
-          accessibilityLabel={`Default rest ${restLabel(defaultRestS)}`}
+          accessibilityLabel={`Default rest ${restSpoken(defaultRestS)}`}
           style={{ minWidth: size.stepperValue, textAlign: "center", fontSize: fontSize.body, letterSpacing: letterSpacing.value }}
         >
           {restLabel(defaultRestS)}

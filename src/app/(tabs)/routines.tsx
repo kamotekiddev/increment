@@ -1,20 +1,20 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import Ionicons from "@expo/vector-icons/Ionicons";
-import { Pressable, ScrollView, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Button, Text } from "@/components";
+import { Button, ProTag, Text } from "@/components";
 import { LimitMeter } from "@/routines/LimitMeter";
 import { LimitSheet } from "@/routines/LimitSheet";
-import { RoutineTile } from "@/routines/RoutineTile";
+import { RoutineRow } from "@/routines/RoutineRow";
 import { canCreateRoutine, FREE_ROUTINE_LIMIT } from "@/routines/routineLimit";
 import { routineListState } from "@/routines/routineListState";
 import { useIsPro } from "@/pro";
-import { useRoutines, type RoutineListItem } from "@/routines/routineQueries";
+import { useRoutines } from "@/routines/routineQueries";
+import { proActionLabel } from "@/components/proTag";
 import { PAYWALL_PATH } from "@/pro/proRoutes";
 import { useInProgressOnFocus } from "@/workout/inProgressQueries";
-import { fontSize, lineHeight, minTouch, opacity, radius, routineTile, size, spacing, textStyle, useColors } from "@/theme";
+import { fontSize, lineHeight, minTouch, opacity, radius, spacing, textStyle, useColors } from "@/theme";
 
 export default function RoutinesScreen() {
   const colors = useColors();
@@ -27,8 +27,7 @@ export default function RoutinesScreen() {
   const count = routines?.length ?? 0;
   const { card, lockedIds } = routineListState(routines?.map((r) => r.id) ?? [], isPro);
 
-  const pairs: RoutineListItem[][] = [];
-  for (let i = 0; i < count; i += 2) pairs.push(routines!.slice(i, i + 2));
+  const atLimit = !canCreateRoutine(count, isPro);
 
   function create() {
     if (canCreateRoutine(count, isPro)) router.push("/routines/new");
@@ -42,7 +41,7 @@ export default function RoutinesScreen() {
           paddingTop: insets.top + spacing.xl,
           paddingHorizontal: spacing.lg,
           paddingBottom: spacing.xxl * 4,
-          gap: routineTile.gap + 2,
+          gap: spacing.md,
         }}
       >
         <Text variant="heading" accessibilityRole="header" style={textStyle.screenTitle}>
@@ -80,44 +79,41 @@ export default function RoutinesScreen() {
                 {card.kind === "free" ? <LimitMeter used={count} total={FREE_ROUTINE_LIMIT} height={4} /> : null}
               </View>
             )}
-            <View style={{ gap: routineTile.gap }}>
-              {pairs.map((pair) => (
-                <View key={pair[0].id} style={{ flexDirection: "row", gap: routineTile.gap }}>
-                  {pair.map((routine) => (
-                    <RoutineTile
-                      key={routine.id}
-                      routine={routine}
-                      locked={lockedIds.has(routine.id)}
-                      inProgress={routine.id === inProgress?.routineId}
-                      onPress={() =>
-                        // A Locked routine has no view: its tile opens the read-only editor with Unlock Pro.
-                        router.push({ pathname: lockedIds.has(routine.id) ? "/routines/[id]/edit" : "/routines/[id]", params: { id: String(routine.id) } })
-                      }
-                    />
-                  ))}
-                  {pair.length === 1 ? <View style={{ flex: 1 }} /> : null}
+            <View style={{ backgroundColor: colors.card, borderRadius: radius.panel, overflow: "hidden" }}>
+              {routines.map((routine, index) => (
+                <View key={routine.id} style={index > 0 ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line } : undefined}>
+                  <RoutineRow
+                    routine={routine}
+                    locked={lockedIds.has(routine.id)}
+                    inProgress={routine.id === inProgress?.routineId}
+                    onPress={() =>
+                      // A Locked routine has no view: its row opens the read-only editor with Unlock Pro.
+                      router.push({ pathname: lockedIds.has(routine.id) ? "/routines/[id]/edit" : "/routines/[id]", params: { id: String(routine.id) } })
+                    }
+                  />
                 </View>
               ))}
             </View>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="New routine"
+              accessibilityLabel={atLimit ? proActionLabel("New routine", isPro) : "New routine"}
               onPress={create}
               style={({ pressed }) => ({
-                minHeight: size.buttonLarge,
+                marginTop: spacing.md,
+                height: 52,
+                borderRadius: radius.panel,
+                backgroundColor: colors.card,
                 flexDirection: "row",
                 alignItems: "center",
                 justifyContent: "center",
                 gap: spacing.sm,
-                borderRadius: radius.button,
-                backgroundColor: colors.card,
                 opacity: pressed ? opacity.pressed : 1,
               })}
             >
-              <Ionicons name="add" size={size.icon} color={colors.accent} />
               <Text tone="accent" variant="label" style={{ fontSize: fontSize.body }}>
                 New routine
               </Text>
+              {atLimit ? <ProTag onFill /> : null}
             </Pressable>
           </>
         )}

@@ -1,7 +1,7 @@
 import type { Db } from "@/db/client";
 import { exercises, routineExercises, routines, sets, workoutExercises, workouts } from "@/db/schema";
 
-import { defaultExerciseId, exerciseProgress, pickerExercises } from "./progressQueries";
+import { chooseExercises, defaultExerciseId, exerciseProgress, pickerExercises } from "./progressQueries";
 
 // The module reads the app's `db`; point that at an in-memory database with every migration applied.
 jest.mock("@/db/client", () => ({ db: jest.requireActual("../../test-support/testDb").createTestDb() }));
@@ -264,7 +264,7 @@ describe("exerciseProgress records and New", () => {
     const progress = exerciseProgress(id, "kg");
     expect(progress?.hero?.newRecord).toBe(true);
     expect(progress?.records).toEqual([
-      { name: "Heaviest set", label: "Heaviest set", value: "62.5 × 8", dateLabel: "Thu, 12 Nov", isNew: true },
+      { name: "Heaviest set", label: "Heaviest set", value: "62.5 kg × 8", dateLabel: "Thu, 12 Nov", isNew: true },
       { name: "1-rep max", label: "Estimated 1-rep max", value: "79 kg", dateLabel: "Thu, 12 Nov", isNew: true },
       { name: "Most volume", label: "Most volume", value: "1,440 kg", dateLabel: "Wed, 4 Nov", isNew: false },
     ]);
@@ -292,7 +292,7 @@ describe("exerciseProgress records and New", () => {
   it("shows the Records in the lifter's unit, with '≈' for a set logged in the other", () => {
     const id = exercise("Bench");
     save({ day: LAST, lifts: lift(id, one(135, 5, { unit: "lb" })) }); // 61.23 kg
-    expect(exerciseProgress(id, "kg")?.records?.map((r) => r.value)).toEqual(["≈61.2 × 5", "71 kg", "306 kg"]);
+    expect(exerciseProgress(id, "kg")?.records?.map((r) => r.value)).toEqual(["≈61.2 kg × 5", "71 kg", "306 kg"]);
   });
 
   it("leaves the 1-rep max empty when every counted set is above 12 reps", () => {
@@ -322,5 +322,23 @@ describe("exerciseProgress records and New", () => {
     ]);
     const pullUp = exercise("Pull-up", "bodyweight");
     expect(exerciseProgress(pullUp, "kg")?.records).toEqual([empty("Most reps in a set"), empty("Most reps in a workout")]);
+  });
+});
+
+describe("chooseExercises", () => {
+  it("lists trained exercises with top set and date, then the rest of the Library by name", () => {
+    const bench = exercise("Barbell bench press");
+    const pullUp = exercise("Pull-up", "bodyweight", "bodyweight");
+    exercise("Zercher squat");
+    exercise("Arnold press");
+    save({ day: 1, lifts: [{ exerciseId: bench, sets: [one(60, 8), one(55, 10)] }] });
+    save({ day: 4, lifts: [{ exerciseId: pullUp, sets: [one(0, 9)] }] });
+
+    expect(chooseExercises("kg").map((e) => [e.name, e.trained])).toEqual([
+      ["Pull-up", { topSet: "9 reps", date: "Thu, 5 Nov" }],
+      ["Barbell bench press", { topSet: "60 kg × 8", date: "Mon, 2 Nov" }],
+      ["Arnold press", null],
+      ["Zercher squat", null],
+    ]);
   });
 });

@@ -2,7 +2,9 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { Children, type ReactNode } from "react";
 import { Pressable, StyleSheet, View, type PressableProps } from "react-native";
 
-import { Pill, Text } from "@/components";
+import { ProTag, Text } from "@/components";
+import { proActionLabel } from "@/components/proTag";
+import { useIsPro } from "@/pro";
 import { fontFamily, fontSize, lineHeight, noteRow, opacity, radius, size, spacing, useColors } from "@/theme";
 
 /**
@@ -54,6 +56,7 @@ export function SettingsRow({
   accessibilityLabel,
   labelWeight = "medium",
   value,
+  detail,
   proTag,
   danger,
   accent,
@@ -66,6 +69,8 @@ export function SettingsRow({
   labelWeight?: "medium" | "semibold";
   /** A muted value before the chevron ("After every workout"). */
   value?: string;
+  /** A muted line under the label ("Unlimited routines, charts and backups"). */
+  detail?: string;
   /** A Pro tag before the chevron (a free lifter's locked row). */
   proTag?: boolean;
   /** The red, semibold destructive look (Delete all data). */
@@ -74,28 +79,31 @@ export function SettingsRow({
   accent?: boolean;
 }) {
   const colors = useColors();
+  const isPro = useIsPro();
   const content = (
     <>
-      <Text
-        style={{
-          flex: 1,
-          fontSize: fontSize.body,
-          fontFamily: fontFamily[danger || accent ? "semibold" : labelWeight],
-          color: danger ? colors.danger : accent ? colors.accent : colors.ink,
-        }}
-      >
-        {label}
-      </Text>
+      <View style={{ flex: 1, paddingVertical: detail ? spacing.sm : 0 }}>
+        <Text
+          style={{
+            fontSize: fontSize.body,
+            fontFamily: fontFamily[danger || accent ? "semibold" : labelWeight],
+            color: danger ? colors.danger : accent ? colors.accent : colors.ink,
+          }}
+        >
+          {label}
+        </Text>
+        {detail ? (
+          <Text tone="muted" style={{ fontSize: fontSize.caption, lineHeight: lineHeight.small }}>
+            {detail}
+          </Text>
+        ) : null}
+      </View>
       {value ? (
         <Text tone="muted" numberOfLines={1} style={{ flexShrink: 1, fontSize: fontSize.label }}>
           {value}
         </Text>
       ) : null}
-      {proTag ? (
-        <View>
-          <Pill label="Pro" />
-        </View>
-      ) : null}
+      {proTag ? <ProTag onFill /> : null}
       {children}
       {chevron ? <Ionicons name="chevron-forward" size={size.check} color={colors.iconFaint} /> : null}
     </>
@@ -105,7 +113,7 @@ export function SettingsRow({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityLabel={proTag ? proActionLabel(accessibilityLabel ?? label, isPro) : (accessibilityLabel ?? label)}
       onPress={onPress}
       style={({ pressed }) => [style, { opacity: pressed ? opacity.pressed : 1 }]}
     >

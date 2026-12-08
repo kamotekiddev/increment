@@ -30,7 +30,7 @@ export function RoutineHeroCard({
 }) {
   const colors = useColors();
   const live = card.status === "start";
-  const detail = deckPosition ? `${exerciseCountText(card.exerciseCount)} · ${deckPosition.position} of ${deckPosition.total}` : exerciseCountText(card.exerciseCount);
+  const detail = exerciseCountText(card.exerciseCount);
   return (
     <View
       style={{

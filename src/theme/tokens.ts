@@ -18,6 +18,10 @@ export const lightColors = {
   accentTint: "#E8F5EC",
   /** A divider drawn on the accent tint (the Pro column of the Paywall table). */
   accentTintLine: "#D3EBDB",
+  /** The matched text in a search result (Choose exercise); the text colour stays as it is. */
+  searchHighlight: "#DCEFE2",
+  /** The dimmed backdrop behind a custom bottom sheet. */
+  scrim: "#00000066",
   /** Second and third card of the Today deck: lighter than the accent, one step each. */
   accentLayer1: "#73AF89",
   accentLayer2: "#B9D7C4",
@@ -89,7 +93,7 @@ export const size = {
   tile: 40,
   icon: 20,
   check: 16,
-  /** The back arrow of a screen header (BackTitleHeader). */
+  /** The back arrow of a screen header (SubScreenHeader). */
   backIcon: 24,
   /** A text Button (Cancel under a sheet's main button). */
   textButton: 46,
@@ -98,14 +102,14 @@ export const size = {
   heroIcon: 32,
   bannerCircle: 44,
   smallTile: 32,
-  chip: 40,
+  chip: 38,
   emptyIcon: 60,
   hero: 190,
   stepNumber: 26,
   /** A Settings list row (Default rest, Show previous set). */
   settingsRow: 54,
   /** The round − / + of a Settings row (Default rest); hitSlop takes its touch target to `minTouch`. */
-  stepper: 36,
+  stepper: 40,
   /** The least width of a value between − and + (Default rest), so the row does not shift as the value changes. */
   stepperValue: 62,
   /** A radio circle at the end of a picker row (the Overload rule panel's rule types), and its selected dot. */
@@ -131,8 +135,8 @@ export const noteRow = {
   rowGap: 10,
 } as const;
 
-/** The Routines tab's 2-column tile grid: gap between tiles, tile padding and least height, and the name's size and line. */
-export const routineTile = { gap: 10, padding: 16, minHeight: 150, nameSize: 19, nameLine: 24, dot: 7 } as const;
+/** The Routines tab's single-column list: a row's least height and side padding, and the in-progress dot. */
+export const routineRow = { minHeight: 72, paddingX: 16, dot: 7 } as const;
 
 /** The redrawn routine screens (View, Edit, New, Add exercises, Reorder): side margin, top bar, title and grouped card, in points. */
 export const routinePage = {
@@ -167,10 +171,6 @@ export const libraryPage = {
   statSize: 19,
   statLine: 24,
   chipHeight: 36,
-  /** The Library's solid Create button: its height, and the Pro pill's text inside it. */
-  createHeight: 34,
-  createTag: 10,
-  createTagLine: 12,
   /** The no-match card's title line. */
   emptyTitleLine: 26,
 } as const;
@@ -179,14 +179,14 @@ export const libraryPage = {
 export const progressPage = {
   numeral: 44,
   numeralLine: 48,
-  /** A Records or Pro list row's least height (Progress records, Paywall and Pro unlocked rows). */
-  recordRow: 58,
+  /** The record row's least height (Progress and All records), per the design log. */
+  recordRow: 56,
+  /** A Pro list row's least height (Paywall and Pro unlocked rows). */
   listRow: 50,
-  /** All records: one record line, and a muscle chip. */
-  allRow: 52,
   /** A History row, its date column, and the Past workout set chip (three to a row). */
-  historyRow: 60,
-  historyDate: 84,
+  historyRow: 64,
+  /** The History date tile (weekday over day number). */
+  historyTile: 36,
   setChipHeight: 32,
   setChipWidth: "31.5%",
   /** The History empty state: least height and the space kept under its centered text. */
@@ -203,7 +203,15 @@ export const progressPage = {
 export const borderWidth = { outline: 2 } as const;
 
 /** The Today routine carousel: card height and gap in points, and how much of the next card peeks in. */
-export const deck = { cardHeight: 190, gap: 10, peek: 30 } as const;
+export const deck = {
+  cardHeight: 190,
+  gap: 10,
+  peek: 30,
+  /** The pagination dots: a 6dp dot, a 16dp wide pill for the current one, and the gap between them. */
+  dot: 6,
+  dotCurrentWidth: 16,
+  dotGap: 6,
+} as const;
 
 /** The redrawn Train screens (Today, live workout, rest, Offer, Summary, their sheets): sizes in points. */
 export const train = {
@@ -214,14 +222,17 @@ export const train = {
   stripDayLine: 14,
   /** A row of the "In this workout" list and of the rest-day list, and its "No exercises yet" row. */
   listRow: 48,
-  restDayRow: 50,
+  restDayRow: 48,
   emptyRow: 44,
   /** The rest-day progress bars (one per planned workout). */
   weekBar: 6,
   /** The live workout: title, thin progress bar, set rows and their columns. */
   title: 30,
   titleLine: 36,
-  progressBar: 3,
+  /** One segment per exercise in the live workout's progress. */
+  segment: 4,
+  /** The live workout's bottom bar: the square Previous button and the Next button. */
+  navButton: 60,
   setHeader: 36,
   setRow: 60,
   setCol: 28,
@@ -259,6 +270,9 @@ export const train = {
   sheetButton: 50,
   sheetCorner: 16,
 } as const;
+
+/** The Choose exercise sheet (Progress): 720 tall, 16 top corners, and a 36 gap above it once the search is focused. */
+export const chooseSheet = { height: 720, corner: 16, topGap: 36, grabberWidth: 40, grabberHeight: 5, close: 36 } as const;
 
 /** Minimum touch target, in points. */
 export const minTouch = 44;
@@ -499,4 +513,25 @@ export const question = {
   /** Where the fade's three colors (clear, bg, bg) sit: it is solid from the middle down. */
   fadeStops: [0, 0.5, 1],
   footerSpace: 130,
+} as const;
+
+/** Shared header pill button and tag family (design polish). */
+export const headerPill = {
+  /** Visible height; the touch area is `targetHeight`. */
+  height: 34,
+  targetHeight: 44,
+  /** Space between a trailing Pro tag and the pill's right edge. */
+  tagInset: 6,
+} as const;
+
+export const tag = {
+  fontSize: 11,
+  lineHeight: 14,
+  paddingX: 6,
+  /** Pro and info tags: 20 tall, 6 radius. */
+  height: 20,
+  radius: 6,
+  /** New and record tags: 18 tall, 5 radius. */
+  progressHeight: 18,
+  progressRadius: 5,
 } as const;

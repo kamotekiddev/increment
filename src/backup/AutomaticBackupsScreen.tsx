@@ -3,7 +3,7 @@ import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
 
-import { BackTitleHeader, BottomSheet, PromptHeader, SettingsSwitch, Text } from "@/components";
+import { SubScreenHeader, BottomSheet, PromptHeader, SettingsSwitch, Text } from "@/components";
 import { useIsPro } from "@/pro";
 import { SettingsRow, SettingsSection } from "@/settings";
 import { fontFamily, fontSize, lineHeight, noteRow, opacity, radius, size as sizes, spacing, useColors } from "@/theme";
@@ -137,7 +137,7 @@ export function AutomaticBackupsScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <BackTitleHeader title="Automatic backups" onBack={() => router.back()} />
+      <SubScreenHeader title="Automatic backups" onBack={() => router.back()} />
       <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.xl - 4, paddingBottom: spacing.xxl * 2, gap: spacing.xl - 4 }}>
         <SettingsSection
           note={

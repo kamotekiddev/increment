@@ -2,6 +2,7 @@ import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { View } from "react-native";
 
+import { SubScreenHeader } from "@/components";
 import { db } from "@/db/client";
 import { defaultRule, type OverloadRule } from "@/engine";
 import { createdPick, newExerciseParams } from "@/library/createFlow";
@@ -9,7 +10,7 @@ import { exerciseMeta } from "@/library/exerciseMeta";
 import { useExercises, type LibraryExercise } from "@/library/exerciseQueries";
 import { ExercisePicker } from "@/routines/ExercisePicker";
 import { ExerciseSetupSheet } from "@/routines/ExerciseSetupSheet";
-import { PageTitle, PinnedAction, TopBar, TopIcon } from "@/routines/RoutineChrome";
+import { PinnedAction } from "@/routines/RoutineChrome";
 import { addToDraft, removeExerciseFromDraft } from "@/routines/routineDraft";
 import { useRoutineDraft } from "@/routines/routineDraftStore";
 import { newExerciseSetup, type ExerciseSetup } from "@/routines/routineSetup";
@@ -65,10 +66,7 @@ export default function AddExercisesScreen() {
     <>
       <Stack.Screen options={{ headerShown: false }} />
       <View style={{ flex: 1, backgroundColor: colors.bg }}>
-        <TopBar left={<TopIcon icon="chevron-back" label="Back" onPress={() => router.back()} />} />
-        <View style={{ marginHorizontal: 0 }}>
-          <PageTitle>Add exercises</PageTitle>
-        </View>
+        <SubScreenHeader title="Add exercises" onBack={() => router.back()} />
         <View style={{ flex: 1 }}>
           <ExercisePicker
             exercises={exercises}

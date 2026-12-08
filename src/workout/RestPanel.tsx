@@ -30,7 +30,7 @@ function AdjustButton({ label, text, onPress, wide }: { label: string; text: str
         opacity: pressed ? opacity.pressed : 1,
       })}
     >
-      <Text variant="label" style={{ fontSize: wide ? fontSize.body : fontSize.small }}>
+      <Text numeric variant="label" style={{ fontSize: wide ? fontSize.body : fontSize.small }}>
         {text}
       </Text>
     </Pressable>
@@ -97,11 +97,11 @@ function RestRing({ text, fraction, endsAt, totalMs, full }: { text: string; fra
           <Text tone="muted" style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.small, lineHeight: 18 }}>
             Rest
           </Text>
-          <Text style={{ fontFamily: fontFamily.bold, fontSize: train.restTime, lineHeight: train.restTimeLine, letterSpacing: -3.2 }}>{text}</Text>
+          <Text numeric style={{ fontFamily: fontFamily.bold, fontSize: train.restTime, lineHeight: train.restTimeLine, letterSpacing: -3.2 }}>{text}</Text>
         </>
       ) : (
         <>
-          <Text style={{ fontFamily: fontFamily.semibold, fontSize: restPanel.time, lineHeight: restPanel.timeLine, letterSpacing: -0.7 }}>{text}</Text>
+          <Text numeric style={{ fontFamily: fontFamily.semibold, fontSize: restPanel.time, lineHeight: restPanel.timeLine, letterSpacing: -0.7 }}>{text}</Text>
           <Text tone="muted" style={{ fontFamily: fontFamily.medium, fontSize: restPanel.label, lineHeight: restPanel.label + 3 }}>
             rest
           </Text>
@@ -132,11 +132,14 @@ interface RestProps {
 export function RestPanel({
   nextUp,
   onLayout,
+  docked = false,
   ...rest
 }: RestProps & {
   nextUp: string | null;
   /** Reports the panel's height so the list can scroll clear of it. */
-  onLayout: (e: LayoutChangeEvent) => void;
+  onLayout?: (e: LayoutChangeEvent) => void;
+  /** Sits in the layout above a bottom bar instead of floating over the screen's bottom edge. */
+  docked?: boolean;
 }) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -144,16 +147,13 @@ export function RestPanel({
     <View
       onLayout={onLayout}
       style={{
-        position: "absolute",
-        left: 0,
-        right: 0,
-        bottom: 0,
+        ...(docked ? null : { position: "absolute" as const, left: 0, right: 0, bottom: 0 }),
         flexDirection: "row",
         alignItems: "center",
         gap: spacing.lg + 2,
         paddingTop: spacing.xl - spacing.xs,
         paddingHorizontal: spacing.xl - spacing.xs,
-        paddingBottom: Math.max(insets.bottom, spacing.xl - spacing.xs),
+        paddingBottom: docked ? spacing.lg : Math.max(insets.bottom, spacing.xl - spacing.xs),
         borderTopLeftRadius: restPanel.corner,
         borderTopRightRadius: restPanel.corner,
         backgroundColor: colors.card,
@@ -226,7 +226,7 @@ export function RestScreenBody({ nextUp, onShowSets, ...rest }: RestProps & { ne
             <Text numberOfLines={1} style={{ flex: 1, fontFamily: fontFamily.semibold, fontSize: fontSize.action }}>
               {nextUp.name}
             </Text>
-            <Text style={{ fontFamily: fontFamily.bold, fontSize: fontSize.action, letterSpacing: -0.4 }}>{nextUp.value}</Text>
+            <Text numeric style={{ fontFamily: fontFamily.bold, fontSize: fontSize.action, letterSpacing: -0.4 }}>{nextUp.value}</Text>
           </View>
         </View>
       ) : null}

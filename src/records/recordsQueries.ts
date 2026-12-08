@@ -209,6 +209,41 @@ export function workoutRecordTags(workoutId: number): WorkoutRecordTags {
 }
 
 /**
+ * How many new Records each finished Workout set, by Workout id (Workouts that set none are left out). One query for
+ * every exercise, then the same per-exercise derivation as `workoutRecordTags`, so History's rows need no query per
+ * Workout.
+ */
+export function recordCountsByWorkout(): Map<number, number> {
+  const rows = db
+    .select({ ...COUNTED_ROW_COLUMNS, exerciseId: sets.exerciseId, loadType: exercises.loadType })
+    .from(sets)
+    .innerJoin(workoutExercises, eq(workoutExercises.id, sets.workoutExerciseId))
+    .innerJoin(workouts, eq(workouts.id, workoutExercises.workoutId))
+    .innerJoin(exercises, eq(exercises.id, sets.exerciseId))
+    .where(and(eq(sets.done, true), eq(sets.isWarmup, false), eq(workouts.inProgress, false)))
+    .orderBy(...COUNTED_ROW_ORDER)
+    .all();
+  const byExercise = new Map<number, { loadType: "weighted" | "bodyweight"; rows: CountedRow[] }>();
+  for (const row of rows) {
+    const entry = byExercise.get(row.exerciseId) ?? {
+      loadType: row.loadType === "bodyweight" ? ("bodyweight" as const) : ("weighted" as const),
+      rows: [],
+    };
+    entry.rows.push(row);
+    byExercise.set(row.exerciseId, entry);
+  }
+  const counts = new Map<number, number>();
+  for (const { loadType, rows: own } of byExercise.values()) {
+    const sessions = sessionsFromRows(own, loadType);
+    for (const session of sessions) {
+      const found = newRecordsIn(sessions, session.workoutId, loadType);
+      if (found) counts.set(session.workoutId, (counts.get(session.workoutId) ?? 0) + found.tags.length);
+    }
+  }
+  return counts;
+}
+
+/**
  * The Records `workoutId` set among an exercise's `sessions` (earliest first), with the Workout exercise id they
  * belong to; null when the Workout has no counted set of it, is its first, or set none. Pure.
  */

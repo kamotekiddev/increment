@@ -12,8 +12,8 @@ import type { Unit } from "@/units";
 import { chartGeometry, nearestPointIndex } from "./chartGeometry";
 import { thousands } from "./progressQueries";
 
-const WIDTH = 318;
-const HEIGHT = 110;
+const WIDTH = 310;
+const HEIGHT = 120;
 
 const WEIGHTED_TOGGLE: { metric: ChartMetric; label: string }[] = [
   { metric: "weight", label: "Weight" },

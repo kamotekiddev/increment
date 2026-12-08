@@ -36,7 +36,7 @@ function Stat({ value, unit, label, spokenUnit, stacked, divided }: { value: str
         ...(divided && !stacked ? { borderLeftWidth: 1, borderLeftColor: colors.line, paddingLeft: 14 } : null),
       }}
     >
-      <Text style={{ fontFamily: fontFamily.bold, fontSize: train.stat, lineHeight: train.statLine, letterSpacing: -1.1 }}>
+      <Text numeric style={{ fontFamily: fontFamily.bold, fontSize: train.stat, lineHeight: train.statLine, letterSpacing: -1.1 }}>
         {value}
         {unit ? (
           <Text tone="muted" style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.small, letterSpacing: 0 }}>
@@ -115,7 +115,7 @@ function ExerciseRow({ card, records, first }: { card: SummaryCard; records: Rec
     >
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.lead, lineHeight: 21 }}>{card.name}</Text>
-        <Text tone={card.outcome === "clean" ? "accent" : "muted"} style={{ fontSize: fontSize.small, lineHeight: 18 }}>
+        <Text numeric tone={card.outcome === "clean" ? "accent" : "muted"} style={{ fontSize: fontSize.small, lineHeight: 18 }}>
           {summarySubline(outcomeLabel[card.outcome], card.line)}
         </Text>
         {records.length > 0 ? (

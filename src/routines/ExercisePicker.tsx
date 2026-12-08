@@ -2,9 +2,10 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useMemo, useState } from "react";
 import { Pressable, SectionList, TextInput, View } from "react-native";
 
-import { Text } from "@/components";
+import { ProTag, Text } from "@/components";
 import type { LibraryExercise } from "@/library/exerciseQueries";
 import { capitalise } from "@/library/muscleGroups";
+import { useSaveButtonKind } from "@/library/useSaveButtonKind";
 import { fontFamily, fontSize, lineHeight, minTouch, opacity, radius, routinePage, spacing, useColors } from "@/theme";
 
 import { pickerSections } from "./pickerGroups";
@@ -24,6 +25,7 @@ export interface ExercisePickerProps {
 /** The routine picker: a search box, then the exercises in a white card per muscle group, each with a plus or "Added". */
 export function ExercisePicker({ exercises, addedIds, onAdd, onRemove, onCreate, bottomInset }: ExercisePickerProps) {
   const colors = useColors();
+  const showProTag = useSaveButtonKind() === "unlock";
   const [search, setSearch] = useState("");
   const sections = useMemo(() => pickerSections(exercises, search).map((s) => ({ title: s.title, data: s.items })), [exercises, search]);
   const searchBox = (
@@ -76,18 +78,14 @@ export function ExercisePicker({ exercises, addedIds, onAdd, onRemove, onCreate,
       ListFooterComponent={
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Create your own exercise, Pro"
+          accessibilityLabel={showProTag ? "Create your own exercise, a Pro feature" : "Create your own exercise"}
           onPress={() => onCreate(search)}
           style={{ alignSelf: "flex-start", minHeight: minTouch, flexDirection: "row", alignItems: "center", gap: spacing.snug, paddingHorizontal: 2, marginTop: spacing.sm }}
         >
           <Text tone="accent" style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.label }}>
             + Create your own
           </Text>
-          <View style={{ paddingHorizontal: 7, paddingVertical: 2, borderRadius: radius.pill, backgroundColor: colors.accentTint }}>
-            <Text tone="accent" style={{ fontSize: routinePage.tagText, lineHeight: routinePage.tagLine }}>
-              Pro
-            </Text>
-          </View>
+          {showProTag ? <ProTag /> : null}
         </Pressable>
       }
       renderSectionHeader={({ section }) => (

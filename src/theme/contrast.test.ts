@@ -25,7 +25,7 @@ const TEXT_PAIRS: Record<string, Token[]> = {
   inkMuted: ["bg", "card", "sunk", "accentTint"],
   accent: ["bg", "card", "sunk", "accentTint"],
   danger: ["bg", "card", "sunk", "dangerTint"],
-  onAccent: ["accent"],
+  onAccent: ["accent", "danger"],
 };
 
 /** Icons and glyphs (no words) and the large text: a 3:1 floor. */

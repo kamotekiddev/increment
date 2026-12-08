@@ -1,20 +1,18 @@
 import { router } from "expo-router";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Text } from "@/components";
+import { HeaderPillButton, Text } from "@/components";
 import { newExerciseParams } from "@/library/createFlow";
 import { ExerciseBrowser } from "@/library/ExerciseBrowser";
-import { useSaveButtonKind } from "@/library/useSaveButtonKind";
 import { useExercises, useRoutineCounts } from "@/library/exerciseQueries";
-import { fontFamily, fontSize, libraryPage, opacity, radius, routinePage, spacing, useColors } from "@/theme";
+import { fontFamily, routinePage, spacing, useColors } from "@/theme";
 
 export default function LibraryScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const exercises = useExercises();
   const routineCounts = useRoutineCounts();
-  const showProTag = useSaveButtonKind() === "unlock";
 
   const topBar = (
     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
@@ -24,34 +22,7 @@ export default function LibraryScreen() {
       >
         Library
       </Text>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={showProTag ? "Create custom exercise, Pro" : "Create custom exercise"}
-        onPress={() => router.push("/exercise/new")}
-        hitSlop={spacing.sm}
-        style={({ pressed }) => ({
-          height: libraryPage.createHeight,
-          flexDirection: "row",
-          alignItems: "center",
-          gap: spacing.snug,
-          paddingLeft: spacing.md,
-          paddingRight: 10,
-          borderRadius: radius.sm,
-          backgroundColor: colors.accent,
-          opacity: pressed ? opacity.pressed : 1,
-        })}
-      >
-        <Text tone="onAccent" style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.small }}>
-          Create
-        </Text>
-        {showProTag ? (
-          <View style={{ paddingHorizontal: spacing.snug, paddingVertical: 2, borderRadius: radius.pill, backgroundColor: colors.accentTint }}>
-            <Text tone="accent" style={{ fontSize: libraryPage.createTag, lineHeight: libraryPage.createTagLine }}>
-              Pro
-            </Text>
-          </View>
-        ) : null}
-      </Pressable>
+      <HeaderPillButton label="Create" accessibilityLabel="Create exercise" pro onPress={() => router.push("/exercise/new")} />
     </View>
   );
 

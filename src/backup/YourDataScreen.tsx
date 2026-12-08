@@ -3,7 +3,7 @@ import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Alert, ScrollView, View } from "react-native";
 
-import { BackTitleHeader, Button, Card, Text } from "@/components";
+import { SubScreenHeader, Button, Card, Text } from "@/components";
 import { exportRow } from "@/export/exportPro";
 import { useIsPro } from "@/pro";
 import { SettingsRow, SettingsSection, useUnit } from "@/settings";
@@ -66,7 +66,7 @@ export function YourDataScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <BackTitleHeader title="Your data" onBack={() => router.back()} />
+      <SubScreenHeader title="Your data" onBack={() => router.back()} />
       <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.xl - 4, paddingBottom: spacing.xxl * 2, gap: spacing.xl - 4 }}>
         <View>
           <Card style={{ borderRadius: radius.panel }}>

@@ -1,4 +1,4 @@
-import { dateLine, deckPositionLabel, exerciseCountText, heroCardLabel, previewHeaderLabel, previewRowLabel, previewTitle, restBannerText, screenTitle, stripLabel, weekBarLabel, weekBarSegments } from "./todayText";
+import { deckDots, deckDotsLabel, restCardParts, restCardText, dateLine, deckPositionLabel, exerciseCountText, heroCardLabel, previewHeaderLabel, previewRowLabel, previewTitle, screenTitle, stripLabel, weekBarLabel, weekBarSegments } from "./todayText";
 import type { StripDay } from "./todayState";
 
 const day = (over: Partial<StripDay>): StripDay => ({
@@ -32,31 +32,41 @@ describe("screenTitle", () => {
   });
 });
 
-describe("restBannerText", () => {
-  it("shows progress when done is within the plan", () => {
-    expect(restBannerText(3, 1)).toBe("1 of 3 workouts done this week. Muscles grow while you rest.");
-    expect(restBannerText(3, 3)).toBe("3 of 3 workouts done this week. Muscles grow while you rest.");
+describe("restCardText", () => {
+  it("is the progress readout", () => {
+    expect(restCardText(3, 3)).toBe("3 of 3 workouts done this week");
+    expect(restCardText(3, 0)).toBe("0 of 3 workouts done this week");
+    expect(restCardText(1, 1)).toBe("1 of 1 workout done this week");
   });
-
   it("drops the plan when more was done than planned", () => {
-    expect(restBannerText(2, 3)).toBe("3 workouts done this week.");
-    expect(restBannerText(0, 2)).toBe("2 workouts done this week.");
-    expect(restBannerText(0, 1)).toBe("1 workout done this week.");
-  });
-
-  it("only encourages rest when nothing is done", () => {
-    expect(restBannerText(3, 0)).toBe("Muscles grow while you rest.");
-    expect(restBannerText(0, 0)).toBe("Muscles grow while you rest.");
+    expect(restCardText(2, 3)).toBe("3 workouts done this week");
+    expect(restCardText(0, 1)).toBe("1 workout done this week");
   });
 });
 
 describe("stripLabel", () => {
-  it("names the day, number and state", () => {
-    expect(stripLabel(day({ planned: true }))).toBe("Mon 9, planned");
-    expect(stripLabel(day({ label: "Tue", dayNumber: 10, done: true }))).toBe("Tue 10, workout done");
-    expect(stripLabel(day({ label: "Wed", dayNumber: 11 }))).toBe("Wed 11");
-    expect(stripLabel(day({ isToday: true, planned: true }))).toBe("Mon 9, today, planned");
+  const thu = new Date(2026, 10, 12).getTime();
+  it("names the full weekday, number and state", () => {
+    expect(stripLabel(day({ label: "Thu", date: thu, dayNumber: 12, isToday: true, planned: true }))).toBe("Thursday 12, today, workout planned");
+    expect(stripLabel(day({ label: "Thu", date: thu, dayNumber: 12, done: true }))).toBe("Thursday 12, workout done");
+    expect(stripLabel(day({ label: "Thu", date: thu, dayNumber: 12 }))).toBe("Thursday 12");
+    expect(stripLabel(day({ label: "Thu", date: thu, dayNumber: 12, isToday: true }))).toBe("Thursday 12, today");
+    expect(stripLabel(day({ label: "Thu", date: thu, dayNumber: 12, isToday: true, planned: true, done: true }))).toBe("Thursday 12, today, workout done");
   });
+});
+
+describe("deckDots", () => {
+  it("is hidden for one routine or none", () => {
+    expect(deckDots(1, 0)).toEqual([]);
+    expect(deckDots(0, 0)).toEqual([]);
+  });
+  it("marks the current dot", () => {
+    expect(deckDots(3, 1)).toEqual([{ current: false }, { current: true }, { current: false }]);
+  });
+  it("clamps the index", () => {
+    expect(deckDots(2, 5)).toEqual([{ current: false }, { current: true }]);
+  });
+  it("is read as a phrase", () => expect(deckDotsLabel(2, 3)).toBe("Routine 2 of 3 today, swipe for the next"));
 });
 
 describe("deck preview header", () => {
@@ -92,5 +102,15 @@ describe("weekBarSegments", () => {
   it("is read as a phrase", () => {
     expect(weekBarLabel(3, 3)).toBe("3 of 3 workouts done");
     expect(weekBarLabel(1, 0)).toBe("0 of 1 workout done");
+  });
+});
+
+describe("restCardParts", () => {
+  it("splits the count from the words, joining back to restCardText", () => {
+    for (const [planned, done] of [[3, 3], [3, 0], [1, 1], [2, 3], [0, 1]] as const) {
+      const { strong, rest } = restCardParts(planned, done);
+      expect(`${strong} ${rest}`).toBe(restCardText(planned, done));
+    }
+    expect(restCardParts(3, 2).strong).toBe("2 of 3");
   });
 });

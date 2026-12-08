@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { useState, type ReactNode } from "react";
 import { Alert, Platform, ScrollView, View } from "react-native";
 
-import { BackTitleHeader, BottomBar, Button, Text } from "@/components";
+import { SubScreenHeader, BottomBar, Button, Text } from "@/components";
 import { fontFamily, fontSize, lineHeight, spacing, useColors } from "@/theme";
 
 import { contentFingerprint } from "./autoBackupText";
@@ -104,7 +104,7 @@ export function BackupReadyScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <BackTitleHeader title="Backup ready" subtitle="Save it somewhere you can reach from your new phone." />
+      <SubScreenHeader title="Backup ready" subtitle="Save it somewhere you can reach from your new phone." />
       <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.xl - 4, paddingBottom: spacing.xl }}>
         <FileSummaryCard name={backup.fileName.replace(/\.increment$/, "")} detail={`.increment file · ${fileSizeText(file.bytes)}`} rows={rows} />
         <Text
@@ -117,7 +117,7 @@ export function BackupReadyScreen() {
         <View style={{ gap: 10, paddingHorizontal: 2 }}>
           {NEW_PHONE_STEPS.map((step, i) => (
             <View key={i} style={{ flexDirection: "row", gap: spacing.md }}>
-              <Text tone="accent" style={{ width: 14, fontSize: fontSize.label, lineHeight: lineHeight.label, fontFamily: fontFamily.bold }}>
+              <Text tone="muted" style={{ width: 14, fontSize: fontSize.label, lineHeight: lineHeight.label, fontFamily: fontFamily.bold }}>
                 {i + 1}
               </Text>
               <Text tone="soft" style={{ flex: 1, fontSize: fontSize.label, lineHeight: lineHeight.label }}>
