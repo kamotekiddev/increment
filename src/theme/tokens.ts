@@ -266,8 +266,8 @@ export const train = {
   tabLabel: 11,
   tabLabelLine: 14,
   /** A sheet's text link under its button. */
-  sheetLink: 46,
-  sheetButton: 50,
+  sheetLink: 48,
+  sheetButton: 52,
   sheetCorner: 16,
 } as const;
 
