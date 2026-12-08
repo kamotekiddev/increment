@@ -283,6 +283,23 @@ describe("exerciseRecords", () => {
     });
   });
 
+  it("counts a done extra set (Add set) in the Records and ignores an undone one", () => {
+    const bench = exercise("Bench");
+    // Plan of 3 at 60 x 8, then an extra 70 x 5 that is done and an extra 100 x 5 that is not.
+    save({
+      day: 0,
+      lifts: [{ exerciseId: bench, sets: [{ w: 60, r: 8 }, { w: 60, r: 8 }, { w: 60, r: 8 }, { w: 70, r: 5 }, { w: 100, r: 5, done: false }] }],
+    });
+    expect(exerciseRecords(bench, "kg")).toEqual({
+      loadType: "weighted",
+      heaviestSet: { text: "70 × 5", date: "2026-11-01" },
+      // 70 x 5 = 81.67; 60 x 8 = 76. Best 81.67, shown as 82.
+      estimatedOneRepMax: { value: 82, date: "2026-11-01" },
+      // 1440 + 350 = 1790 with the extra set; the undone 500 does not count.
+      mostVolume: { value: 1790, date: "2026-11-01" },
+    });
+  });
+
   it("shows the Heaviest set as History does, and the 1-rep max and volume in the asked unit as whole numbers", () => {
     const bench = exercise("Bench");
     save({ day: 0, lifts: [{ exerciseId: bench, sets: [{ w: 135, r: 5, unit: "lb" }] }] });
