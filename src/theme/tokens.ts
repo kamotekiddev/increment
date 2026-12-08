@@ -131,8 +131,8 @@ export const noteRow = {
   rowGap: 10,
 } as const;
 
-/** The Routines tab's 2-column tile grid: gap between tiles, tile padding and least height, and the name's size and line. */
-export const routineTile = { gap: 10, padding: 16, minHeight: 150, nameSize: 19, nameLine: 24, dot: 7 } as const;
+/** The Routines tab's single-column list: a row's least height and side padding, and the in-progress dot. */
+export const routineRow = { minHeight: 72, paddingX: 16, dot: 7 } as const;
 
 /** The redrawn routine screens (View, Edit, New, Add exercises, Reorder): side margin, top bar, title and grouped card, in points. */
 export const routinePage = {
@@ -181,8 +181,9 @@ export const progressPage = {
   /** All records: one record line, and a muscle chip. */
   allRow: 52,
   /** A History row, its date column, and the Past workout set chip (three to a row). */
-  historyRow: 60,
-  historyDate: 84,
+  historyRow: 64,
+  /** The History date tile (weekday over day number). */
+  historyTile: 44,
   setChipHeight: 32,
   setChipWidth: "31.5%",
   /** The History empty state: least height and the space kept under its centered text. */
@@ -225,7 +226,10 @@ export const train = {
   /** The live workout: title, thin progress bar, set rows and their columns. */
   title: 30,
   titleLine: 36,
-  progressBar: 3,
+  /** One segment per exercise in the live workout's progress. */
+  segment: 4,
+  /** The live workout's bottom bar: the square Previous button and the Next button. */
+  navButton: 60,
   setHeader: 36,
   setRow: 60,
   setCol: 28,
