@@ -41,6 +41,7 @@ function UnitSquare({ unit, title, plate, selected, onPress }: { unit: Unit; tit
     >
       <ChoiceIndicator
         selected={selected}
+        size={question.unitRadio}
         style={{ position: "absolute", top: question.unitRadioInset - borderWidth.outline, right: question.unitRadioInset - borderWidth.outline }}
       />
       <Text
@@ -48,7 +49,7 @@ function UnitSquare({ unit, title, plate, selected, onPress }: { unit: Unit; tit
           fontSize: question.unitGlyph,
           lineHeight: question.unitGlyphLine,
           letterSpacing: question.unitGlyphTracking,
-          fontFamily: fontFamily.semibold,
+          fontFamily: fontFamily.bold,
           color: selected ? colors.accent : colors.ink,
         }}
       >
@@ -78,8 +79,8 @@ export function UnitsScreen() {
           ))}
         </View>
       </ChoiceGroup>
-      <Text tone="muted" style={{ fontSize: fontSize.small, lineHeight: question.unitNoteLine, paddingHorizontal: question.daysLabelInset }}>
-        Gym changes? Switch anytime in Settings. Your history converts automatically.
+      <Text tone="muted" style={{ fontSize: fontSize.small, lineHeight: question.unitNoteLine, paddingTop: question.unitNotePadTop, paddingHorizontal: question.daysLabelInset }}>
+        Gym changes? Switch anytime in Settings. Sets you logged stay exactly as you typed them.
       </Text>
     </QuestionShell>
   );

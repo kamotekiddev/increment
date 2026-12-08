@@ -18,7 +18,7 @@ export interface ButtonProps extends Omit<PressableProps, "children" | "style"> 
   large?: boolean;
   /** Sets the label at 16 pt, the size of a screen's pinned buttons on the canvas (Your data, Backup ready, Restore). */
   lead?: boolean;
-  /** Stretches to the full width at 52 pt: the secondary buttons under a large one in a sheet. */
+  /** Stretches to the full width at 52 pt: the secondary buttons under a large one in a sheet. With `large` it is the pinned 52 pt button of an onboarding screen. */
   stretch?: boolean;
   /** An icon shown before the label. */
   icon?: ComponentProps<typeof Ionicons>["name"];
@@ -36,7 +36,7 @@ export function Button({ label, variant = "primary", large = false, stretch = fa
           ? colors.card
           : "transparent";
   const fullWidth = large || stretch;
-  const height = variant === "text" ? size.textButton : large ? (variant === "secondary" ? size.buttonLargeSecondary : size.buttonLarge) : stretch ? train.sheetButton : minTouch;
+  const height = variant === "text" ? size.textButton : large && stretch ? size.buttonOnboarding : large ? (variant === "secondary" ? size.buttonLargeSecondary : size.buttonLarge) : stretch ? train.sheetButton : minTouch;
   return (
     <Pressable
       accessibilityRole="button"

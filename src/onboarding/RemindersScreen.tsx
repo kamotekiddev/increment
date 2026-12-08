@@ -84,7 +84,7 @@ export function RemindersScreen() {
           paddingTop: Math.max(insets.top, spacing.xl) + spacing.xl,
           paddingHorizontal: onboardingGutter,
           paddingBottom: footer.paddingBottom,
-          gap: quickStart.contentGap,
+          gap: quickStart.remindersGap,
         }}
       >
         <View style={{ gap: spacing.snug, paddingHorizontal: quickStart.headingInset }}>
@@ -116,8 +116,8 @@ export function RemindersScreen() {
         </ChoiceGroup>
       </ScrollView>
 
-      <OnboardingFooter gap={spacing.snug} onHeight={footer.onHeight}>
-        <Button label="Turn on reminders" large disabled={busy} onPress={() => void turnOn()} />
+      <OnboardingFooter gap={quickStart.footerGap} onHeight={footer.onHeight}>
+        <Button label="Turn on reminders" large stretch disabled={busy} onPress={() => void turnOn()} />
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Not now"
