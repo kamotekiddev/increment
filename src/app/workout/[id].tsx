@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AppState, Pressable, ScrollView, View } from "react-native";
 
 import { haptic } from "@/haptics";
-import { BottomBar, HeaderPillButton, Input, Text } from "@/components";
+import { AddRow, BottomBar, HeaderPillButton, Input, Text } from "@/components";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fontFamily, fontSize, minTouch, opacity, radius, spacing, train, useColors } from "@/theme";
 import { inCurrentUnit } from "@/engine";
@@ -35,6 +35,7 @@ import { canMarkDone } from "@/workout/markDone";
 import { firstOpenExercise } from "@/workout/resume";
 import { loadOffers } from "@/workout/summaryQueries";
 import {
+  addSet,
   discardWorkout,
   editSet,
   finishWorkout,
@@ -362,6 +363,14 @@ export default function LiveWorkoutScreen() {
     });
   }
 
+  function add() {
+    if (!workout || !exercise) return;
+    const rows = addSet(exercise.rows, unit, jumpKg);
+    if (rows === exercise.rows) return;
+    haptic("setToggled");
+    setWorkout({ ...workout, exercises: workout.exercises.map((e) => (e === exercise ? { ...e, rows } : e)) });
+  }
+
   function toggle(index: number) {
     if (!workout || !exercise) return;
     const row = exercise.rows[index];
@@ -619,6 +628,9 @@ export default function LiveWorkoutScreen() {
                   </View>
                 );
               })}
+            </View>
+            <View style={{ alignSelf: "flex-start", marginTop: spacing.xs }}>
+              <AddRow label="Add set" onPress={add} />
             </View>
           </ScrollView>
         ) : workout === null ? (
