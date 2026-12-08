@@ -57,7 +57,7 @@ function LiveBottomBar({ nav, onPrevious, onNext }: { nav: LiveNav; onPrevious: 
       <View style={{ flexDirection: "row", gap: spacing.sm }}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Previous exercise"
+          accessibilityLabel={nav.previousLabel}
           accessibilityState={{ disabled: nav.previousDisabled }}
           disabled={nav.previousDisabled}
           onPress={onPrevious}

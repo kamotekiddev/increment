@@ -20,6 +20,8 @@ export interface LiveNav {
   /** One flag per exercise: filled up to and including the current one. */
   segments: boolean[];
   previousDisabled: boolean;
+  /** Spoken label of the Previous button: "Previous exercise: {name}", or plain "Previous exercise" on the first one. */
+  previousLabel: string;
   /** The header Finish pill shows before the last exercise; the last one has Finish workout in the bar. */
   showFinishPill: boolean;
   next: NextControl;
@@ -35,6 +37,7 @@ export function liveNav({ exercises, current }: { exercises: NavExercise[]; curr
     setsText: `${doneHere} of ${here?.rows.length ?? 0} sets`,
     segments: exercises.map((_, i) => i <= current),
     previousDisabled: current <= 0,
+    previousLabel: current > 0 && exercises[current - 1] ? `Previous exercise: ${exercises[current - 1].name}` : "Previous exercise",
     showFinishPill: current < total - 1,
   };
   if (current >= total - 1) {
