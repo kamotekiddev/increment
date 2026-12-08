@@ -27,9 +27,9 @@ export function BottomBar({ children, warning }: { children: ReactNode; warning?
       }}
     >
       {warning ? (
-        <View style={{ flexDirection: "row", gap: spacing.sm, alignItems: "flex-start", marginBottom: spacing.xs }}>
+        <View style={{ flexDirection: "row", gap: spacing.sm + 2, alignItems: "flex-start", marginBottom: spacing.snug }}>
           <Ionicons name="alert-circle" size={size.icon} color={colors.danger} />
-          <Text tone="muted" style={{ flex: 1, fontSize: fontSize.small, lineHeight: lineHeight.small }}>
+          <Text tone="soft" style={{ flex: 1, fontSize: fontSize.small, lineHeight: lineHeight.small }}>
             {warning}
           </Text>
         </View>

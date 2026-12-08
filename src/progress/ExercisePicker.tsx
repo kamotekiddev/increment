@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 
-import { ChipRow } from "@/components";
+import { CHIP_SLOP, ChipRow } from "@/components";
 import { haptic } from "@/haptics";
 import { useUnit } from "@/settings/useUnit";
 import { minTouch, opacity, radius, routinePage, size, spacing, useColors } from "@/theme";
@@ -61,7 +61,7 @@ export function ExercisePicker({ exerciseId, name, exercises }: { exerciseId: nu
 
   return (
     <>
-      <View style={{ marginHorizontal: -routinePage.side, marginTop: 14, marginBottom: spacing.md }}>
+      <View style={{ marginHorizontal: -routinePage.side, marginTop: spacing.md + 2 - CHIP_SLOP, marginBottom: spacing.md - CHIP_SLOP }}>
         <ChipRow
           label="Exercise"
           inset={routinePage.side}

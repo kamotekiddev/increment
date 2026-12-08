@@ -7,14 +7,16 @@ import {
   notificationsOffNote,
   requestForReminders,
 } from "@/notifications";
-import { refreshReminders, remindersDaysNote, remindersNote } from "@/reminders";
+import { router } from "expo-router";
+
+import { NO_DAYS_LINK, NO_DAYS_TEXT, refreshReminders, remindersDaysNote, remindersNote } from "@/reminders";
 import { useLockedRoutineIds } from "@/routines/lockedRoutines";
 import { useRoutines } from "@/routines/routineQueries";
 import { fontFamily, fontSize, lineHeight, minTouch, opacity, spacing, useColors } from "@/theme";
 
 import { formatReminderTime } from "./reminderTime";
 import { ReminderTimeSheet } from "./ReminderTimeSheet";
-import { SettingsRow, SettingsSection } from "./SettingsSection";
+import { SettingsRow, SettingsSection, settingsNote } from "./SettingsSection";
 import { useReminderTime, useRemindersOn } from "./useReminderSettings";
 
 const NO_LOCKED: ReadonlySet<number> = new Set();
@@ -79,7 +81,7 @@ export function ReminderCard() {
 
   const days = remindersDaysNote(routines ?? [], lockedIds ?? NO_LOCKED);
 
-  const mutedNote = { marginHorizontal: spacing.snug, fontSize: fontSize.small, lineHeight: lineHeight.small } as const;
+  const mutedNote = { marginHorizontal: 2, fontSize: fontSize.caption, lineHeight: lineHeight.detail } as const;
   const note = offNote ? (
     <View style={{ marginTop: spacing.sm }}>
       <Text variant="caption" tone="muted" style={mutedNote}>
@@ -94,6 +96,13 @@ export function ReminderCard() {
         <Text style={[mutedNote, { fontFamily: fontFamily.semibold, color: colors.accent }]}>Turn on in phone settings</Text>
       </Pressable>
     </View>
+  ) : days === null ? (
+    <Text variant="caption" tone="muted" style={settingsNote}>
+      {`${NO_DAYS_TEXT} `}
+      <Text accessibilityRole="link" onPress={() => router.navigate("/routines")} style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.caption, color: colors.accent }}>
+        {NO_DAYS_LINK}
+      </Text>
+    </Text>
   ) : (
     remindersNote(days)
   );

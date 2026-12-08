@@ -1,7 +1,7 @@
 import { View } from "react-native";
 
 import { Text } from "@/components";
-import { fontFamily, fontSize } from "@/theme";
+import { fontFamily, fontSize, lineHeight } from "@/theme";
 
 import type { RecordRow } from "@/records/recordRowText";
 import { RecordListRow } from "@/records/RecordListRow";
@@ -15,7 +15,7 @@ export function FirstRecordCard({ exerciseName, bodyweight }: { exerciseName: st
     : "your heaviest set, estimated 1-rep max and most volume";
   return (
     <View style={{ gap: 6, marginTop: 6, paddingHorizontal: 2 }}>
-      <Text accessibilityRole="header" style={{ fontFamily: fontFamily.bold, fontSize: fontSize.titleLg, lineHeight: 28, letterSpacing: -0.4 }}>
+      <Text accessibilityRole="header" style={{ fontFamily: fontFamily.bold, fontSize: fontSize.titleLg, lineHeight: lineHeight.heading, letterSpacing: -0.4 }}>
         Your first record is one workout away
       </Text>
       <Text tone="muted" style={{ fontSize: fontSize.label, lineHeight: 21 }}>

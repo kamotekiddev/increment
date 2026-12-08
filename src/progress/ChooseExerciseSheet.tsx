@@ -69,7 +69,7 @@ export function ChooseExerciseSheet({ visible, exercises, currentId, onSelect, o
       accessibilityState={{ selected: e.exerciseId === currentId }}
       accessibilityLabel={`${e.name}, ${rowDetail(e)}`}
       onPress={() => pick(e.exerciseId)}
-      style={({ pressed }) => ({ minHeight: hideDetail ? 52 : 58, flexDirection: "row", alignItems: "center", gap: spacing.md, paddingVertical: spacing.sm, borderTopWidth: index === 0 ? 0 : 1, borderTopColor: colors.line, opacity: pressed ? opacity.pressed : 1 })}
+      style={({ pressed }) => ({ minHeight: hideDetail ? 52 : 58, flexDirection: "row", alignItems: "center", gap: spacing.sm + 2, paddingVertical: spacing.sm, borderTopWidth: index === 0 ? 0 : 1, borderTopColor: colors.line, opacity: pressed ? opacity.pressed : 1 })}
     >
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text numberOfLines={1} style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.body, lineHeight: lineHeight.label }}>
@@ -118,11 +118,11 @@ export function ChooseExerciseSheet({ visible, exercises, currentId, onSelect, o
             overflow: "hidden",
           }}
         >
-          <View style={{ alignItems: "center", paddingTop: spacing.sm }}>
+          <View style={{ alignItems: "center", paddingTop: spacing.sm + 2 }}>
             <View style={{ width: chooseSheet.grabberWidth, height: chooseSheet.grabberHeight, borderRadius: radius.pill, backgroundColor: colors.lineStrong }} />
           </View>
-          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingLeft: routinePage.side, paddingRight: spacing.md, paddingTop: spacing.sm }}>
-            <Text accessibilityRole="header" style={{ fontFamily: fontFamily.bold, fontSize: fontSize.titleLg, lineHeight: lineHeight.sheetTitle, letterSpacing: -0.4 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingLeft: routinePage.side, paddingRight: spacing.md, paddingTop: spacing.md + 2 }}>
+            <Text accessibilityRole="header" style={{ fontFamily: fontFamily.bold, fontSize: fontSize.titleLg, lineHeight: lineHeight.heading, letterSpacing: -0.4 }}>
               Choose exercise
             </Text>
             <Pressable
@@ -138,7 +138,7 @@ export function ChooseExerciseSheet({ visible, exercises, currentId, onSelect, o
 
           <View
             style={{
-              marginTop: spacing.md,
+              marginTop: spacing.sm + 2,
               marginHorizontal: routinePage.side,
               minHeight: routinePage.searchHeight,
               flexDirection: "row",
@@ -202,14 +202,14 @@ export function ChooseExerciseSheet({ visible, exercises, currentId, onSelect, o
               </>
             ) : results.length > 0 ? (
               <>
-                <Text tone="muted" accessibilityLiveRegion="polite" style={{ marginTop: spacing.md, marginBottom: spacing.xs, fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}>
+                <Text tone="muted" accessibilityLiveRegion="polite" style={{ marginTop: spacing.md + 2, marginBottom: spacing.sm, marginHorizontal: 2, fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}>
                   {statusLine(results.length)}
                 </Text>
                 {card(results)}
               </>
             ) : (
-              <View style={{ marginTop: spacing.lg, padding: spacing.lg, gap: 6, borderRadius: radius.panel, backgroundColor: colors.card }}>
-                <Text accessibilityRole="header" style={{ fontFamily: fontFamily.bold, fontSize: fontSize.lead, lineHeight: lineHeight.body }}>
+              <View style={{ marginTop: spacing.md + 2, paddingVertical: spacing.xl - 4, paddingHorizontal: spacing.lg, gap: 6, borderRadius: radius.panel, backgroundColor: colors.card }}>
+                <Text accessibilityRole="header" style={{ fontFamily: fontFamily.bold, fontSize: fontSize.input, lineHeight: lineHeight.title, letterSpacing: -0.4 }}>
                   {noResults.title}
                 </Text>
                 <Text tone="muted" style={{ fontSize: fontSize.label, lineHeight: lineHeight.body }}>
@@ -222,12 +222,12 @@ export function ChooseExerciseSheet({ visible, exercises, currentId, onSelect, o
                     Keyboard.dismiss();
                     onCreate(newExerciseParams(query));
                   }}
-                  style={({ pressed }) => ({ marginTop: spacing.sm, minHeight: minTouch, flexDirection: "row", alignItems: "center", gap: spacing.sm, opacity: pressed ? opacity.pressed : 1 })}
+                  style={({ pressed }) => ({ alignSelf: "flex-start", marginTop: spacing.snug, minHeight: minTouch, flexDirection: "row", alignItems: "center", gap: spacing.snug, opacity: pressed ? opacity.pressed : 1 })}
                 >
-                  <Text tone="accent" style={{ flexShrink: 1, fontFamily: fontFamily.semibold, fontSize: fontSize.body }}>
+                  <Text tone="accent" style={{ flexShrink: 1, fontFamily: fontFamily.semibold, fontSize: fontSize.label }}>
                     {createLabel(query)}
                   </Text>
-                  <ProTag />
+                  <ProTag onFill />
                 </Pressable>
               </View>
             )}

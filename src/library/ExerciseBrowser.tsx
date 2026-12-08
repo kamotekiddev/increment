@@ -2,10 +2,10 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useMemo, useState, type ReactNode } from "react";
 import { Pressable, SectionList, TextInput, View } from "react-native";
 
-import { Button, ChipRow, Text } from "@/components";
+import { Button, CHIP_SLOP, ChipRow, Text } from "@/components";
 import { clearButtonVisible } from "@/components/chipRowItems";
 import { pickerSections } from "@/routines/pickerGroups";
-import { fontFamily, fontSize, libraryPage, lineHeight, opacity, radius, routinePage, spacing, useColors } from "@/theme";
+import { fontFamily, fontSize, libraryPage, lineHeight, minTouch, opacity, radius, routinePage, size, spacing, train, useColors } from "@/theme";
 
 import { createRowLabel, createRowName, emptyMessage, exerciseRowLabel, isFiltering, NO_FILTERS, resultCount, routineCountLabel, toggleChip } from "./browseState";
 import { didYouMean } from "./didYouMean";
@@ -47,7 +47,7 @@ export function ExerciseBrowser({ exercises, onSelect, routineCounts, onCreate, 
     <View>
       {topBar}
       <SearchField value={filter.search} onChange={(search) => setFilter({ ...filter, search })} />
-      <View style={{ marginHorizontal: -routinePage.side, marginTop: spacing.sm }}>
+      <View style={{ marginHorizontal: -routinePage.side, marginTop: spacing.md - CHIP_SLOP }}>
         <ChipRow
           label="Muscle group"
           inset={routinePage.side}
@@ -58,7 +58,7 @@ export function ExerciseBrowser({ exercises, onSelect, routineCounts, onCreate, 
         />
       </View>
       {isFiltering(filter) && visible.length > 0 ? (
-        <Text tone="muted" style={{ marginTop: spacing.xs, marginHorizontal: 2, fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}>
+        <Text tone="muted" style={{ marginTop: spacing.md - CHIP_SLOP, marginHorizontal: 2, fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}>
           {resultCount(visible.length)}
         </Text>
       ) : null}
@@ -68,8 +68,8 @@ export function ExerciseBrowser({ exercises, onSelect, routineCounts, onCreate, 
   const empty =
     exercises.length === 0 ? undefined : (
       <View>
-        <View style={{ marginTop: spacing.lg, padding: spacing.lg, gap: 6, borderRadius: radius.panel, backgroundColor: colors.card }}>
-          <Text accessibilityRole="header" style={{ fontFamily: fontFamily.bold, fontSize: fontSize.titleLg, lineHeight: libraryPage.emptyTitleLine, letterSpacing: -0.4 }}>
+        <View style={{ marginTop: spacing.xl - 4 - CHIP_SLOP, paddingVertical: spacing.xl - 4, paddingHorizontal: spacing.lg, gap: 6, borderRadius: radius.panel, backgroundColor: colors.card }}>
+          <Text accessibilityRole="header" style={{ fontFamily: fontFamily.bold, fontSize: fontSize.title, lineHeight: libraryPage.emptyTitleLine, letterSpacing: -0.4 }}>
             {emptyMessage(filter)}
           </Text>
           <Text tone="muted" style={{ fontSize: fontSize.label, lineHeight: lineHeight.body }}>
@@ -82,7 +82,7 @@ export function ExerciseBrowser({ exercises, onSelect, routineCounts, onCreate, 
               onPress={() => onCreate(createName)}
               style={({ pressed }) => ({
                 marginTop: spacing.md,
-                minHeight: 50,
+                minHeight: train.sheetButton,
                 flexDirection: "row",
                 alignItems: "center",
                 justifyContent: "center",
@@ -97,8 +97,8 @@ export function ExerciseBrowser({ exercises, onSelect, routineCounts, onCreate, 
                 {createRowLabel(createName)}
               </Text>
               {showProTag ? (
-                <View style={{ paddingHorizontal: 7, paddingVertical: 2, borderRadius: radius.pill, backgroundColor: colors.accentTint }}>
-                  <Text tone="accent" style={{ fontSize: routinePage.tagText, lineHeight: routinePage.tagLine }}>
+                <View style={{ paddingHorizontal: 7, paddingVertical: 2, borderRadius: radius.pill, backgroundColor: colors.onAccentTint }}>
+                  <Text tone="onAccent" style={{ fontSize: fontSize.caption, lineHeight: lineHeight.caption }}>
                     Pro
                   </Text>
                 </View>
@@ -123,7 +123,8 @@ export function ExerciseBrowser({ exercises, onSelect, routineCounts, onCreate, 
                   accessibilityRole="button"
                   accessibilityLabel={`Did you mean ${exercise.name}`}
                   onPress={() => onSelect(exercise)}
-                  style={({ pressed }) => ({ minHeight: 44, justifyContent: "center", paddingHorizontal: spacing.lg, borderRadius: radius.pill, backgroundColor: colors.card, opacity: pressed ? opacity.pressed : 1 })}
+                  hitSlop={(minTouch - size.chip) / 2}
+                  style={({ pressed }) => ({ height: size.chip, justifyContent: "center", paddingHorizontal: spacing.md + 2, borderRadius: radius.pill, backgroundColor: colors.card, opacity: pressed ? opacity.pressed : 1 })}
                 >
                   <Text style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.small }}>{exercise.name}</Text>
                 </Pressable>
@@ -216,7 +217,7 @@ function SearchField({ value, onChange }: { value: string; onChange: (text: stri
         alignItems: "center",
         gap: spacing.sm,
         paddingLeft: 14,
-        paddingRight: value.length > 0 ? 2 : 14,
+        paddingRight: value.length > 0 ? spacing.xs : 14,
         borderRadius: radius.panel,
         borderWidth: 1.5,
         borderColor: focused ? colors.accent : "transparent",

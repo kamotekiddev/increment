@@ -96,7 +96,7 @@ export function ProgressChart({
       : "Your chart starts after your second workout.";
 
   return (
-    <View style={{ gap: spacing.sm }}>
+    <View style={{ gap: spacing.sm + 2 }}>
       <View
         accessibilityRole="tablist"
         style={{ flexDirection: "row", gap: chart.toggleGap, padding: chart.togglePadding, borderRadius: progressPage.toggleRadius, backgroundColor: colors.sunk }}

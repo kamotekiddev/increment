@@ -67,7 +67,7 @@ function ChangeLine({ hero }: { hero: Hero }) {
   const color = hero.newRecord || hero.direction === "up" ? colors.accent : colors.inkMuted;
   const spoken = hero.newRecord ? `${hero.change}, new record` : hero.change;
   return (
-    <View accessible accessibilityLabel={spoken} style={{ flexDirection: "row", alignItems: "center", gap: spacing.xs }}>
+    <View accessible accessibilityLabel={spoken} style={{ flexDirection: "row", alignItems: "center", gap: spacing.snug }}>
       {arrow ? (
         <Svg width={14} height={14} viewBox="0 0 14 14" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <Path
@@ -100,7 +100,7 @@ export function ProgressHero({
 }) {
   const topSet = `${hero.topSet.text}${hero.topSet.unit ? ` ${hero.topSet.unit}` : ""}`;
   return (
-    <View style={{ gap: spacing.lg }}>
+    <View style={{ gap: liveChart ? spacing.lg + 2 : spacing.lg }}>
       <View style={{ paddingHorizontal: 2, gap: spacing.xs }}>
         <Text tone="muted" style={{ fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}>
           Top set, last workout

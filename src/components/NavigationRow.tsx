@@ -32,9 +32,10 @@ export function NavigationRow({
         flexDirection: "row",
         alignItems: "center",
         gap: spacing.md,
-        minHeight: progressPage.recordRow,
+        minHeight: progressPage.historyRow,
         paddingVertical: spacing.sm,
-        paddingHorizontal: spacing.lg,
+        paddingLeft: spacing.md + 2,
+        paddingRight: spacing.md,
         borderRadius: radius.panel,
         backgroundColor: colors.card,
         opacity: pressed ? opacity.pressed : 1,
@@ -42,15 +43,15 @@ export function NavigationRow({
     >
       {icon ? (
         <View
-          style={{ width: 36, height: 36, borderRadius: radius.sm, backgroundColor: colors.sunk, alignItems: "center", justifyContent: "center" }}
+          style={{ width: 36, height: 36, borderRadius: radius.sm, backgroundColor: colors.bg, alignItems: "center", justifyContent: "center" }}
         >
-          <Ionicons name={icon} size={size.check} color={colors.inkMuted} />
+          <Ionicons name={icon} size={size.check} color={colors.inkSoft} />
         </View>
       ) : null}
       <View style={{ flex: 1 }}>
-        <Text style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.body }}>{label}</Text>
+        <Text style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.body, lineHeight: lineHeight.label }}>{label}</Text>
         {detail ? (
-          <Text tone="muted" style={{ fontSize: fontSize.caption, lineHeight: lineHeight.small }}>
+          <Text tone="muted" style={{ fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}>
             {detail}
           </Text>
         ) : null}

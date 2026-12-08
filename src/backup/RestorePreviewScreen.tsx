@@ -91,7 +91,7 @@ export function RestorePreviewScreen() {
             accessibilityRole="button"
             onPress={close}
             style={({ pressed }) => ({
-              minHeight: size.settingsRow,
+              minHeight: size.settingsCardRow,
               justifyContent: "center",
               borderTopWidth: StyleSheet.hairlineWidth,
               borderTopColor: colors.line,
@@ -114,7 +114,7 @@ export function RestorePreviewScreen() {
           </>
         }
       >
-        <Button label="Restore this backup" variant="danger" stretch disabled={busy} onPress={onRestore} />
+        <Button label="Restore this backup" variant="danger" stretch lead disabled={busy} onPress={onRestore} />
       </BottomBar>
     </View>
   );
