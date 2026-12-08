@@ -1,7 +1,7 @@
 import type { Db } from "@/db/client";
 import { exercises, routineExercises, routines, sets, workoutExercises, workouts } from "@/db/schema";
 
-import { defaultExerciseId, exerciseProgress, pickerExercises } from "./progressQueries";
+import { chooseExercises, defaultExerciseId, exerciseProgress, pickerExercises } from "./progressQueries";
 
 // The module reads the app's `db`; point that at an in-memory database with every migration applied.
 jest.mock("@/db/client", () => ({ db: jest.requireActual("../../test-support/testDb").createTestDb() }));
@@ -322,5 +322,23 @@ describe("exerciseProgress records and New", () => {
     ]);
     const pullUp = exercise("Pull-up", "bodyweight");
     expect(exerciseProgress(pullUp, "kg")?.records).toEqual([empty("Most reps in a set"), empty("Most reps in a workout")]);
+  });
+});
+
+describe("chooseExercises", () => {
+  it("lists trained exercises with top set and date, then the rest of the Library by name", () => {
+    const bench = exercise("Barbell bench press");
+    const pullUp = exercise("Pull-up", "bodyweight", "bodyweight");
+    exercise("Zercher squat");
+    exercise("Arnold press");
+    save({ day: 1, lifts: [{ exerciseId: bench, sets: [one(60, 8), one(55, 10)] }] });
+    save({ day: 4, lifts: [{ exerciseId: pullUp, sets: [one(0, 9)] }] });
+
+    expect(chooseExercises("kg").map((e) => [e.name, e.trained])).toEqual([
+      ["Pull-up", { topSet: "9 reps", date: "Thu, 5 Nov" }],
+      ["Barbell bench press", { topSet: "60 kg × 8", date: "Mon, 2 Nov" }],
+      ["Arnold press", null],
+      ["Zercher squat", null],
+    ]);
   });
 });
