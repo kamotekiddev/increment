@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Alert, Pressable, ScrollView, StyleSheet, View } from "react-native";
 
-import { BackTitleHeader, BottomBar, Button, Text } from "@/components";
+import { SubScreenHeader, BottomBar, Button, Text } from "@/components";
 import { db } from "@/db/client";
 import { onboardingStore } from "@/onboarding";
 import { refreshReminders } from "@/reminders";
@@ -80,7 +80,7 @@ export function RestorePreviewScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <BackTitleHeader title="Restore a backup" subtitle="Check what’s inside before you restore it." onBack={close} />
+      <SubScreenHeader title="Restore a backup" subtitle="Check what’s inside before you restore it." onBack={close} />
       <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.xl - 4, paddingBottom: spacing.xl }}>
         <FileSummaryCard
           name={picked.name}

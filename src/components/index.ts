@@ -1,4 +1,3 @@
-export { BackTitleHeader } from "./BackTitleHeader";
 export { BottomBar } from "./BottomBar";
 export { BottomSheet } from "./BottomSheet";
 export { Button } from "./Button";
@@ -7,7 +6,7 @@ export { Input } from "./Input";
 export { Pill } from "./Pill";
 export { PromptHeader, PromptSheet } from "./PromptSheet";
 export { RoundButton } from "./RoundButton";
-export { ScreenHeader } from "./ScreenHeader";
-export type { ScreenHeaderProps } from "./ScreenHeader";
+export { SubScreenHeader } from "./SubScreenHeader";
+
 export { SettingsSwitch } from "./SettingsSwitch";
 export { Text } from "./Text";
