@@ -35,7 +35,7 @@ export function Text({ variant = "body", tone = "ink", style, ...rest }: TextPro
   return (
     <RNText
       {...rest}
-      style={[{ color: colors[tones[tone]], fontFamily: v.family, fontSize: v.size, letterSpacing: v.letterSpacing }, style]}
+      style={[{ color: colors[tones[tone]], fontFamily: v.family, fontSize: v.size, letterSpacing: v.letterSpacing, fontVariant: ["tabular-nums"] }, style]}
     />
   );
 }
