@@ -68,7 +68,7 @@ export function RoutineRow({ routine, onPress, locked = false, inProgress = fals
       {text.variant === "locked" ? (
         <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.xs }}>
           <Ionicons name="lock-closed-outline" size={size.lockGlyph} color={colors.inkMuted} />
-          <ProTag />
+          <ProTag onFill />
         </View>
       ) : null}
       <Ionicons name="chevron-forward" size={size.check} color={colors.iconFaint} />

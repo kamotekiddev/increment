@@ -103,7 +103,7 @@ export function SettingsRow({
           {value}
         </Text>
       ) : null}
-      {proTag ? <ProTag /> : null}
+      {proTag ? <ProTag onFill /> : null}
       {children}
       {chevron ? <Ionicons name="chevron-forward" size={size.check} color={colors.iconFaint} /> : null}
     </>

@@ -69,7 +69,7 @@ export function HeaderPillButton({
         >
           {label}
         </Text>
-        {pro ? <ProTag /> : null}
+        {pro ? <ProTag onFill /> : null}
       </View>
     </Pressable>
   );

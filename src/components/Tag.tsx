@@ -1,6 +1,6 @@
 import { View } from "react-native";
 
-import { fontFamily, radius, tag, useColors } from "@/theme";
+import { fontFamily, tag, useColors } from "@/theme";
 import { useIsPro } from "@/pro";
 import { proTagVisible } from "./proTag";
 import { Text } from "./Text";
@@ -12,8 +12,8 @@ export function Tag({ kind, label }: { kind: TagKind; label: string }) {
   const colors = useColors();
   const progress = kind !== "info";
   return (
-    <TagBox background={progress ? colors.accentTint : colors.sunk}>
-      <Text numeric tone={progress ? "accent" : "muted"} style={{ fontFamily: fontFamily.semibold, fontSize: tag.fontSize, lineHeight: tag.lineHeight }}>
+    <TagBox progress={progress} background={progress ? colors.accentTint : colors.sunk}>
+      <Text numeric tone={progress ? "accent" : "muted"} style={{ fontFamily: fontFamily.bold, fontSize: tag.fontSize, lineHeight: tag.lineHeight }}>
         {label}
       </Text>
     </TagBox>
@@ -29,24 +29,25 @@ export function ProTag({ onFill = false }: { onFill?: boolean }) {
   const isPro = useIsPro();
   if (!proTagVisible(isPro)) return null;
   return (
-    <TagBox background={onFill ? colors.card : colors.sunk} hidden>
-      <Text tone="muted" style={{ fontFamily: fontFamily.semibold, fontSize: tag.fontSize, lineHeight: tag.lineHeight }}>
+    <TagBox background={onFill ? colors.bg : colors.line} hidden>
+      <Text tone="muted" style={{ fontFamily: fontFamily.bold, fontSize: tag.fontSize, lineHeight: tag.lineHeight }}>
         Pro
       </Text>
     </TagBox>
   );
 }
 
-function TagBox({ background, hidden, children }: { background: string; hidden?: boolean; children: React.ReactNode }) {
+function TagBox({ background, hidden, progress = false, children }: { background: string; hidden?: boolean; progress?: boolean; children: React.ReactNode }) {
   return (
     <View
       accessibilityElementsHidden={hidden}
       importantForAccessibility={hidden ? "no-hide-descendants" : "auto"}
       style={{
         alignSelf: "center",
+        height: progress ? tag.progressHeight : tag.height,
+        justifyContent: "center",
         paddingHorizontal: tag.paddingX,
-        paddingVertical: tag.paddingY,
-        borderRadius: radius.pill,
+        borderRadius: progress ? tag.progressRadius : tag.radius,
         backgroundColor: background,
       }}
     >

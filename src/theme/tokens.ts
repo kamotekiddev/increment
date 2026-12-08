@@ -525,8 +525,13 @@ export const headerPill = {
 } as const;
 
 export const tag = {
-  fontSize: 10,
-  lineHeight: 12,
+  fontSize: 11,
+  lineHeight: 14,
   paddingX: 6,
-  paddingY: 2,
+  /** Pro and info tags: 20 tall, 6 radius. */
+  height: 20,
+  radius: 6,
+  /** New and record tags: 18 tall, 5 radius. */
+  progressHeight: 18,
+  progressRadius: 5,
 } as const;
