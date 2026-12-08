@@ -98,7 +98,7 @@ export const size = {
   heroIcon: 32,
   bannerCircle: 44,
   smallTile: 32,
-  chip: 40,
+  chip: 38,
   emptyIcon: 60,
   hero: 190,
   stepNumber: 26,

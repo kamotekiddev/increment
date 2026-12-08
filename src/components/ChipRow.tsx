@@ -1,7 +1,8 @@
 import { Pressable, ScrollView } from "react-native";
 
-import { Text } from "@/components";
 import { fontFamily, minTouch, radius, size, spacing, useColors } from "@/theme";
+import { ALL_KEY, chipRowItems } from "./chipRowItems";
+import { Text } from "./Text";
 
 export interface ChipRowProps<T extends string> {
   options: readonly T[];
@@ -12,15 +13,16 @@ export interface ChipRowProps<T extends string> {
   onClear?: () => void;
   /** Spoken label for the row, e.g. "Muscle". */
   label: string;
-  /** The space before the first chip and after the last (default 24). */
+  /** The space before the first chip and after the last (default 16). */
   inset?: number;
 }
 
-/** Touch padding that lifts the 40 pt chip to the 44 pt minimum target. */
+/** Touch padding that lifts the 38 dp chip to the 44 dp minimum target. */
 const CHIP_SLOP = (minTouch - size.chip) / 2;
 
-/** Sideways-scrolling single-select chips; the active chip uses the accent fill. */
-export function ChipRow<T extends string>({ options, active, onToggle, onClear, label, inset = spacing.xl }: ChipRowProps<T>) {
+/** The shared chip row: 38 dp pills in a sideways scroll (no scrollbar, 16 dp end padding); the selected chip is accent-filled and announced as selected. */
+export function ChipRow<T extends string>({ options, active, onToggle, onClear, label, inset = spacing.lg }: ChipRowProps<T>) {
+  const items = chipRowItems(options, active, onClear !== undefined);
   return (
     <ScrollView
       horizontal
@@ -29,9 +31,13 @@ export function ChipRow<T extends string>({ options, active, onToggle, onClear, 
       accessibilityLabel={label}
       contentContainerStyle={{ paddingHorizontal: inset, paddingVertical: CHIP_SLOP, gap: spacing.sm }}
     >
-      {onClear ? <Chip label="All" selected={active === null} onPress={onClear} /> : null}
-      {options.map((option) => (
-        <Chip key={option} label={option} selected={option === active} onPress={() => onToggle(option)} />
+      {items.map((item) => (
+        <Chip
+          key={item.key}
+          label={item.label}
+          selected={item.selected}
+          onPress={() => (item.key === ALL_KEY ? onClear?.() : onToggle(item.key as T))}
+        />
       ))}
     </ScrollView>
   );
