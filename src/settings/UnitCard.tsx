@@ -28,7 +28,7 @@ export function UnitCard() {
   const close = () => setPending(null);
   return (
     <>
-      <SettingsSection title="Units" note="History, records and charts convert for display. What you logged never changes.">
+      <SettingsSection title="Units" note="History, records and charts show in this unit. Sets you logged stay exactly as you typed them.">
         <SettingsRow label="Weights">
           <UnitSegmented unit={unit} onChange={ask} size="compact" track="sunk" square />
         </SettingsRow>
