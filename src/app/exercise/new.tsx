@@ -2,17 +2,19 @@ import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import { ScrollView, View } from "react-native";
 
+import { BottomBar, Button, DiscardChangesSheet, isDirty, ProTag, SubScreenHeader, Text, useDiscardGuard } from "@/components";
+
 import { db } from "@/db/client";
 import { afterSaveTarget } from "@/library/createFlow";
 import { canSubmit, newExerciseRow, type ExerciseDraft } from "@/library/customExerciseDraft";
 import { exerciseNameMessage, validateExerciseName } from "@/library/customExerciseName";
 import { exerciseNameRefs, insertCustomExercise } from "@/library/customExerciseQueries";
-import { ExerciseFormCard, FormTitle } from "@/library/ExerciseFormCard";
+import { ExerciseFormCard } from "@/library/ExerciseFormCard";
 import { StepsField } from "@/library/StepsField";
 import { useSaveButtonKind } from "@/library/useSaveButtonKind";
+import { customExercisePaywallLine } from "@/library/customExerciseGate";
 import { PAYWALL_PATH } from "@/pro/proRoutes";
-import { PinnedAction, TopBar, TopIcon } from "@/routines/RoutineChrome";
-import { routinePage, useColors } from "@/theme";
+import { routinePage, spacing, useColors } from "@/theme";
 
 /**
  * New exercise. Opens for everyone; for a free lifter the bottom button is Unlock Pro and opens the Paywall,
@@ -22,12 +24,9 @@ export default function NewExerciseScreen() {
   const colors = useColors();
   const { name: initialName, routineId } = useLocalSearchParams<{ name?: string; routineId?: string }>();
   const button = useSaveButtonKind();
-  const [draft, setDraft] = useState<ExerciseDraft>({
-    name: initialName ?? "",
-    group: null,
-    equipment: null,
-    steps: [],
-  });
+  const [start] = useState<ExerciseDraft>(() => ({ name: initialName ?? "", group: null, equipment: null, steps: [] }));
+  const [draft, setDraft] = useState<ExerciseDraft>(start);
+  const guard = useDiscardGuard(isDirty(draft, start));
   const [saving, setSaving] = useState(false);
 
   // Every library and custom name, read when the screen opens (it is a fresh screen on each visit).
@@ -52,24 +51,31 @@ export default function NewExerciseScreen() {
     <>
       <Stack.Screen options={{ headerShown: false }} />
       <View style={{ flex: 1, backgroundColor: colors.bg }}>
-        <TopBar left={<TopIcon icon="close" label="Cancel" onPress={() => router.back()} />} />
+        <SubScreenHeader title="New exercise" variant="close" onBack={guard.close} right={<ProTag />} />
         <ScrollView
-          contentContainerStyle={{ paddingHorizontal: routinePage.side, paddingBottom: routinePage.pinnedClearance }}
+          contentContainerStyle={{ paddingHorizontal: routinePage.side, paddingBottom: spacing.lg }}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
         >
-          <FormTitle title="New exercise" tag="Pro" tone="progress" />
-          <View style={{ marginTop: 18, gap: 18 }}>
+          <View style={{ marginTop: spacing.lg, gap: 18 }}>
             <ExerciseFormCard draft={draft} onChange={setDraft} nameError={nameError} autoFocus={!initialName} />
             <StepsField steps={draft.steps} onChange={(steps) => setDraft({ ...draft, steps })} />
           </View>
         </ScrollView>
-        {button === "save" ? (
-          <PinnedAction label="Save exercise" disabled={!ready || saving} onPress={save} />
-        ) : (
-          <PinnedAction label="Unlock Pro" icon="lock-closed" onPress={() => router.push(PAYWALL_PATH)} />
-        )}
+        <BottomBar>
+          {button === "save" ? (
+            <Button label="Save exercise" stretch disabled={!ready || saving} onPress={save} />
+          ) : (
+            <>
+              <Text tone="muted" style={{ textAlign: "center" }}>
+                {customExercisePaywallLine(false)}
+              </Text>
+              <Button label="Unlock Pro" icon="lock-closed" stretch onPress={() => router.push(PAYWALL_PATH)} />
+            </>
+          )}
+        </BottomBar>
       </View>
+      <DiscardChangesSheet {...guard.sheetProps} />
     </>
   );
 }

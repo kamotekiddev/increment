@@ -2,7 +2,7 @@ import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useMemo, useRef, useState } from "react";
 import { ScrollView, View } from "react-native";
 
-import { Text } from "@/components";
+import { BottomBar, Button, DiscardChangesSheet, isDirty, SubScreenHeader, Tag, Text, useDiscardGuard } from "@/components";
 import { db } from "@/db/client";
 import { canSubmit, draftFromExercise, newExerciseRow, type ExerciseDraft } from "@/library/customExerciseDraft";
 import { BODYWEIGHT_LOCKED_NOTE, lockedEquipment } from "@/library/customExerciseEquipment";
@@ -13,9 +13,10 @@ import { deleteCustomExercise, exerciseDeleteInfo, type ExerciseDeleteInfo } fro
 import { useExercise, type Exercise } from "@/library/exerciseQueries";
 import { StepsField } from "@/library/StepsField";
 import { useSaveButtonKind } from "@/library/useSaveButtonKind";
-import { ExerciseFormCard, FormTitle } from "@/library/ExerciseFormCard";
+import { ExerciseFormCard } from "@/library/ExerciseFormCard";
+import { customExercisePaywallLine } from "@/library/customExerciseGate";
 import { PAYWALL_PATH } from "@/pro/proRoutes";
-import { PinnedAction, TopBar, TopIcon } from "@/routines/RoutineChrome";
+import { TopIcon } from "@/routines/RoutineChrome";
 import { routinePage, spacing, useColors } from "@/theme";
 
 /** Edit exercise: a custom exercise's fields, filled in. Not found, or a library exercise, shows a plain message. */
@@ -28,7 +29,7 @@ export default function EditExerciseScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Stack.Screen options={{ headerShown: false }} />
-      <TopBar left={<TopIcon icon="close" label="Cancel" onPress={() => router.back()} />} />
+      <SubScreenHeader title="Edit exercise" variant="close" onBack={() => router.back()} />
       {exercise === undefined ? null : (
         <Text tone="muted" style={{ padding: spacing.xl }}>
           {exercise === null ? "Exercise not found." : "Only exercises you made can be edited."}
@@ -45,7 +46,9 @@ export default function EditExerciseScreen() {
 function EditExerciseForm({ exercise }: { exercise: Exercise }) {
   const colors = useColors();
   const button = useSaveButtonKind();
-  const [draft, setDraft] = useState<ExerciseDraft>(() => draftFromExercise(exercise));
+  const [start] = useState<ExerciseDraft>(() => draftFromExercise(exercise));
+  const [draft, setDraft] = useState<ExerciseDraft>(start);
+  const guard = useDiscardGuard(isDirty(draft, start));
   const [saving, setSaving] = useState(false);
   const deleting = useRef(false);
 
@@ -101,17 +104,23 @@ function EditExerciseForm({ exercise }: { exercise: Exercise }) {
     <>
       <Stack.Screen options={{ headerShown: false }} />
       <View style={{ flex: 1, backgroundColor: colors.bg }}>
-        <TopBar
-          left={<TopIcon icon="close" label="Cancel" onPress={() => router.back()} />}
-          right={<TopIcon icon="ellipsis-horizontal" label="Delete exercise" onPress={openDeleteSheet} />}
+        <SubScreenHeader
+          title="Edit exercise"
+          variant="close"
+          onBack={guard.close}
+          right={
+            <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
+              <Tag kind="info" label="Custom" />
+              <TopIcon icon="ellipsis-horizontal" label="Delete exercise" onPress={openDeleteSheet} />
+            </View>
+          }
         />
         <ScrollView
-          contentContainerStyle={{ paddingHorizontal: routinePage.side, paddingBottom: routinePage.pinnedClearance }}
+          contentContainerStyle={{ paddingHorizontal: routinePage.side, paddingBottom: spacing.lg }}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
         >
-          <FormTitle title="Edit exercise" tag="Custom" tone="progress" />
-          <View style={{ marginTop: 18, gap: 18 }}>
+          <View style={{ marginTop: spacing.lg, gap: 18 }}>
             <ExerciseFormCard
               draft={draft}
               onChange={setDraft}
@@ -122,12 +131,20 @@ function EditExerciseForm({ exercise }: { exercise: Exercise }) {
             <StepsField steps={draft.steps} onChange={(steps) => setDraft({ ...draft, steps })} />
           </View>
         </ScrollView>
-        {button === "save" ? (
-          <PinnedAction label="Save changes" disabled={!ready || saving} onPress={save} />
-        ) : (
-          <PinnedAction label="Unlock Pro" icon="lock-closed" onPress={() => router.push(PAYWALL_PATH)} />
-        )}
+        <BottomBar>
+          {button === "save" ? (
+            <Button label="Save changes" stretch disabled={!ready || saving} onPress={save} />
+          ) : (
+            <>
+              <Text tone="muted" style={{ textAlign: "center" }}>
+                {customExercisePaywallLine(false)}
+              </Text>
+              <Button label="Unlock Pro" icon="lock-closed" stretch onPress={() => router.push(PAYWALL_PATH)} />
+            </>
+          )}
+        </BottomBar>
       </View>
+      <DiscardChangesSheet {...guard.sheetProps} />
       <DeleteExerciseSheet
         visible={deleteInfo !== null}
         name={exercise.name}
