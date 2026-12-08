@@ -108,3 +108,60 @@ describe("toHistory: weights are kg in memory only", () => {
     expect(Math.max(...kg)).toBeCloseTo(102.058, 3);
   });
 });
+
+describe("toHistory with sets added past the plan (Add set)", () => {
+  const set = (idx: number, reps: number, over: Partial<PastExercise["sets"][number]> = {}) => ({
+    idx,
+    weight: 60,
+    weightUnit: "kg" as const,
+    reps,
+    done: true,
+    isWarmup: false,
+    ...over,
+  });
+  const target = { targetWeightKg: 60, targetReps: 10 };
+  const ask = (rows: PastExercise[], sessionsToEarn = 1) =>
+    nextTarget({
+      rule: { v: 1, step: "weight", repStep: 1, sessionsToEarn },
+      planned: { sets: 3, repMin: 8, repMax: 10 },
+      loadType: "weighted",
+      history: toHistory(rows, 3),
+      jumpKg: 2.5,
+      unit: "kg",
+    });
+  const planned3 = [set(0, 10), set(1, 10), set(2, 10)];
+
+  it("gives the same next Target with or without a below-target extra set", () => {
+    const without = ask([past({ ...target, sets: planned3 })]);
+    const withExtra = ask([past({ ...target, sets: [...planned3, set(3, 4, { weight: 40 })] })]);
+    expect(without.reason).toBe("earned");
+    expect(withExtra).toEqual(without);
+  });
+
+  it("counts a done extra set that hits the target like any other: it changes nothing", () => {
+    const without = ask([past({ ...target, sets: planned3 })]);
+    expect(ask([past({ ...target, sets: [...planned3, set(3, 10)] })])).toEqual(without);
+  });
+
+  it("does not let a done extra set cover for a planned set left undone: still not earned", () => {
+    const result = ask([past({ ...target, sets: [set(0, 10), set(2, 10), set(3, 10)] })]);
+    expect(result.reason).not.toBe("earned");
+  });
+
+  it("does not hold back a Streak: two clean sessions, one with a weak extra set, still earn at 2", () => {
+    const result = ask(
+      [
+        past({ startedAt: 2, date: "2026-11-08", ...target, sets: [...planned3, set(3, 1, { weight: 20 })] }),
+        past({ startedAt: 1, date: "2026-11-01", ...target, sets: planned3 }),
+      ],
+      2,
+    );
+    expect(result.reason).toBe("earned");
+  });
+
+  it("leaves extra sets out of the engine's history", () => {
+    const history = toHistory([past({ ...target, sets: [...planned3, set(3, 10)] })], 3);
+    expect(history[0].sets).toHaveLength(3);
+  });
+});
+

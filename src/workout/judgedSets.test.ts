@@ -27,4 +27,21 @@ describe("judgedSets", () => {
     expect(judgedSets(rows, 1)[0].weightKg).toBeCloseTo(61.23497, 5);
     expect(rows[0]).toMatchObject({ weight: 135, unit: "lb" });
   });
+
+  describe("with sets added past the plan (Add set)", () => {
+    it("never judges a set past the planned count, done or not", () => {
+      const rows = [row(60, 10, true), row(60, 10, true), row(60, 10, true), row(60, 10, true), row(60, 10, false)];
+      expect(judgedSets(rows, 3)).toHaveLength(3);
+    });
+
+    it("keeps a below-target done extra set out of judging, so it cannot make the workout a Hold or Miss", () => {
+      const rows = [row(60, 10, true), row(60, 10, true), row(60, 10, true), row(40, 3, true)];
+      expect(judgedSets(rows, 3).map((s) => s.reps)).toEqual([10, 10, 10]);
+    });
+
+    it("does not let an extra set stand in for a planned set left undone", () => {
+      const rows = [row(60, 10, true), row(60, 10, false), row(60, 10, true), row(60, 10, true)];
+      expect(judgedSets(rows, 3)).toHaveLength(2);
+    });
+  });
 });
