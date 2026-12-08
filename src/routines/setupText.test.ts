@@ -1,4 +1,4 @@
-import { exerciseEditLabel, restLabel, setupSubtitle } from "./setupText";
+import { exerciseEditLabel, restLabel, restSpoken, setupSubtitle } from "./setupText";
 
 describe("restLabel", () => {
   it("formats seconds as m:ss", () => {
@@ -24,5 +24,16 @@ describe("setupSubtitle", () => {
 describe("exerciseEditLabel", () => {
   it("adds the sets, reps and rest to Edit", () => {
     expect(exerciseEditLabel("Bench press", { sets: 4, repMin: 6, repMax: 8, restS: 150 })).toBe("Edit Bench press, 4 sets, 6 to 8 reps, 2:30 rest");
+  });
+});
+
+describe("restSpoken", () => {
+  it("speaks minutes and seconds in words", () => {
+    expect(restSpoken(90)).toBe("1 minute 30 seconds");
+    expect(restSpoken(60)).toBe("1 minute");
+    expect(restSpoken(120)).toBe("2 minutes");
+    expect(restSpoken(150)).toBe("2 minutes 30 seconds");
+    expect(restSpoken(15)).toBe("15 seconds");
+    expect(restSpoken(600)).toBe("10 minutes");
   });
 });

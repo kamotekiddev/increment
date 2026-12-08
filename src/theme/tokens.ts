@@ -98,14 +98,14 @@ export const size = {
   heroIcon: 32,
   bannerCircle: 44,
   smallTile: 32,
-  chip: 40,
+  chip: 38,
   emptyIcon: 60,
   hero: 190,
   stepNumber: 26,
   /** A Settings list row (Default rest, Show previous set). */
   settingsRow: 54,
   /** The round − / + of a Settings row (Default rest); hitSlop takes its touch target to `minTouch`. */
-  stepper: 36,
+  stepper: 40,
   /** The least width of a value between − and + (Default rest), so the row does not shift as the value changes. */
   stepperValue: 62,
   /** A radio circle at the end of a picker row (the Overload rule panel's rule types), and its selected dot. */
@@ -131,8 +131,8 @@ export const noteRow = {
   rowGap: 10,
 } as const;
 
-/** The Routines tab's 2-column tile grid: gap between tiles, tile padding and least height, and the name's size and line. */
-export const routineTile = { gap: 10, padding: 16, minHeight: 150, nameSize: 19, nameLine: 24, dot: 7 } as const;
+/** The Routines tab's single-column list: a row's least height and side padding, and the in-progress dot. */
+export const routineRow = { minHeight: 72, paddingX: 16, dot: 7 } as const;
 
 /** The redrawn routine screens (View, Edit, New, Add exercises, Reorder): side margin, top bar, title and grouped card, in points. */
 export const routinePage = {

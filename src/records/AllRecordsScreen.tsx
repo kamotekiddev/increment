@@ -2,8 +2,7 @@ import { router, useFocusEffect } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import { ScrollView, View } from "react-native";
 
-import { SubScreenHeader, Text } from "@/components";
-import { ChipRow } from "@/library/ChipRow";
+import { ChipRow, SubScreenHeader, Text } from "@/components";
 import { MUSCLE_GROUPS, type MuscleGroup } from "@/library/muscleGroups";
 import { useUnit } from "@/settings/useUnit";
 import { fontFamily, fontSize, lineHeight, radius, routinePage, spacing, useColors } from "@/theme";
