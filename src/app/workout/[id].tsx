@@ -91,7 +91,7 @@ function LiveBottomBar({ nav, onPrevious, onNext }: { nav: LiveNav; onPrevious: 
         >
           {next.kind === "finish" ? <Ionicons name="checkmark" size={24} color={ink} /> : null}
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={{ color: ink, opacity: ready ? 0.85 : 1, fontFamily: fontFamily.medium, fontSize: fontSize.caption }}>
+            <Text numeric style={{ color: ink, opacity: ready ? 0.85 : 1, fontFamily: fontFamily.medium, fontSize: fontSize.caption }}>
               {next.kind === "finish" ? next.detail : next.kicker}
             </Text>
             <Text numberOfLines={1} style={{ color: ink, fontFamily: fontFamily.semibold, fontSize: fontSize.lead }}>
@@ -101,7 +101,7 @@ function LiveBottomBar({ nav, onPrevious, onNext }: { nav: LiveNav; onPrevious: 
           {next.kind === "next" ? (
             <>
               {next.detail ? (
-                <Text numberOfLines={1} style={{ color: ink, fontFamily: fontFamily.bold, fontSize: fontSize.small }}>
+                <Text numeric numberOfLines={1} style={{ color: ink, fontFamily: fontFamily.bold, fontSize: fontSize.small }}>
                   {next.detail}
                 </Text>
               ) : null}
@@ -165,6 +165,7 @@ function NumberField({
         flex: 1,
         textAlign: "center",
         fontFamily: fontFamily.bold,
+        fontVariant: ["tabular-nums"],
         fontSize: train.setNumber,
         letterSpacing: -0.4,
         minHeight: train.setTile,
@@ -420,6 +421,7 @@ export default function LiveWorkoutScreen() {
             <HeaderIcon icon="chevron-down" label="Minimize workout" onPress={leave} />
           </View>
           <Text
+            numeric
             accessibilityRole="header"
             accessibilityLabel={workout ? workoutTimeLabel(clock) : undefined}
             style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.lead, letterSpacing: -0.2 }}
@@ -464,10 +466,10 @@ export default function LiveWorkoutScreen() {
               ))}
             </View>
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 2 }}>
-              <Text tone="muted" style={{ fontFamily: fontFamily.medium, fontSize: fontSize.small }}>
+              <Text numeric tone="muted" style={{ fontFamily: fontFamily.medium, fontSize: fontSize.small }}>
                 {nav.exerciseText}
               </Text>
-              <Text tone="muted" style={{ fontFamily: fontFamily.medium, fontSize: fontSize.small }}>
+              <Text numeric tone="muted" style={{ fontFamily: fontFamily.medium, fontSize: fontSize.small }}>
                 {nav.setsText}
               </Text>
             </View>
@@ -480,6 +482,7 @@ export default function LiveWorkoutScreen() {
             <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.snug, marginTop: spacing.snug, paddingHorizontal: 2 }}>
               {line?.same ? null : <Ionicons name="trending-up" size={14} color={colors.accent} />}
               <Text
+                numeric
                 tone={line?.same ? "ink" : exercise.target ? "accent" : "soft"}
                 style={{
                   flex: 1,
@@ -535,6 +538,7 @@ export default function LiveWorkoutScreen() {
                     }}
                   >
                     <Text
+                      numeric
                       variant="label"
                       tone={row.done ? "muted" : "ink"}
                       style={{
@@ -546,7 +550,7 @@ export default function LiveWorkoutScreen() {
                       {index + 1}
                     </Text>
                     {showPreviousSet ? (
-                      <Text variant="caption" tone="muted" numberOfLines={1} style={{ flex: 1, fontSize: fontSize.small }}>
+                      <Text numeric variant="caption" tone="muted" numberOfLines={1} style={{ flex: 1, fontSize: fontSize.small }}>
                         {lastSetText(last[index], unit, exercise.loadType, jumpKg)}
                       </Text>
                     ) : null}

@@ -33,7 +33,7 @@ export function SetupStepper({ label, valueText, onDecrease, onIncrease, canDecr
       <Text variant="caption" tone="muted" style={{ fontFamily: fontFamily.medium }}>
         {label}
       </Text>
-      <Text variant="title" style={{ fontSize: fontSize.titleLg, lineHeight: 26, letterSpacing: -0.4 }}>
+      <Text numeric variant="title" style={{ fontSize: fontSize.titleLg, lineHeight: 26, letterSpacing: -0.4 }}>
         {valueText}
       </Text>
       <View style={{ flexDirection: "row", gap: 6 }}>

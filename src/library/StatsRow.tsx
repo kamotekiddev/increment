@@ -18,7 +18,7 @@ export function StatsRow({ stats }: { stats: DetailStat[] }) {
           <Text tone="muted" style={{ fontSize: fontSize.caption }}>
             {stat.label}
           </Text>
-          <Text style={{ fontFamily: fontFamily.bold, fontSize: libraryPage.statSize, lineHeight: libraryPage.statLine, letterSpacing: -0.4 }}>
+          <Text numeric style={{ fontFamily: fontFamily.bold, fontSize: libraryPage.statSize, lineHeight: libraryPage.statLine, letterSpacing: -0.4 }}>
             {stat.value}
             {stat.unit ? (
               <Text tone="muted" style={{ fontFamily: fontFamily.medium, fontSize: fontSize.caption }}>

@@ -69,7 +69,6 @@ export function SubScreenHeader({ title, variant = "back", backTo, titleLabel, s
             fontSize: fontSize.screen,
             lineHeight: lineHeight.screenHeader,
             letterSpacing: -0.7,
-            fontVariant: ["tabular-nums"],
           }}
         >
           {title}

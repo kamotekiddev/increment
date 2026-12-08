@@ -80,7 +80,7 @@ function ChangeLine({ hero }: { hero: Hero }) {
           />
         </Svg>
       ) : null}
-      <Text style={{ color, fontFamily: fontFamily.semibold, fontSize: fontSize.label, lineHeight: lineHeight.label }}>
+      <Text numeric style={{ color, fontFamily: fontFamily.semibold, fontSize: fontSize.label, lineHeight: lineHeight.label }}>
         {hero.newRecord ? `${text} · New record` : text}
       </Text>
     </View>
@@ -106,6 +106,7 @@ export function ProgressHero({
           Top set, last workout
         </Text>
         <Text
+          numeric
           accessibilityLabel={`${topSet}, ${hero.dateLabel}`}
           style={{ fontFamily: fontFamily.bold, fontSize: progressPage.numeral, lineHeight: progressPage.numeralLine, letterSpacing: -1.8 }}
         >

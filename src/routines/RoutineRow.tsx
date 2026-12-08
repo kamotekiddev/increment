@@ -52,6 +52,7 @@ export function RoutineRow({ routine, onPress, locked = false, inProgress = fals
             </>
           ) : null}
           <Text
+            numeric
             numberOfLines={1}
             style={{
               flexShrink: 1,

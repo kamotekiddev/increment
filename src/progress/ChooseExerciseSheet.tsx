@@ -79,7 +79,7 @@ export function ChooseExerciseSheet({ visible, exercises, currentId, onSelect, o
             </Text>
           ))}
         </Text>
-        <Text tone="muted" numberOfLines={1} style={{ fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}>
+        <Text numeric tone="muted" numberOfLines={1} style={{ fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}>
           {rowDetail(e)}
         </Text>
       </View>

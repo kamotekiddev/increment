@@ -13,7 +13,7 @@ export function Tag({ kind, label }: { kind: TagKind; label: string }) {
   const progress = kind !== "info";
   return (
     <TagBox background={progress ? colors.accentTint : colors.sunk}>
-      <Text tone={progress ? "accent" : "muted"} style={{ fontFamily: fontFamily.semibold, fontSize: tag.fontSize, lineHeight: tag.lineHeight }}>
+      <Text numeric tone={progress ? "accent" : "muted"} style={{ fontFamily: fontFamily.semibold, fontSize: tag.fontSize, lineHeight: tag.lineHeight }}>
         {label}
       </Text>
     </TagBox>
