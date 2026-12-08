@@ -18,6 +18,10 @@ export const lightColors = {
   accentTint: "#E8F5EC",
   /** A divider drawn on the accent tint (the Pro column of the Paywall table). */
   accentTintLine: "#D3EBDB",
+  /** The matched text in a search result (Choose exercise); the text colour stays as it is. */
+  searchHighlight: "#DCEFE2",
+  /** The dimmed backdrop behind a custom bottom sheet. */
+  scrim: "#00000066",
   /** Second and third card of the Today deck: lighter than the accent, one step each. */
   accentLayer1: "#73AF89",
   accentLayer2: "#B9D7C4",
@@ -266,6 +270,9 @@ export const train = {
   sheetButton: 50,
   sheetCorner: 16,
 } as const;
+
+/** The Choose exercise sheet (Progress): 720 tall, 16 top corners, and a 36 gap above it once the search is focused. */
+export const chooseSheet = { height: 720, corner: 16, topGap: 36, grabberWidth: 40, grabberHeight: 5, close: 36 } as const;
 
 /** Minimum touch target, in points. */
 export const minTouch = 44;

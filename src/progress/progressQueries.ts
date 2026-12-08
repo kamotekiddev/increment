@@ -5,8 +5,10 @@ import { exercises, routineExercises, routines, sets, workoutExercises, workouts
 import { dateLabel, shortDateLabel } from "@/history/historyQueries";
 import { emptyRecordRows, recordRows, thousands, type RecordRow } from "@/records/recordRowText";
 import { exerciseRecords, isCountedSet, workoutRecordTags, type RecordName } from "@/records/recordsQueries";
-import { convert, formatNumber, loggedWeightText, weightKg, type Unit } from "@/units";
+import { convert, formatNumber, loggedWeightText, loggedWeightWithUnit, weightKg, type Unit } from "@/units";
 import { repsText } from "@/workout/repsText";
+
+import type { ChooseExercise } from "./chooseSearch";
 
 /** One exercise in the Progress picker. */
 export interface PickerExercise {
@@ -70,6 +72,34 @@ export function pickerExercises(): PickerExercise[] {
     notDone.push({ ...row, lastDoneLabel: null });
   }
   return [...done, ...notDone];
+}
+
+/** "60 kg × 8" (`≈` when logged in the other unit), or "10 reps" for a bodyweight exercise. */
+function sheetTopSet(top: TopSet, loadType: LoadType, unit: Unit): string {
+  if (loadType === "bodyweight") return repsText(top.reps);
+  return `${loggedWeightWithUnit({ value: top.weight, unit: top.unit }, unit)} × ${top.reps}`;
+}
+
+/**
+ * The Choose exercise sheet's list: the exercises with a finished workout, most recent first, each with its last top
+ * set (in the lifter's unit) and date; then every other Library exercise by name ("Not trained yet").
+ */
+export function chooseExercises(unit: Unit): ChooseExercise[] {
+  const trained = pickerExercises().filter((e) => e.lastDoneLabel !== null);
+  const library = db.select({ id: exercises.id, name: exercises.name, loadType: exercises.loadType }).from(exercises).all();
+  const byId = new Map(library.map((e) => [e.id, e]));
+  const recent: ChooseExercise[] = trained.map((e) => {
+    const loadType = byId.get(e.exerciseId)?.loadType ?? "weighted";
+    const tops = topSets(e.exerciseId, loadType);
+    const last = tops[tops.length - 1];
+    return { exerciseId: e.exerciseId, name: e.name, trained: { topSet: last ? sheetTopSet(last, loadType, unit) : "", date: e.lastDoneLabel as string } };
+  });
+  const seen = new Set(recent.map((e) => e.exerciseId));
+  const rest = library
+    .filter((e) => !seen.has(e.id))
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map((e) => ({ exerciseId: e.id, name: e.name, trained: null }));
+  return [...recent, ...rest];
 }
 
 function isLater(
