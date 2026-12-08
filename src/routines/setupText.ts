@@ -7,6 +7,14 @@ export function restLabel(seconds: number): string {
   return `${m}:${String(s).padStart(2, "0")}`;
 }
 
+/** Pure: a rest in words for a screen reader ("1 minute 30 seconds"). */
+export function restSpoken(seconds: number): string {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  const unit = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+  return [m > 0 ? unit(m, "minute") : "", s > 0 || m === 0 ? unit(s, "second") : ""].filter(Boolean).join(" ");
+}
+
 /** Pure: a Rep range as text, for example "6–8", or "8" when it is one number. */
 export function repRangeText({ repMin, repMax }: { repMin: number; repMax: number }): string {
   return repMin === repMax ? `${repMin}` : `${repMin}–${repMax}`;

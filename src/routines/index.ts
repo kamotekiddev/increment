@@ -9,5 +9,5 @@ export { routineCounter } from "./routineListText";
 export { deleteRoutineText } from "./deleteRoutineText";
 export { adjustSetup, canAdjust } from "./adjustSetup";
 export type { SetupField } from "./adjustSetup";
-export { restLabel, setupSubtitle } from "./setupText";
+export { restLabel, restSpoken, setupSubtitle } from "./setupText";
 export type { ExerciseSetup } from "./routineSetup";
