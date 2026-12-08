@@ -146,3 +146,4 @@ Build the polish once as shared pieces, then adopt them screen by screen:
 ## Decided after implementation (2026-12-08)
 
 - **Demo row on New and Edit exercise:** not built, no disabled placeholder. Stays an open decision in `docs/decisions.md` until demos get their own spec (owner).
+- **"+ Add set" in Live workout:** build as a separate small ticket (copies the previous set, this workout only, routine unchanged). Recorded in `docs/decisions.md`.
