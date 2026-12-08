@@ -1,6 +1,6 @@
 import { View } from "react-native";
 
-import { Text } from "@/components";
+import { Tag, Text } from "@/components";
 import { fontFamily, fontSize, lineHeight, progressPage, radius, spacing, useColors } from "@/theme";
 
 import type { PastExerciseCard } from "./historyQueries";
@@ -11,7 +11,7 @@ export interface PastExerciseRowProps {
   first: boolean;
 }
 
-/** One exercise of a Past workout: its name and Target, and a chip per done Working set. */
+/** One exercise of a Past workout: its name, a New record tag and Target, and a chip per done Working set, coloured by hit or below target. */
 export function PastExerciseRow({ card, first }: PastExerciseRowProps) {
   const colors = useColors();
   return (
@@ -23,30 +23,71 @@ export function PastExerciseRow({ card, first }: PastExerciseRowProps) {
         borderTopColor: colors.line,
       }}
     >
-      <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: spacing.sm }}>
-        <Text numberOfLines={1} style={{ flex: 1, fontFamily: fontFamily.semibold, fontSize: fontSize.body, lineHeight: lineHeight.label }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
+        <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fontFamily.semibold, fontSize: fontSize.body, lineHeight: lineHeight.label }}>
           {card.name}
         </Text>
+        {card.newRecord ? <Tag kind="record" label="New record" /> : null}
+        <View style={{ flex: 1 }} />
         {card.target !== null && (
           <Text tone="muted" style={{ fontSize: fontSize.caption, lineHeight: lineHeight.caption }}>
             {card.target}
           </Text>
         )}
       </View>
-      {card.chips.length > 0 && (
+      {card.sets.length > 0 && (
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
-          {card.chips.map((chip, index) => (
-            <View
-              key={index}
-              style={{ width: progressPage.setChipWidth, minHeight: progressPage.setChipHeight, alignItems: "center", justifyContent: "center", borderRadius: radius.sm - 2, backgroundColor: colors.bg }}
-            >
-              <Text tone="muted" numberOfLines={1} adjustsFontSizeToFit style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.small }}>
-                {chip}
-              </Text>
-            </View>
-          ))}
+          {card.sets.map((set, index) => {
+            const hit = set.verdict === "hit";
+            const below = set.verdict === "below";
+            return (
+              <View
+                key={index}
+                accessible
+                accessibilityLabel={set.description}
+                style={{
+                  width: progressPage.setChipWidth,
+                  minHeight: progressPage.setChipHeight,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  borderRadius: radius.sm - 2,
+                  backgroundColor: hit ? colors.accentTint : colors.bg,
+                }}
+              >
+                <Text
+                  tone={hit ? "accent" : "muted"}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.small, ...(below ? { color: colors.warn } : null) }}
+                >
+                  {set.text}
+                </Text>
+              </View>
+            );
+          })}
         </View>
       )}
+    </View>
+  );
+}
+
+/** The Hit target / Below target legend above the exercises. */
+export function PastLegend() {
+  const colors = useColors();
+  const items = [
+    { label: "Hit target", color: colors.accent },
+    { label: "Below target", color: colors.warn },
+  ];
+  return (
+    <View accessible accessibilityLabel="Hit target, below target" style={{ flexDirection: "row", gap: spacing.md, marginTop: spacing.sm, marginHorizontal: 2 }}>
+      {items.map((item) => (
+        <View key={item.label} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+          <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: item.color }} />
+          <Text tone="muted" style={{ fontSize: fontSize.caption, lineHeight: lineHeight.caption }}>
+            {item.label}
+          </Text>
+        </View>
+      ))}
     </View>
   );
 }

@@ -116,6 +116,7 @@ describe("allRecords", () => {
     // bench 3 + push-up 2 + heavy 2 (1-rep max has no value above 12 reps)
     expect(result.recordCount).toBe(7);
     expect(result.newCount).toBe(3);
+    expect(result.summary).toBe("7 records · 3 new");
   });
 
   it("lists two reps records for a bodyweight exercise", () => {
@@ -131,7 +132,7 @@ describe("allRecords", () => {
 
   it("returns nothing when nothing was trained", () => {
     exercise("Never done");
-    expect(allRecords("kg")).toEqual({ exercises: [], recordCount: 0, newCount: 0 });
+    expect(allRecords("kg")).toEqual({ exercises: [], recordCount: 0, newCount: 0, summary: "0 records" });
   });
 
   it("gives exercises that share one last workout the same Records and New pills as the per-exercise queries", () => {

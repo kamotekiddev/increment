@@ -1,14 +1,14 @@
 import { Pressable, View } from "react-native";
 
-import { Text } from "@/components";
-import { fontFamily, fontSize, lineHeight, opacity, progressPage, radius, routinePage, spacing, useColors } from "@/theme";
+import { ProTag, Text } from "@/components";
+import { fontFamily, fontSize, lineHeight, opacity, radius, routinePage, spacing, useColors } from "@/theme";
 
-/** The "Records" section: a muted title (with an optional link on the right) over one white list card, shared by the filled and the empty state. */
+/** The "Personal records" section: a muted title (with an optional link on the right) over one white list card, shared by the filled and the empty state. */
 export function RecordsFrame({
   link,
   children,
 }: {
-  /** The right-hand link ("See all", "See all · Pro"); none in the empty state. */
+  /** The right-hand "See all" link (with a Pro tag for a free lifter); none in the empty state. */
   link?: { label: string; accessibilityLabel: string; onPress: () => void };
   children: React.ReactNode;
 }) {
@@ -17,7 +17,7 @@ export function RecordsFrame({
     <View>
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 22, marginBottom: spacing.sm, marginHorizontal: 2 }}>
         <Text tone="muted" accessibilityRole="header" style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}>
-          Records
+          Personal records
         </Text>
         {link ? (
           <Pressable
@@ -25,44 +25,16 @@ export function RecordsFrame({
             accessibilityLabel={link.accessibilityLabel}
             onPress={link.onPress}
             hitSlop={{ top: 13, bottom: 13, left: spacing.sm, right: spacing.sm }}
-            style={({ pressed }) => ({ justifyContent: "center", opacity: pressed ? opacity.pressed : 1 })}
+            style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: spacing.xs, opacity: pressed ? opacity.pressed : 1 })}
           >
             <Text tone="accent" style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.small }}>
               {link.label}
             </Text>
+            <ProTag />
           </Pressable>
         ) : null}
       </View>
       <View style={{ paddingHorizontal: routinePage.side, borderRadius: radius.panel, backgroundColor: colors.card }}>{children}</View>
-    </View>
-  );
-}
-
-/** One row of the Records list: a divider above every row but the first, one accessible element. */
-export function RecordsRowFrame({
-  first,
-  accessibilityLabel,
-  children,
-}: {
-  first: boolean;
-  accessibilityLabel: string;
-  children: React.ReactNode;
-}) {
-  const colors = useColors();
-  return (
-    <View
-      accessible
-      accessibilityLabel={accessibilityLabel}
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: spacing.md,
-        minHeight: progressPage.recordRow,
-        borderTopWidth: first ? 0 : 1,
-        borderTopColor: colors.line,
-      }}
-    >
-      {children}
     </View>
   );
 }

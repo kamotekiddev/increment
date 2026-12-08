@@ -5,6 +5,7 @@ import { exercises, sets, workoutExercises, workouts } from "@/db/schema";
 import { muscleGroupsOf, type MuscleGroup } from "@/library/muscleGroups";
 import type { Unit } from "@/units";
 
+import { recordRows, recordsSummary, type RecordRow } from "./recordRowText";
 import {
   COUNTED_ROW_COLUMNS,
   COUNTED_ROW_ORDER,
@@ -29,21 +30,19 @@ export interface AllRecordsExercise {
   records: ExerciseRecords;
   /** The Records the exercise's last finished workout set (the "New" pills), the Progress rule. */
   newRecords: RecordName[];
+  /** The rows listed for it, from the builder Progress uses; a 1-rep max no counted set can give is left out. */
+  rows: RecordRow[];
 }
 
 export interface AllRecords {
   /** Every exercise with at least one counted set, most recently done first. */
   exercises: AllRecordsExercise[];
-  /** Records that have a value across the listed exercises. */
+  /** Records that have a value across the listed rows. */
   recordCount: number;
-  /** Records set in their exercise's last workout. */
+  /** Rows with a New tag, counted from the listed rows. */
   newCount: number;
-}
-
-/** How many Records an exercise has a value for (a 1-rep max no counted set can give is not one). */
-function valuedRecords(records: ExerciseRecords): number {
-  if (records.loadType === "bodyweight") return 2;
-  return records.estimatedOneRepMax ? 3 : 2;
+  /** `14 records · 3 new` */
+  summary: string;
 }
 
 /**
@@ -87,6 +86,7 @@ export function allRecords(unit: Unit): AllRecords {
     const sessions = sessionsFromRows(rowsOf.get(row.exerciseId) ?? [], row.loadType);
     const records = recordsOfSessions(sessions, row.loadType, unit);
     if (!records) continue;
+    const newRecords = newRecordsIn(sessions, row.workoutId, row.loadType)?.tags ?? [];
     result.push({
       exerciseId: row.exerciseId,
       name: row.name,
@@ -94,14 +94,12 @@ export function allRecords(unit: Unit): AllRecords {
       muscleGroup: muscleGroupsOf(row.muscles)[0] ?? null,
       lastDoneDate: row.date,
       records,
-      newRecords: newRecordsIn(sessions, row.workoutId, row.loadType)?.tags ?? [],
+      newRecords,
+      rows: recordRows(records, unit, newRecords).filter((r) => r.value !== null),
     });
   }
-  return {
-    exercises: result,
-    recordCount: result.reduce((n, e) => n + valuedRecords(e.records), 0),
-    newCount: result.reduce((n, e) => n + e.newRecords.length, 0),
-  };
+  const { text, recordCount, newCount } = recordsSummary(result.flatMap((e) => e.rows));
+  return { exercises: result, recordCount, newCount, summary: text };
 }
 
 function isLater(

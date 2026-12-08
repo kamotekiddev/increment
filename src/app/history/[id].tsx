@@ -3,7 +3,7 @@ import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { SubScreenHeader, Text } from "@/components";
-import { PastExerciseRow } from "@/history/PastExerciseRow";
+import { PastExerciseRow, PastLegend } from "@/history/PastExerciseRow";
 import { usePastWorkout } from "@/history/usePastWorkout";
 import { fontFamily, fontSize, lineHeight, radius, routinePage, spacing, useColors } from "@/theme";
 
@@ -19,12 +19,13 @@ export default function PastWorkoutScreen() {
       <SubScreenHeader title={workout?.routineLabel ?? ""} backTo="history" onBack={() => router.back()} />
       <ScrollView contentContainerStyle={{ paddingHorizontal: routinePage.side, paddingBottom: insets.bottom + spacing.xxl }}>
         {workout?.detail ? (
-          <Text tone="accent" style={{ marginTop: spacing.xs, marginHorizontal: 2, fontFamily: fontFamily.semibold, fontSize: fontSize.label, lineHeight: lineHeight.label }}>
+          <Text tone="muted" style={{ marginTop: spacing.xs, marginHorizontal: 2, fontFamily: fontFamily.semibold, fontSize: fontSize.label, lineHeight: lineHeight.label }}>
             {workout.detail}
           </Text>
         ) : null}
+        {workout && workout.cards.length > 0 && <PastLegend />}
         {workout && workout.cards.length > 0 && (
-          <View style={{ marginTop: 20, paddingHorizontal: routinePage.side, borderRadius: radius.panel, backgroundColor: colors.card }}>
+          <View style={{ marginTop: 16, paddingHorizontal: routinePage.side, borderRadius: radius.panel, backgroundColor: colors.card }}>
             {workout.cards.map((card, index) => (
               <PastExerciseRow key={card.workoutExerciseId} card={card} first={index === 0} />
             ))}
