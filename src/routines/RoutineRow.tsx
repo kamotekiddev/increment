@@ -58,7 +58,7 @@ export function RoutineRow({ routine, onPress, locked = false, inProgress = fals
               flexShrink: 1,
               fontSize: fontSize.small,
               lineHeight: lineHeight.subtitle,
-              color: text.variant === "locked" ? colors.iconFaint : colors.inkMuted,
+              color: colors.inkMuted,
             }}
           >
             {text.status ? `· ${text.detail}` : text.detail}
@@ -70,8 +70,9 @@ export function RoutineRow({ routine, onPress, locked = false, inProgress = fals
           <Ionicons name="lock-closed-outline" size={size.lockGlyph} color={colors.inkMuted} />
           <ProTag onFill />
         </View>
-      ) : null}
-      <Ionicons name="chevron-forward" size={size.check} color={colors.iconFaint} />
+      ) : (
+        <Ionicons name="chevron-forward" size={size.check} color={colors.iconFaint} />
+      )}
     </Pressable>
   );
 }
