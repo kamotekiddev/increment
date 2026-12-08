@@ -1,4 +1,25 @@
-import { routineCounter, routineCounterParts, routineRowLabel, routineTileDays, routineTileExercises } from "./routineListText";
+import { routineCounter, routineCounterParts, routineInfoLine, routineRowLabel, routineTileDays, routineTileExercises, routineTrainsLine } from "./routineListText";
+
+describe("routineTrainsLine", () => {
+  it("speaks the set days in full, Sunday first", () => {
+    expect(routineTrainsLine(0b0001001)).toBe("Trains on Monday and Thursday");
+    expect(routineTrainsLine(0b1000001)).toBe("Trains on Sunday and Monday");
+    expect(routineTrainsLine(0b0000100)).toBe("Trains on Wednesday");
+  });
+  it("says so when no day is set", () => {
+    expect(routineTrainsLine(0)).toBe("No training days");
+  });
+});
+
+describe("routineInfoLine", () => {
+  it("joins the exercise count and the last done date", () => {
+    expect(routineInfoLine(5, "Thu, 12 Nov")).toBe("5 exercises · Last done Thu, 12 Nov");
+  });
+  it("hides Last done when the routine was never done", () => {
+    expect(routineInfoLine(5, null)).toBe("5 exercises");
+    expect(routineInfoLine(0, null)).toBe("No exercises yet");
+  });
+});
 
 describe("routineTileDays", () => {
   it("joins the set days with commas, Sunday first", () => {

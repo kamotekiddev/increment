@@ -2,12 +2,12 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useMemo, useState, type ReactNode } from "react";
 import { Pressable, SectionList, TextInput, View } from "react-native";
 
-import { Button, Text } from "@/components";
+import { Button, ChipRow, Text } from "@/components";
+import { clearButtonVisible } from "@/components/chipRowItems";
 import { pickerSections } from "@/routines/pickerGroups";
 import { fontFamily, fontSize, libraryPage, lineHeight, opacity, radius, routinePage, spacing, useColors } from "@/theme";
 
 import { createRowLabel, createRowName, emptyMessage, exerciseRowLabel, isFiltering, NO_FILTERS, resultCount, routineCountLabel, toggleChip } from "./browseState";
-import { ChipRow } from "./ChipRow";
 import { didYouMean } from "./didYouMean";
 import { exerciseMeta } from "./exerciseMeta";
 import { useSaveButtonKind } from "./useSaveButtonKind";
@@ -237,8 +237,8 @@ function SearchField({ value, onChange }: { value: string; onChange: (text: stri
         returnKeyType="search"
         style={{ flex: 1, minWidth: 0, alignSelf: "stretch", color: colors.ink, fontFamily: fontFamily.regular, fontSize: fontSize.body }}
       />
-      {value.length > 0 ? (
-        <Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => onChange("")} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
+      {clearButtonVisible(value) ? (
+        <Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => onChange("")} hitSlop={2} style={{ width: 40, height: 40, alignItems: "center", justifyContent: "center" }}>
           <Ionicons name="close-circle" size={18} color={colors.iconFaint} />
         </Pressable>
       ) : null}
