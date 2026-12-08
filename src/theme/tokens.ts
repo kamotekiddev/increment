@@ -175,11 +175,10 @@ export const libraryPage = {
 export const progressPage = {
   numeral: 44,
   numeralLine: 48,
-  /** A Records or Pro list row's least height (Progress records, Paywall and Pro unlocked rows). */
-  recordRow: 58,
+  /** The record row's least height (Progress and All records), per the design log. */
+  recordRow: 56,
+  /** A Pro list row's least height (Paywall and Pro unlocked rows). */
   listRow: 50,
-  /** All records: one record line, and a muscle chip. */
-  allRow: 52,
   /** A History row, its date column, and the Past workout set chip (three to a row). */
   historyRow: 64,
   /** The History date tile (weekday over day number). */

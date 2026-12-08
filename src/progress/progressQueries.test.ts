@@ -264,7 +264,7 @@ describe("exerciseProgress records and New", () => {
     const progress = exerciseProgress(id, "kg");
     expect(progress?.hero?.newRecord).toBe(true);
     expect(progress?.records).toEqual([
-      { name: "Heaviest set", label: "Heaviest set", value: "62.5 × 8", dateLabel: "Thu, 12 Nov", isNew: true },
+      { name: "Heaviest set", label: "Heaviest set", value: "62.5 kg × 8", dateLabel: "Thu, 12 Nov", isNew: true },
       { name: "1-rep max", label: "Estimated 1-rep max", value: "79 kg", dateLabel: "Thu, 12 Nov", isNew: true },
       { name: "Most volume", label: "Most volume", value: "1,440 kg", dateLabel: "Wed, 4 Nov", isNew: false },
     ]);
@@ -292,7 +292,7 @@ describe("exerciseProgress records and New", () => {
   it("shows the Records in the lifter's unit, with '≈' for a set logged in the other", () => {
     const id = exercise("Bench");
     save({ day: LAST, lifts: lift(id, one(135, 5, { unit: "lb" })) }); // 61.23 kg
-    expect(exerciseProgress(id, "kg")?.records?.map((r) => r.value)).toEqual(["≈61.2 × 5", "71 kg", "306 kg"]);
+    expect(exerciseProgress(id, "kg")?.records?.map((r) => r.value)).toEqual(["≈61.2 kg × 5", "71 kg", "306 kg"]);
   });
 
   it("leaves the 1-rep max empty when every counted set is above 12 reps", () => {
