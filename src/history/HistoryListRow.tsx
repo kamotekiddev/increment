@@ -40,7 +40,7 @@ export function HistoryListRow({ row, first, last, onPress }: HistoryListRowProp
           minHeight: progressPage.historyRow,
           flexDirection: "row",
           alignItems: "center",
-          gap: 12,
+          gap: 14,
           borderTopWidth: first ? 0 : 1,
           borderTopColor: colors.line,
         }}
@@ -48,9 +48,9 @@ export function HistoryListRow({ row, first, last, onPress }: HistoryListRowProp
         <View
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
-          style={{ width: progressPage.historyTile, alignItems: "center", paddingVertical: 4, borderRadius: radius.sm, backgroundColor: colors.sunk }}
+          style={{ width: progressPage.historyTile, alignItems: "center", paddingVertical: 4 }}
         >
-          <Text tone="muted" style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.caption, lineHeight: lineHeight.caption }}>
+          <Text tone="muted" style={{ fontFamily: fontFamily.medium, fontSize: fontSize.caption, lineHeight: lineHeight.caption }}>
             {row.weekday}
           </Text>
           <Text numeric style={{ fontFamily: fontFamily.bold, fontSize: fontSize.body, lineHeight: lineHeight.label }}>{row.day}</Text>
@@ -59,11 +59,13 @@ export function HistoryListRow({ row, first, last, onPress }: HistoryListRowProp
           <Text numberOfLines={1} style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.body, lineHeight: lineHeight.label }}>
             {row.routineLabel}
           </Text>
-          <Text numeric tone="muted" style={{ fontSize: fontSize.caption, lineHeight: lineHeight.detail }}>
-            {row.detail}
-          </Text>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+            <Text numeric tone="muted" style={{ fontSize: fontSize.caption, lineHeight: lineHeight.detail }}>
+              {row.detail}
+            </Text>
+            {row.recordTag ? <Tag kind="record" label={row.recordTag} /> : null}
+          </View>
         </View>
-        {row.recordTag ? <Tag kind="record" label={row.recordTag} /> : null}
         <Ionicons name="chevron-forward" size={16} color={colors.iconFaint} />
       </View>
     </Pressable>

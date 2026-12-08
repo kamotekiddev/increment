@@ -3,6 +3,7 @@ import { SectionList, View } from "react-native";
 
 import { SubScreenHeader, Text } from "@/components";
 import { HistoryEmpty } from "@/history/HistoryEmpty";
+import { workoutCountText } from "@/history/historyText";
 import { HistoryListRow } from "@/history/HistoryListRow";
 import { useWorkoutHistory } from "@/history/useWorkoutHistory";
 import { fontFamily, fontSize, lineHeight, routinePage, spacing, useColors } from "@/theme";
@@ -23,20 +24,26 @@ export default function HistoryScreen() {
         }
         ListEmptyComponent={sections === undefined ? undefined : <HistoryEmpty />}
         renderSectionHeader={({ section }) => (
-          <Text
-            tone="muted"
+          <View
+            accessible
             accessibilityRole="header"
+            accessibilityLabel={section.header}
             style={{
+              flexDirection: "row",
+              justifyContent: "space-between",
+              alignItems: "baseline",
               marginTop: 18,
               marginBottom: spacing.sm,
               marginHorizontal: routinePage.side + 2,
-              fontFamily: fontFamily.semibold,
-              fontSize: fontSize.small,
-              lineHeight: lineHeight.subtitle,
             }}
           >
-            {section.header}
-          </Text>
+            <Text tone="muted" style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}>
+              {section.title}
+            </Text>
+            <Text numeric tone="muted" style={{ fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}>
+              {workoutCountText(section.data.length)}
+            </Text>
+          </View>
         )}
         renderItem={({ item, index, section }) => (
           <HistoryListRow
