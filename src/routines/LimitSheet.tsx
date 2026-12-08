@@ -69,7 +69,7 @@ export function LimitSheet({ visible, onDismiss, backTo }: LimitSheetProps) {
       </View>
       <View style={{ gap: spacing.xs }}>
         <Button label="See Pro" large onPress={seePro} />
-        <Button label="Not now" variant="secondary" large onPress={onDismiss} />
+        <Button label="Not now" variant="text" large onPress={onDismiss} />
       </View>
     </BottomSheet>
   );
