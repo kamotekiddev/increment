@@ -120,11 +120,14 @@ export function ReminderCard() {
         <SettingsRow label="Training day reminders">
           <SettingsSwitch accessibilityLabel="Training day reminders" value={remindersOn} onValueChange={onToggle} />
         </SettingsRow>
-        <SettingsRow label="Time" chevron accessibilityLabel={`Time ${formatReminderTime(reminderTimeMin)}`} onPress={() => setSheetOpen(true)}>
-          <Text tone="muted" style={{ fontSize: fontSize.label }}>
-            {formatReminderTime(reminderTimeMin)}
-          </Text>
-        </SettingsRow>
+        {/* The canvas hides the time while notifications are off: there is nothing for it to ring. */}
+        {offNote ? null : (
+          <SettingsRow label="Time" chevron accessibilityLabel={`Time ${formatReminderTime(reminderTimeMin)}`} onPress={() => setSheetOpen(true)}>
+            <Text tone="muted" style={{ fontSize: fontSize.label }}>
+              {formatReminderTime(reminderTimeMin)}
+            </Text>
+          </SettingsRow>
+        )}
       </SettingsSection>
       <ReminderTimeSheet
         visible={sheetOpen}
