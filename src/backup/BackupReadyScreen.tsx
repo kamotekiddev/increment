@@ -117,7 +117,7 @@ export function BackupReadyScreen() {
         <View style={{ gap: 10, paddingHorizontal: 2 }}>
           {NEW_PHONE_STEPS.map((step, i) => (
             <View key={i} style={{ flexDirection: "row", gap: spacing.md }}>
-              <Text tone="accent" style={{ width: 14, fontSize: fontSize.label, lineHeight: lineHeight.label, fontFamily: fontFamily.bold }}>
+              <Text tone="muted" style={{ width: 14, fontSize: fontSize.label, lineHeight: lineHeight.label, fontFamily: fontFamily.bold }}>
                 {i + 1}
               </Text>
               <Text tone="soft" style={{ flex: 1, fontSize: fontSize.label, lineHeight: lineHeight.label }}>
