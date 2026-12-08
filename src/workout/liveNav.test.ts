@@ -88,3 +88,13 @@ describe("finishRoute", () => {
     expect(route.kind === "sheet" && route.prompt.kind).toBe("discard");
   });
 });
+
+describe("previousLabel", () => {
+  const ex = (name: string) => ({ name, rows: [{ done: false }], targetLine: null });
+  it("names the previous exercise", () => {
+    expect(liveNav({ exercises: [ex("Bench"), ex("Row")], current: 1 }).previousLabel).toBe("Previous exercise: Bench");
+  });
+  it("is plain on the first exercise", () => {
+    expect(liveNav({ exercises: [ex("Bench"), ex("Row")], current: 0 }).previousLabel).toBe("Previous exercise");
+  });
+});
