@@ -20,6 +20,8 @@ export interface HeaderPillButtonProps {
   onPress: () => void;
   /** Shows the grey Pro tag for a free lifter and adds ", a Pro feature" to the spoken label. */
   pro?: boolean;
+  /** Spoken label when the visible one is short ("Finish" says "Finish workout"). A Pro suffix still applies. */
+  accessibilityLabel?: string;
 }
 
 /** Text-only header button (white fill, accent label): 34dp visible inside a 44dp touch area, with an optional trailing Pro tag. */
@@ -27,11 +29,13 @@ export function HeaderPillButton({
   label,
   onPress,
   pro = false,
+  accessibilityLabel,
 }: HeaderPillButtonProps) {
   const colors = useColors();
   const [focused, setFocused] = useState(false);
   const isPro = useIsPro();
-  const spoken = pro ? proActionLabel(label, isPro) : label;
+  const base = accessibilityLabel ?? label;
+  const spoken = pro ? proActionLabel(base, isPro) : base;
   return (
     <Pressable
       accessibilityRole="button"

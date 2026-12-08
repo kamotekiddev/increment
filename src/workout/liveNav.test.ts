@@ -15,8 +15,18 @@ describe("liveNav header and segments", () => {
     expect(nav.setsText).toBe("2 of 3 sets");
   });
 
-  it("fills one segment per exercise up to the current one", () => {
-    expect(liveNav({ exercises, current: 1 }).segments).toEqual([true, true, false]);
+  it("marks an exercise with every set done, the current one, and the rest", () => {
+    const all = [ex("Bench press", [true, true]), ex("Row", [true, false]), ex("Curl", [true]), ex("Fly", [false])];
+    expect(liveNav({ exercises: all, current: 1 }).segments).toEqual(["done", "current", "done", "upcoming"]);
+    expect(liveNav({ exercises: all, current: 2 }).segments).toEqual(["done", "upcoming", "current", "upcoming"]);
+  });
+
+  it("keeps the current exercise current even when all its sets are done", () => {
+    expect(liveNav({ exercises: [ex("Curl", [true])], current: 0 }).segments).toEqual(["current"]);
+  });
+
+  it("shows the Finish pill for a workout with no exercises", () => {
+    expect(liveNav({ exercises: [], current: 0 }).showFinishPill).toBe(true);
   });
 
   it("disables Previous on the first exercise only", () => {

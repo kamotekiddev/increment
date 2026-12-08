@@ -12,17 +12,20 @@ export type NextControl =
   | { kind: "next"; ready: boolean; kicker: string; name: string; detail: string | null; label: string }
   | { kind: "finish"; ready: boolean; title: string; detail: string; label: string };
 
+/** One progress segment: accent when every set of the exercise is done, ink for the one on screen, grey for the rest. */
+export type SegmentState = "done" | "current" | "upcoming";
+
 export interface LiveNav {
   /** "Exercise 1 of 5". */
   exerciseText: string;
   /** "2 of 3 sets": the sets done in the exercise on screen. */
   setsText: string;
-  /** One flag per exercise: filled up to and including the current one. */
-  segments: boolean[];
+  /** One state per exercise. The one on screen is `current` even when all its sets are done. */
+  segments: SegmentState[];
   previousDisabled: boolean;
   /** Spoken label of the Previous button: "Previous exercise: {name}", or plain "Previous exercise" on the first one. */
   previousLabel: string;
-  /** The header Finish pill shows before the last exercise; the last one has Finish workout in the bar. */
+  /** The header Finish pill shows before the last exercise, and when there is no exercise at all; the last one has Finish workout in the bar. */
   showFinishPill: boolean;
   next: NextControl;
 }
@@ -35,10 +38,12 @@ export function liveNav({ exercises, current }: { exercises: NavExercise[]; curr
   const base = {
     exerciseText: `Exercise ${current + 1} of ${total}`,
     setsText: `${doneHere} of ${here?.rows.length ?? 0} sets`,
-    segments: exercises.map((_, i) => i <= current),
+    segments: exercises.map((e, i): SegmentState =>
+      i === current ? "current" : e.rows.length > 0 && e.rows.every((r) => r.done) ? "done" : "upcoming",
+    ),
     previousDisabled: current <= 0,
     previousLabel: current > 0 && exercises[current - 1] ? `Previous exercise: ${exercises[current - 1].name}` : "Previous exercise",
-    showFinishPill: current < total - 1,
+    showFinishPill: current < total - 1 || !here,
   };
   if (current >= total - 1) {
     const left = exercises.reduce((n, e) => n + e.rows.filter((r) => !r.done).length, 0);

@@ -429,7 +429,7 @@ export default function LiveWorkoutScreen() {
           <View style={{ flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "flex-end" }}>
             {workout ? (
               <>
-                {nav.showFinishPill || fullRest ? <HeaderPillButton label="Finish" onPress={onFinish} /> : null}
+                {nav.showFinishPill || fullRest ? <HeaderPillButton label="Finish" accessibilityLabel="Finish workout" onPress={onFinish} /> : null}
                 {fullRest ? null : <HeaderIcon icon="ellipsis-horizontal" label="More options" onPress={openMenu} />}
               </>
             ) : null}
@@ -456,10 +456,10 @@ export default function LiveWorkoutScreen() {
             }}
           >
             <View accessibilityElementsHidden style={{ flexDirection: "row", gap: spacing.xs, marginBottom: spacing.lg }}>
-              {nav.segments.map((filled, i) => (
+              {nav.segments.map((state, i) => (
                 <View
                   key={i}
-                  style={{ flex: 1, height: train.segment, borderRadius: radius.pill, backgroundColor: filled ? colors.accent : colors.line }}
+                  style={{ flex: 1, height: train.segment, borderRadius: radius.pill, backgroundColor: state === "done" ? colors.accent : state === "current" ? colors.ink : colors.line }}
                 />
               ))}
             </View>
