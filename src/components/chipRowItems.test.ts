@@ -14,6 +14,14 @@ describe("chipRowItems", () => {
     expect(items[1].selected).toBe(false);
   });
 
+  it("keeps two options with the same label apart by key", () => {
+    const items = chipRowItems([{ key: "1", label: "Curl" }, { key: "2", label: "Curl" }], "2", false);
+    expect(items).toEqual([
+      { key: "1", label: "Curl", selected: false },
+      { key: "2", label: "Curl", selected: true },
+    ]);
+  });
+
   it("deselects All once an option is active", () => {
     expect(chipRowItems(["Chest"], "Chest", true)[0].selected).toBe(false);
   });

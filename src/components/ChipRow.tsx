@@ -2,12 +2,13 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { Pressable, ScrollView, type ScrollViewInstance } from "react-native";
 
 import { fontFamily, minTouch, radius, size, spacing, useColors } from "@/theme";
-import { ALL_KEY, chipRowItems } from "./chipRowItems";
+import { ALL_KEY, chipRowItems, type ChipOption } from "./chipRowItems";
 import { Text } from "./Text";
 
 export interface ChipRowProps<T extends string> {
-  options: readonly T[];
-  /** The one active chip, or null. */
+  /** Plain strings (key and label alike), or `{ key, label }` when labels can repeat. */
+  options: readonly (T | ChipOption<T>)[];
+  /** The key of the one active chip, or null. */
   active: T | null;
   onToggle: (option: T) => void;
   /** Clears the active chip; renders an "All" chip first, active when no chip is. */
