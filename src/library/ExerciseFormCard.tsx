@@ -1,8 +1,8 @@
 import { View } from "react-native";
 
-import { Input, Pill, Text } from "@/components";
+import { Input, Text } from "@/components";
 import { Card, CardRow } from "@/routines/RoutineChrome";
-import { fontFamily, fontSize, libraryPage, lineHeight, spacing } from "@/theme";
+import { fontFamily, fontSize, lineHeight, spacing } from "@/theme";
 
 import { ChoiceChips } from "./ChoiceChips";
 import { EQUIPMENT_CHOICES } from "./customExerciseEquipment";
@@ -59,18 +59,6 @@ export function ExerciseFormCard({ draft, onChange, nameError, autoFocus, locked
           {nameError}
         </Text>
       ) : null}
-    </View>
-  );
-}
-
-/** The 30 pt screen title of New and Edit exercise with its tag (Pro, Custom) beside it. */
-export function FormTitle({ title, tag, tone }: { title: string; tag: string; tone: "progress" | "plain" }) {
-  return (
-    <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, marginTop: spacing.md, paddingHorizontal: 2 }}>
-      <Text accessibilityRole="header" style={{ fontFamily: fontFamily.bold, fontSize: libraryPage.titleSize, lineHeight: libraryPage.titleLine, letterSpacing: -0.9 }}>
-        {title}
-      </Text>
-      <Pill label={tag} tone={tone} />
     </View>
   );
 }
