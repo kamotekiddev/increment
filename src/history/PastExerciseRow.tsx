@@ -39,7 +39,6 @@ export function PastExerciseRow({ card, first }: PastExerciseRowProps) {
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
           {card.sets.map((set, index) => {
             const hit = set.verdict === "hit";
-            const below = set.verdict === "below";
             return (
               <View
                 key={index}
@@ -59,7 +58,7 @@ export function PastExerciseRow({ card, first }: PastExerciseRowProps) {
                   tone={hit ? "accent" : "muted"}
                   numberOfLines={1}
                   adjustsFontSizeToFit
-                  style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.small, ...(below ? { color: colors.warn } : null) }}
+                  style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.small }}
                 >
                   {set.text}
                 </Text>
@@ -76,14 +75,14 @@ export function PastExerciseRow({ card, first }: PastExerciseRowProps) {
 export function PastLegend() {
   const colors = useColors();
   const items = [
-    { label: "Hit target", color: colors.accent },
-    { label: "Below target", color: colors.warn },
+    { label: "Hit target", fill: colors.accentTint, edge: colors.accentLayer2 },
+    { label: "Below target", fill: colors.bg, edge: colors.lineStrong },
   ];
   return (
     <View accessible accessibilityLabel="Hit target, below target" style={{ flexDirection: "row", gap: spacing.md, marginTop: spacing.sm, marginHorizontal: 2 }}>
       {items.map((item) => (
         <View key={item.label} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-          <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: item.color }} />
+          <View style={{ width: 12, height: 12, borderRadius: 3, backgroundColor: item.fill, borderWidth: 1, borderColor: item.edge }} />
           <Text tone="muted" style={{ fontSize: fontSize.caption, lineHeight: lineHeight.caption }}>
             {item.label}
           </Text>
