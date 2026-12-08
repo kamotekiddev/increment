@@ -43,7 +43,7 @@ function TagBox({ background, hidden, children }: { background: string; hidden?:
       accessibilityElementsHidden={hidden}
       importantForAccessibility={hidden ? "no-hide-descendants" : "auto"}
       style={{
-        alignSelf: "flex-start",
+        alignSelf: "center",
         paddingHorizontal: tag.paddingX,
         paddingVertical: tag.paddingY,
         borderRadius: radius.pill,

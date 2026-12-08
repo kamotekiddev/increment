@@ -6,7 +6,7 @@ import { Pressable, View } from "react-native";
 import { ChipRow } from "@/components";
 import { haptic } from "@/haptics";
 import { useUnit } from "@/settings/useUnit";
-import { minTouch, opacity, radius, routinePage, size, useColors } from "@/theme";
+import { minTouch, opacity, radius, routinePage, size, spacing, useColors } from "@/theme";
 
 import { ChooseExerciseSheet } from "./ChooseExerciseSheet";
 import type { ChooseExercise } from "./chooseSearch";
@@ -61,7 +61,7 @@ export function ExercisePicker({ exerciseId, name, exercises }: { exerciseId: nu
 
   return (
     <>
-      <View style={{ marginHorizontal: -routinePage.side }}>
+      <View style={{ marginHorizontal: -routinePage.side, marginTop: 14, marginBottom: spacing.md }}>
         <ChipRow
           label="Exercise"
           inset={routinePage.side}

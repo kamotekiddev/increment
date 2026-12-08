@@ -25,6 +25,12 @@ export function restCardText(planned: number, done: number): string {
   return `${done} ${done === 1 ? "workout" : "workouts"} done this week`;
 }
 
+/** The rest card's readout in two parts so the count can be accent: "3 of 3" + "workouts done this week". */
+export function restCardParts(planned: number, done: number): { strong: string; rest: string } {
+  if (done <= planned) return { strong: `${done} of ${planned}`, rest: `${planned === 1 ? "workout" : "workouts"} done this week` };
+  return { strong: String(done), rest: `${done === 1 ? "workout" : "workouts"} done this week` };
+}
+
 /** Screen-reader label of a strip cell: "Thursday 12, today, workout planned". */
 export function stripLabel(day: StripDay): string {
   const parts = [`${WEEKDAYS[new Date(day.date).getDay()]} ${day.dayNumber}`];

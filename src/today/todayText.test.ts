@@ -1,4 +1,4 @@
-import { deckDots, deckDotsLabel, restCardText, dateLine, deckPositionLabel, exerciseCountText, heroCardLabel, previewHeaderLabel, previewRowLabel, previewTitle, screenTitle, stripLabel, weekBarLabel, weekBarSegments } from "./todayText";
+import { deckDots, deckDotsLabel, restCardParts, restCardText, dateLine, deckPositionLabel, exerciseCountText, heroCardLabel, previewHeaderLabel, previewRowLabel, previewTitle, screenTitle, stripLabel, weekBarLabel, weekBarSegments } from "./todayText";
 import type { StripDay } from "./todayState";
 
 const day = (over: Partial<StripDay>): StripDay => ({
@@ -102,5 +102,15 @@ describe("weekBarSegments", () => {
   it("is read as a phrase", () => {
     expect(weekBarLabel(3, 3)).toBe("3 of 3 workouts done");
     expect(weekBarLabel(1, 0)).toBe("0 of 1 workout done");
+  });
+});
+
+describe("restCardParts", () => {
+  it("splits the count from the words, joining back to restCardText", () => {
+    for (const [planned, done] of [[3, 3], [3, 0], [1, 1], [2, 3], [0, 1]] as const) {
+      const { strong, rest } = restCardParts(planned, done);
+      expect(`${strong} ${rest}`).toBe(restCardText(planned, done));
+    }
+    expect(restCardParts(3, 2).strong).toBe("2 of 3");
   });
 });

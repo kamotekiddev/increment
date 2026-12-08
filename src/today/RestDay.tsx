@@ -8,7 +8,7 @@ import { deck, fontFamily, fontSize, opacity, radius, size, spacing, train, useC
 import { ExercisePreviewCard } from "./ExercisePreviewCard";
 import type { NextPreview } from "./nextPreview";
 import type { TodayState } from "./todayState";
-import { previewHeaderLabel, restCardText, weekBarLabel, weekBarSegments } from "./todayText";
+import { previewHeaderLabel, restCardParts, restCardText, weekBarLabel, weekBarSegments } from "./todayText";
 
 type Rest = Extract<TodayState, { kind: "rest" }>;
 
@@ -25,30 +25,40 @@ export function RestDay({ state, preview }: { state: Rest; preview: NextPreview 
           backgroundColor: colors.card,
           borderRadius: radius.panel,
           padding: spacing.xl - spacing.xs,
-          justifyContent: "center",
+          justifyContent: "space-between",
         }}
       >
-        <Text accessibilityRole="header" style={{ fontFamily: fontFamily.bold, fontSize: fontSize.titleLg, lineHeight: 28, letterSpacing: -0.7 }}>
-          Recover today
-        </Text>
-        <Text tone="muted" style={{ marginTop: spacing.snug, fontSize: fontSize.body, lineHeight: 23 }}>
-          {restCardText(state.week.planned, state.week.done)}
-        </Text>
-        {bar.total > 0 ? (
-          <View
-            accessible
-            accessibilityRole="image"
-            accessibilityLabel={weekBarLabel(bar.total, bar.filled)}
-            style={{ flexDirection: "row", gap: spacing.snug, marginTop: 18 }}
-          >
-            {Array.from({ length: bar.total }, (_, i) => (
-              <View
-                key={i}
-                style={{ flex: 1, height: train.weekBar, borderRadius: radius.pill, backgroundColor: i < bar.filled ? colors.accent : colors.line }}
-              />
-            ))}
-          </View>
-        ) : null}
+        <View>
+          <Text accessibilityRole="header" style={{ fontFamily: fontFamily.bold, fontSize: fontSize.titleLg, lineHeight: 28, letterSpacing: -0.7 }}>
+            Recover today
+          </Text>
+          <Text tone="muted" style={{ marginTop: spacing.snug, fontSize: fontSize.body, lineHeight: 23 }}>
+            Muscles grow while you rest.
+          </Text>
+        </View>
+        <View>
+          <Text numeric accessibilityLabel={restCardText(state.week.planned, state.week.done)} tone="muted" style={{ fontSize: fontSize.body, lineHeight: 23 }}>
+            <Text numeric tone="accent" style={{ fontFamily: fontFamily.bold, fontSize: fontSize.body, lineHeight: 23 }}>
+              {restCardParts(state.week.planned, state.week.done).strong}
+            </Text>
+            {` ${restCardParts(state.week.planned, state.week.done).rest}`}
+          </Text>
+          {bar.total > 0 ? (
+            <View
+              accessible
+              accessibilityRole="image"
+              accessibilityLabel={weekBarLabel(bar.total, bar.filled)}
+              style={{ flexDirection: "row", gap: spacing.snug, marginTop: spacing.md }}
+            >
+              {Array.from({ length: bar.total }, (_, i) => (
+                <View
+                  key={i}
+                  style={{ flex: 1, height: train.weekBar, borderRadius: radius.pill, backgroundColor: i < bar.filled ? colors.accent : colors.line }}
+                />
+              ))}
+            </View>
+          ) : null}
+        </View>
       </View>
 
       {next && preview ? (

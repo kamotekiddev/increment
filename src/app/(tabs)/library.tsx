@@ -22,7 +22,7 @@ export default function LibraryScreen() {
       >
         Library
       </Text>
-      <HeaderPillButton label="Create exercise" pro onPress={() => router.push("/exercise/new")} />
+      <HeaderPillButton label="Create" accessibilityLabel="Create exercise" pro onPress={() => router.push("/exercise/new")} />
     </View>
   );
 

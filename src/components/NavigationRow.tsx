@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Pressable, View } from "react-native";
 
@@ -8,12 +9,15 @@ import { Text } from "./Text";
 export function NavigationRow({
   label,
   detail,
+  icon,
   onPress,
   accessibilityLabel,
 }: {
   label: string;
   /** A muted line under the label ("Last workout Thu, 12 Nov"). */
   detail?: string;
+  /** An Ionicons name for the 36dp grey rounded-square icon on the left. */
+  icon?: ComponentProps<typeof Ionicons>["name"];
   onPress: () => void;
   /** Spoken label; the label and detail by default. */
   accessibilityLabel?: string;
@@ -36,6 +40,13 @@ export function NavigationRow({
         opacity: pressed ? opacity.pressed : 1,
       })}
     >
+      {icon ? (
+        <View
+          style={{ width: 36, height: 36, borderRadius: radius.sm, backgroundColor: colors.sunk, alignItems: "center", justifyContent: "center" }}
+        >
+          <Ionicons name={icon} size={size.check} color={colors.inkMuted} />
+        </View>
+      ) : null}
       <View style={{ flex: 1 }}>
         <Text style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.body }}>{label}</Text>
         {detail ? (

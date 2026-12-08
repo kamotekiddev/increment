@@ -69,6 +69,7 @@ export default function ProgressScreen() {
         <View style={{ marginTop: spacing.xl }}>
           <NavigationRow
             label="Workout history"
+            icon="calendar-outline"
             detail={historyRowText(extras.lastWorkoutDate)}
             onPress={() => router.push("/history")}
           />
