@@ -74,6 +74,13 @@ describe("deleteAllData", () => {
     expect(db.select().from(settings).all()).toEqual([{ key: "librarySeedVersion", value: 3 }]);
   });
 
+  it("keeps the Appearance (a theme is not training data)", () => {
+    const db = phone();
+    db.insert(settings).values({ key: "appearance", value: "dark" }).run();
+    deleteAllData(db);
+    expect(db.select().from(settings).all().find((r) => r.key === "appearance")?.value).toBe("dark");
+  });
+
   it("keeps the Pro entitlement", () => {
     const db = phone();
     deleteAllData(db);

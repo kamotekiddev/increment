@@ -18,7 +18,7 @@ import { loadOnboardedOnce, takeRoutinesLanding, useOnboarded, useRemindersStepO
 import { refreshReminders } from "@/reminders";
 import { useDatabase } from "@/db/useDatabase";
 import { loadProOnce, proStore, startProStoreChecks, useProUnlockedScreen } from "@/pro";
-import { loadReminderSettingsOnce, loadUnitOnce, loadWorkoutSettingsOnce } from "@/settings";
+import { loadAppearanceOnce, loadReminderSettingsOnce, loadUnitOnce, loadWorkoutSettingsOnce } from "@/settings";
 import { useReminderTap } from "@/reminders/useReminderTap";
 import { spacing, useColors } from "@/theme";
 import { setupRestNotifications } from "@/workout/restNotification";
@@ -46,12 +46,13 @@ export default function RootLayout() {
   });
   const { ready: dbReady, error: openError } = useDatabase();
   // Once the database is ready, read the saved unit, Workout settings and cached Pro state before any screen renders.
+  const appearanceError = dbReady ? loadAppearanceOnce() : null;
   const unitError = dbReady ? loadUnitOnce() : null;
   const workoutError = dbReady ? loadWorkoutSettingsOnce() : null;
   const reminderError = dbReady ? loadReminderSettingsOnce() : null;
   const proError = dbReady ? loadProOnce() : null;
   const onboardedError = dbReady ? loadOnboardedOnce() : null;
-  const dbError = openError ?? unitError ?? workoutError ?? reminderError ?? proError ?? onboardedError;
+  const dbError = openError ?? appearanceError ?? unitError ?? workoutError ?? reminderError ?? proError ?? onboardedError;
 
   const fontsDone = fontsLoaded || fontError != null;
   const done = fontsDone && (dbReady || dbError != null);

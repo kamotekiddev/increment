@@ -85,6 +85,16 @@ describe("restoreBackup", () => {
     expect(keys).toEqual({ last_backup_at: 111, seed_version: 3 });
   });
 
+  it("leaves the Appearance of this phone alone", () => {
+    const other = phone({ bench: 1, squat: 2 });
+    const text = backupFrom(other);
+    const target = phone({ bench: 10, squat: 20 });
+    target.insert(settings).values({ key: "appearance", value: "dark" }).run();
+    restoreBackup(target, parsed(text));
+    expect(target.select().from(settings).all().find((r) => r.key === "appearance")?.value).toBe("dark");
+    expect(text).not.toContain("appearance");
+  });
+
   it("is blocked while a workout is in progress and changes nothing", () => {
     const text = backupFrom(phone({ bench: 1, squat: 2 }));
     const target = phone({ bench: 1, squat: 2 });
