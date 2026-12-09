@@ -18,3 +18,4 @@
 - Checked on the simulators in dark: Today, Library, Progress and Settings (iPhone 16 Pro), Settings (Android). Not compared frame by frame: the live workout, rest timer, Offer, summary, routine editing, sheets, onboarding, Paywall and the backup and export screens. These stay for the owner phone check (ticket 07), which lists any frame that differs.
 - The "Open debugger to view warnings" banner in dev comes from existing require cycles in `src/reminders` (not from this feature).
 - `npx tsc --noEmit`, `npx expo lint` and the Jest suite pass (3207 tests).
+- Code review (medium) fixes: `RootLayout` no longer subscribes to the theme while the startup reads run during its render (the database error screen is a child); the palette hook reads a small database-free state that the Settings store mirrors into, so `@/theme` does not import the database. The review also noted the dark switch thumb (`onAccent`) is a dark knob: that is what the canvas draws, so it stays.

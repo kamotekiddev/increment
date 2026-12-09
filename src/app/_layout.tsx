@@ -34,7 +34,6 @@ SplashScreen.preventAutoHideAsync();
 setupRestNotifications();
 
 export default function RootLayout() {
-  const colors = useColors();
   useReminderTap();
   // Loaded at runtime so it also works in Expo Go.
   const [fontsLoaded, fontError] = useFonts({
@@ -89,16 +88,20 @@ export default function RootLayout() {
 
   if (!done) return null;
 
-  if (dbError) {
-    return (
-      <View style={{ flex: 1, backgroundColor: colors.bg, justifyContent: "center", padding: spacing.xl, gap: spacing.md }}>
-        <Text variant="title">Could not open your data</Text>
-        <Text tone="muted">{dbError.message}</Text>
-      </View>
-    );
-  }
+  if (dbError) return <StartupError message={dbError.message} />;
 
   return <RootStack />;
+}
+
+/** Shown when the database cannot be opened. A child of RootLayout, so RootLayout itself never subscribes to the theme (the startup reads run during its render). */
+function StartupError({ message }: { message: string }) {
+  const colors = useColors();
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.bg, justifyContent: "center", padding: spacing.xl, gap: spacing.md }}>
+      <Text variant="title">Could not open your data</Text>
+      <Text tone="muted">{message}</Text>
+    </View>
+  );
 }
 
 /**
