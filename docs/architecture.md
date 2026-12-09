@@ -17,7 +17,7 @@
 | Reminders and rest-over alert | expo-notifications, local only (the rest timer uses it in Phase 1) |
 | Rest timer extras | react-native-svg (progress ring), expo-haptics (all haptics, behind the `src/haptics` module: one table from moment to strength, see `docs/decisions.md`) |
 | Backup, export, PDF | expo-file-system, expo-sharing, expo-document-picker, expo-print |
-| Builds and release | EAS Build, EAS Submit |
+| Builds and release | EAS Build, EAS Submit. `eas.json`: `preview` (internal APK for Android testers) and `production` (store builds, AAB on Android). Build numbers (`ios.buildNumber`, `android.versionCode`) live on EAS (`appVersionSource: remote`, `autoIncrement` on production), not in `app.json`; only the user-facing `version` is edited by hand |
 | Tests | Jest (logic), Maestro (flows) |
 
 ## Data model (first draft)
