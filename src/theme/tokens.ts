@@ -37,6 +37,36 @@ export const lightColors = {
 
 export type Colors = { [K in keyof typeof lightColors]: string };
 
+/**
+ * The dark set, used when the phone is in dark mode. Same keys as `lightColors` (the `Colors` type enforces it).
+ * Proposed values: the accent and the accent tint are the dark splash colours (`#4FB377`, `#10291A`) from
+ * docs/design-system.md; the rest are derived. `src/theme/contrast.test.ts` checks every pair in both sets.
+ */
+export const darkColors: Colors = {
+  bg: "#101012",
+  bgClear: "#10101200",
+  card: "#1A1A1D",
+  sunk: "#242428",
+  line: "#2E2E33",
+  ink: "#F2F2F0",
+  inkSoft: "#C9C9CE",
+  inkMuted: "#9B9BA2",
+  iconFaint: "#8A8A92",
+  lineStrong: "#48484F",
+  accent: "#4FB377",
+  accentTint: "#10291A",
+  accentTintLine: "#1F4A2F",
+  searchHighlight: "#1E4A2E",
+  scrim: "#000000A6",
+  accentLayer1: "#2F6B47",
+  accentLayer2: "#1D4330",
+  onAccent: "#0C1A11",
+  onAccentTint: "#FFFFFF2E",
+  danger: "#F26B6B",
+  dangerTint: "#3A1719",
+  warn: "#E8905A",
+};
+
 export const spacing = {
   xs: 4,
   /** Between xs and sm: a small label inset, a title-to-subtitle gap. */

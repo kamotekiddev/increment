@@ -17,6 +17,7 @@ Before feature 3: the **free routine limit goes from 2 to 3** as an extra Phase 
 | 5 | Accessibility | 1 to 4 |
 | 6 | Haptics | 1 to 4 |
 | 7 | Splash screen (design, owner approval, then build) | none |
+| 8 | Dark mode | 1 to 4 |
 
 ### 1 · Onboarding shell and Quick start
 Welcome, with Get started and "I already have Increment", and the Quick start path. A fresh install shows Welcome once. An `onboarded` column on `user_settings` records that it is done: the migration sets it for every existing install, and Quick start, Start training and Welcome back's Done set it. Restore from a backup and Delete all data never reset it. Onboarding writes nothing (no routines, no unit) until Start training or Quick start is tapped. A killed app mid-questions starts again at Welcome.
@@ -63,6 +64,11 @@ Light tap on checking a set, success on rest zero (as now), Finish and Offer Go 
 The icon is done (owner, 2026-11-27, see `docs/design-system.md`, Logo and app icon). The splash was designed on the canvas and approved by the owner (2026-12-01): the plain mark, no wordmark, accent on accent-tint in light and the dark pair in dark. It no longer matches the icon, on purpose. Spec: `.scratch/phase-4/splash-screen/`. Store screenshots, the Play feature graphic and the listing text are Phase 5 (store listings).
 
 **Status:** built on `feature/splash-screen` (tickets 01 to 03 built, including docs; spec `.scratch/phase-4/splash-screen/spec.md`); ticket 04 (owner phone check) pending. Owner decisions are listed in `docs/decisions.md` ("Open after feature 7").
+
+### 8 · Dark mode
+The app follows a dark palette that matches the canvas `DarkColours` frame, by default the phone's setting, with an **Appearance** section in Settings under Units (`System | Light | Dark`, device-local, not in the backup). Added 2026-12-09, after the first seven. Spec: `.scratch/phase-4/dark-mode/spec.md`.
+
+**Status:** ready-for-agent; branch `feat/dark-mode`.
 
 ## Decisions so far
 - Free routine limit 3, not 2 (extra Phase 3 ticket); it lets push/pull/legs fit. The "Open" note on this in `docs/product.md` is closed.
