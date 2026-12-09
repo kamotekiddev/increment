@@ -50,11 +50,11 @@ export function SheetButton({ label, danger = false, onPress }: { label: string;
         borderRadius: radius.button,
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: danger ? colors.danger : colors.accent,
+        backgroundColor: danger ? colors.dangerFill : colors.accent,
         opacity: pressed ? opacity.pressed : 1,
       })}
     >
-      <Text tone="onAccent" style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.lead }}>
+      <Text tone={danger ? "onDanger" : "onAccent"} style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.lead }}>
         {label}
       </Text>
     </Pressable>

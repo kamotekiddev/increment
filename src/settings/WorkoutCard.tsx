@@ -40,7 +40,7 @@ export function WorkoutCard() {
           width: size.stepper,
           height: size.stepper,
           borderRadius: radius.pill,
-          backgroundColor: colors.bg,
+          backgroundColor: colors.fill,
           alignItems: "center",
           justifyContent: "center",
           opacity: !enabled ? opacity.disabled : pressed ? opacity.pressed : 1,

@@ -53,7 +53,7 @@ export function RestDay({ state, preview }: { state: Rest; preview: NextPreview 
               {Array.from({ length: bar.total }, (_, i) => (
                 <View
                   key={i}
-                  style={{ flex: 1, height: train.weekBar, borderRadius: radius.pill, backgroundColor: i < bar.filled ? colors.accent : colors.line }}
+                  style={{ flex: 1, height: train.weekBar, borderRadius: radius.pill, backgroundColor: i < bar.filled ? colors.accent : colors.track }}
                 />
               ))}
             </View>

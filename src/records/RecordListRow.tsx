@@ -21,7 +21,7 @@ export function RecordListRow({ row, first }: { row: RecordRow; first: boolean }
         gap: spacing.md,
         minHeight: progressPage.recordRow,
         borderTopWidth: first ? 0 : 1,
-        borderTopColor: colors.line,
+        borderTopColor: colors.hairline,
       }}
     >
       <View style={{ flex: 1, minWidth: 0, gap: 2 }}>

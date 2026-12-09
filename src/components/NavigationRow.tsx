@@ -43,7 +43,7 @@ export function NavigationRow({
     >
       {icon ? (
         <View
-          style={{ width: 36, height: 36, borderRadius: radius.sm, backgroundColor: colors.bg, alignItems: "center", justifyContent: "center" }}
+          style={{ width: 36, height: 36, borderRadius: radius.sm, backgroundColor: colors.fill, alignItems: "center", justifyContent: "center" }}
         >
           <Ionicons name={icon} size={size.check} color={colors.inkSoft} />
         </View>

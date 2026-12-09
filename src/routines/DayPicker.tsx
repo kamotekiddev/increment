@@ -51,7 +51,7 @@ export function DayPicker({ value, onToggle, disabled }: DayPickerProps) {
               alignItems: "center",
               justifyContent: "center",
               borderRadius: routinePage.dayRadius,
-              backgroundColor: on ? colors.accent : colors.bg,
+              backgroundColor: on ? colors.accent : colors.fill,
             }}
           >
             <Text

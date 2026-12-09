@@ -73,7 +73,7 @@ export function WelcomeBackScreen() {
                 justifyContent: "space-between",
                 minHeight: welcomeBack.rowHeight,
                 borderTopWidth: i === 0 ? 0 : 1,
-                borderTopColor: colors.line,
+                borderTopColor: colors.hairline,
               }}
             >
               <Text style={{ fontSize: fontSize.body, lineHeight: lineHeight.label, fontFamily: fontFamily.semibold }}>{label}</Text>

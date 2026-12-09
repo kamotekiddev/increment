@@ -87,7 +87,7 @@ export function ProUnlockedScreen() {
                 gap: spacing.md,
                 minHeight: progressPage.listRow,
                 borderTopWidth: i === 0 ? 0 : 1,
-                borderTopColor: colors.line,
+                borderTopColor: colors.hairline,
               }}
             >
               <Ionicons name="checkmark" size={18} color={colors.accent} />

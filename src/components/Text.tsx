@@ -3,7 +3,7 @@ import { Text as RNText, type TextProps as RNTextProps } from "react-native";
 import { fontFamily, fontSize, useColors, type Colors } from "@/theme";
 
 export type TextVariant = "body" | "label" | "caption" | "title" | "heading" | "numeral";
-export type TextTone = "ink" | "soft" | "muted" | "accent" | "danger" | "onAccent";
+export type TextTone = "ink" | "soft" | "muted" | "accent" | "danger" | "onAccent" | "onDanger";
 
 const variants: Record<TextVariant, { family: string; size: number; letterSpacing?: number }> = {
   body: { family: fontFamily.regular, size: fontSize.body },
@@ -24,6 +24,7 @@ const tones: Record<TextTone, keyof Colors> = {
   accent: "accent",
   danger: "danger",
   onAccent: "onAccent",
+  onDanger: "onDanger",
 };
 
 export interface TextProps extends RNTextProps {

@@ -113,7 +113,7 @@ export function QuestionShell({
             accessible
             accessibilityRole="progressbar"
             accessibilityLabel={label}
-            style={{ height: question.segmentHeight, borderRadius: question.segmentCorner, backgroundColor: colors.line }}
+            style={{ height: question.segmentHeight, borderRadius: question.segmentCorner, backgroundColor: colors.track }}
           >
             <View style={{ width: `${(filled / QUESTION_COUNT) * 100}%`, height: question.segmentHeight, borderRadius: question.segmentCorner, backgroundColor: colors.accent }} />
           </View>

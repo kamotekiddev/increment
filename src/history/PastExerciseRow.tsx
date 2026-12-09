@@ -20,7 +20,7 @@ export function PastExerciseRow({ card, first }: PastExerciseRowProps) {
         gap: spacing.sm,
         paddingVertical: spacing.md,
         borderTopWidth: first ? 0 : 1,
-        borderTopColor: colors.line,
+        borderTopColor: colors.hairline,
       }}
     >
       <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>

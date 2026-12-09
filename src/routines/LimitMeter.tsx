@@ -14,7 +14,7 @@ export function LimitMeter({ used, total, height = 5, gap = 4 }: { used: number;
             flex: 1,
             height,
             borderRadius: height / 2,
-            backgroundColor: i < used ? colors.accent : colors.line,
+            backgroundColor: i < used ? colors.accent : colors.track,
           }}
         />
       ))}

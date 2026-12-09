@@ -31,7 +31,7 @@ export function Button({ label, variant = "primary", large = false, stretch = fa
     variant === "primary"
       ? colors.accent
       : variant === "danger"
-        ? colors.danger
+        ? colors.dangerFill
         : variant === "secondary" || variant === "outlined" || variant === "dangerText"
           ? colors.card
           : "transparent";
@@ -60,10 +60,10 @@ export function Button({ label, variant = "primary", large = false, stretch = fa
         opacity: disabled ? opacity.disabled : pressed ? opacity.pressed : 1,
       })}
     >
-      {icon ? <Ionicons name={icon} size={size.icon} color={filled ? colors.onAccent : colors.ink} /> : null}
+      {icon ? <Ionicons name={icon} size={size.icon} color={variant === "danger" ? colors.onDanger : filled ? colors.onAccent : colors.ink} /> : null}
       <Text
         variant="label"
-        tone={filled ? "onAccent" : variant === "dangerText" ? "danger" : variant === "text" ? "soft" : "ink"}
+        tone={variant === "danger" ? "onDanger" : filled ? "onAccent" : variant === "dangerText" ? "danger" : variant === "text" ? "soft" : "ink"}
         style={variant === "text" ? { fontSize: fontSize.body } : large ? { fontSize: fontSize.action } : lead ? { fontSize: fontSize.lead } : undefined}
       >
         {label}

@@ -75,7 +75,7 @@ export function ScheduleScreen() {
                 minHeight: question.dayRowHeight,
                 paddingHorizontal: question.dayRowPadH,
                 borderTopWidth: i === 0 ? 0 : 1,
-                borderTopColor: colors.line,
+                borderTopColor: colors.hairline,
                 opacity: pressed ? opacity.pressed : 1,
               })}
             >

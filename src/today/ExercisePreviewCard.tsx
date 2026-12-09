@@ -35,7 +35,7 @@ export function ExercisePreviewCard({ preview, rowHeight = train.listRow }: { pr
                   justifyContent: "space-between",
                   gap: spacing.md,
                   borderTopWidth: i === 0 ? 0 : 1,
-                  borderTopColor: colors.line,
+                  borderTopColor: colors.hairline,
                 }}
               >
                 <Text variant="label" numberOfLines={1} style={{ flex: 1, fontSize: fontSize.body }}>

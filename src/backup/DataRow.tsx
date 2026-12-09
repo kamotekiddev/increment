@@ -34,7 +34,7 @@ export function DataRow({ icon, title, subtitle, onPress, proTag = false, danger
         alignItems: "center",
         gap: spacing.md,
         borderTopWidth: divider ? 1 : 0,
-        borderTopColor: colors.line,
+        borderTopColor: colors.hairline,
         opacity: pressed ? opacity.pressed : 1,
       })}
     >

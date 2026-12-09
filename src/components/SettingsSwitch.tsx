@@ -34,7 +34,7 @@ function AndroidSwitch({ value, onValueChange, accessibilityLabel }: SettingsSwi
         width: size.switchTrackWidth,
         height: size.switchTrackHeight,
         borderRadius: size.switchTrackHeight / 2,
-        backgroundColor: value ? colors.accent : colors.sunk,
+        backgroundColor: value ? colors.accent : colors.track,
         justifyContent: "center",
         paddingHorizontal: size.switchInset,
       }}
@@ -68,7 +68,7 @@ export function SettingsSwitch(props: SettingsSwitchProps) {
           accessibilityLabel={props.accessibilityLabel}
           value={props.value}
           onValueChange={props.onValueChange}
-          trackColor={{ false: colors.sunk, true: colors.accent }}
+          trackColor={{ false: colors.track, true: colors.accent }}
           thumbColor={colors.onAccent}
         />
       )}

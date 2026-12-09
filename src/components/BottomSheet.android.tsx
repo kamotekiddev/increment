@@ -61,7 +61,7 @@ export function BottomSheet({ visible, onDismiss, children }: BottomSheetProps) 
               <View
                 accessibilityElementsHidden
                 importantForAccessibility="no-hide-descendants"
-                style={{ alignSelf: "center", width: chooseSheet.grabberWidth, height: chooseSheet.grabberHeight, borderRadius: radius.pill, backgroundColor: colors.lineStrong, marginBottom: GRABBER_GAP - spacing.lg }}
+                style={{ alignSelf: "center", width: chooseSheet.grabberWidth, height: chooseSheet.grabberHeight, borderRadius: radius.pill, backgroundColor: colors.track, marginBottom: GRABBER_GAP - spacing.lg }}
               />
               {children}
             </ScrollView>

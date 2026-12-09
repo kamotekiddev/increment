@@ -94,7 +94,7 @@ export function RestorePreviewScreen() {
               minHeight: size.settingsCardRow,
               justifyContent: "center",
               borderTopWidth: StyleSheet.hairlineWidth,
-              borderTopColor: colors.line,
+              borderTopColor: colors.hairline,
               opacity: pressed ? opacity.pressed : 1,
             })}
           >
