@@ -15,6 +15,13 @@ const variants: Record<TextVariant, { family: string; size: number; letterSpacin
   numeral: { family: fontFamily.extrabold, size: fontSize.numeral, letterSpacing: -1 },
 };
 
+/**
+ * How far the phone's text size may scale each variant. Big type (headings, titles, numerals) stops at 1.5x, so a
+ * screen title never outgrows its row; running text stops at 2x, which is the Android maximum and plenty for reading.
+ * Without a cap, the iOS accessibility sizes (up to about 3x) push headings under buttons and labels off the screen.
+ */
+const maxScale: Record<TextVariant, number> = { body: 2, label: 2, caption: 2, title: 1.5, heading: 1.5, numeral: 1.5 };
+
 const tabular = { fontVariant: ["tabular-nums" as const] };
 
 const tones: Record<TextTone, keyof Colors> = {
@@ -39,6 +46,7 @@ export function Text({ variant = "body", tone = "ink", numeric = false, style, .
   const v = variants[variant];
   return (
     <RNText
+      maxFontSizeMultiplier={maxScale[variant]}
       {...rest}
       style={[{ color: colors[tones[tone]], fontFamily: v.family, fontSize: v.size, letterSpacing: v.letterSpacing }, numeric || variant === "numeral" ? tabular : null, style]}
     />

@@ -33,7 +33,12 @@ export function TabButton({ icon, label, isFocused, ...props }: TabButtonProps) 
       })}
     >
       <Ionicons name={icon} size={train.tabIcon} color={color} />
-      <Text style={{ color, fontFamily: fontFamily.semibold, fontSize: train.tabLabel, lineHeight: train.tabLabelLine }} numberOfLines={1}>
+      {/* The bar is a fixed row of five, so its labels scale less than running text (1.3x: "Progress" still fits at 200%). */}
+      <Text
+        maxFontSizeMultiplier={1.3}
+        style={{ color, fontFamily: fontFamily.semibold, fontSize: train.tabLabel, lineHeight: train.tabLabelLine }}
+        numberOfLines={1}
+      >
         {label}
       </Text>
     </Pressable>

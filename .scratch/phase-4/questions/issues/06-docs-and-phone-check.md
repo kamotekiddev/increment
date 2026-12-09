@@ -18,3 +18,6 @@
 ## Comments
 
 Docs done by the agent (architecture, decisions, screens, map). The phone checklist above is the owner's: run it on iOS and Android with a development build and record the result here.
+
+## Comments
+- 2026-12-09, simulator pass (not a phone check, boxes left for the owner): see `.scratch/phase-4/simulator-check-2026-12-09.md` for what passed and what still needs a phone.

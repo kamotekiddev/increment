@@ -11,3 +11,6 @@
 - [ ] Permission allowed and denied
 - [ ] Welcome back: Pro found, not found, restore, cancel, Done
 - [ ] Largest text size fits on both screens
+
+## Comments
+- 2026-12-09, simulator pass (not a phone check, boxes left for the owner): see `.scratch/phase-4/simulator-check-2026-12-09.md` for what passed and what still needs a phone.

@@ -40,6 +40,7 @@ export function WeekStrip({ days }: { days: StripDay[] }) {
             }}
           >
             <Text
+              maxFontSizeMultiplier={1.3}
               tone={filled ? "onAccent" : "muted"}
               style={{ fontFamily: fontFamily.medium, fontSize: train.stripDay, lineHeight: train.stripDayLine }}
               numberOfLines={1}
@@ -47,6 +48,7 @@ export function WeekStrip({ days }: { days: StripDay[] }) {
               {day.label}
             </Text>
             <Text
+              maxFontSizeMultiplier={1.3}
               numeric
               tone={filled ? "onAccent" : "ink"}
               style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.action, lineHeight: 20 }}

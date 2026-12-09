@@ -16,6 +16,7 @@ import { scheduleAutoBackup } from "@/backup/autoBackupRun";
 import { Text } from "@/components";
 import { loadOnboardedOnce, takeRoutinesLanding, useOnboarded, useRemindersStepOpen } from "@/onboarding";
 import { refreshReminders } from "@/reminders";
+import { registerReminderRefresh } from "@/reminders/runRefresh";
 import { useDatabase } from "@/db/useDatabase";
 import { loadProOnce, proStore, startProStoreChecks, useProUnlockedScreen } from "@/pro";
 import { loadAppearanceOnce, loadReminderSettingsOnce, loadUnitOnce, loadWorkoutSettingsOnce } from "@/settings";
@@ -32,6 +33,7 @@ export const unstable_settings = { anchor: "welcome" };
 
 SplashScreen.preventAutoHideAsync();
 setupRestNotifications();
+registerReminderRefresh();
 
 export default function RootLayout() {
   useReminderTap();

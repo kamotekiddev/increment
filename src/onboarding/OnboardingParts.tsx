@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Text } from "@/components";
-import { fontFamily, onboardingGutter, quickStart, spacing, welcomeHero } from "@/theme";
+import { fontFamily, onboardingGutter, quickStart, spacing, useColors, welcomeHero } from "@/theme";
 
 import { footerPadding } from "./footerSpace";
 
@@ -26,12 +26,18 @@ export function OnboardingTitle({ look, children }: { look: keyof typeof TITLE_L
 /** The buttons pinned to the bottom of an onboarding screen, clear of the home indicator. */
 export function OnboardingFooter({ gap, onHeight, children }: { gap: number; onHeight?: (height: number) => void; children: ReactNode }) {
   const insets = useSafeAreaInsets();
+  const colors = useColors();
+  const offset = Math.max(insets.bottom, spacing.xl);
+  if (!onHeight) {
+    return <View style={{ position: "absolute", left: onboardingGutter, right: onboardingGutter, bottom: offset, gap }}>{children}</View>;
+  }
+  // A screen that scrolls under its footer gets a solid backing the full width, so rows never show through the buttons at large text.
   return (
     <View
-      onLayout={onHeight ? (e) => onHeight(e.nativeEvent.layout.height) : undefined}
-      style={{ position: "absolute", left: onboardingGutter, right: onboardingGutter, bottom: Math.max(insets.bottom, spacing.xl), gap }}
+      onLayout={(e) => onHeight(e.nativeEvent.layout.height - offset)}
+      style={{ position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: onboardingGutter, paddingBottom: offset, backgroundColor: colors.bg }}
     >
-      {children}
+      <View style={{ gap }}>{children}</View>
     </View>
   );
 }
