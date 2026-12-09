@@ -34,7 +34,7 @@ export function Segmented<T extends string>({
   size: "compact" | "wide";
   track: "card" | "sunk";
   accessibilityLabel: string;
-  /** `compact` only: a rounded-rectangle track and options (the Settings Weights control) instead of a pill. */
+  /** A rounded-rectangle track and options (the Settings Weights and Appearance controls) instead of a pill. */
   square?: boolean;
   /** `compact` only: the taller option (Quick start's Weights row draws 38 x 48). */
   tall?: boolean;
@@ -50,9 +50,9 @@ export function Segmented<T extends string>({
       style={{
         flexDirection: "row",
         backgroundColor: colors[track],
-        borderRadius: compact ? (square ? radius.sm - 2 : radius.pill) : radius.lg,
+        borderRadius: square ? radius.sm - 2 : compact ? radius.pill : radius.lg,
         padding: square ? 3 : spacing.xs,
-        gap: compact ? (square ? 2 : 0) : spacing.xs,
+        gap: square ? 2 : compact ? 0 : spacing.xs,
       }}
     >
       {options.map((option) => {
@@ -66,8 +66,8 @@ export function Segmented<T extends string>({
             hitSlop={compact ? { top: slop, bottom: slop } : undefined}
             onPress={() => onChange(option.value)}
             style={{
-              ...(compact ? { width: tall ? sizes.segmentTallWidth : 46, height } : { flex: 1, height: sizes.round - spacing.xs }),
-              borderRadius: compact ? (square ? radius.sm - 4 : radius.pill) : radius.inset,
+              ...(compact ? { width: tall ? sizes.segmentTallWidth : 46, height } : { flex: 1, height: square ? sizes.round - spacing.sm : sizes.round - spacing.xs }),
+              borderRadius: square ? radius.sm - 4 : compact ? radius.pill : radius.inset,
               alignItems: "center",
               justifyContent: "center",
               backgroundColor: selected ? colors.accent : "transparent",

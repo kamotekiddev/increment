@@ -4,10 +4,13 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] The `Settings` frame has the Appearance section under Units, with System selected and its note.
-- [ ] The `SettingsDark` frame has the same section in the dark palette.
-- [ ] The three notes are in the frames or an interactive state: "System follows your phone's light or dark setting.", "Always light, whatever your phone is set to.", "Always dark, whatever your phone is set to."
-- [ ] The `DarkColours` frame's description is reworded for the override.
-- [ ] The owner has looked at the frames. **Ticket 04 does not start before this box is ticked.**
+- [x] The `Settings` frame has the Appearance section under Units, with System selected and its note.
+- [x] The `SettingsDark` frame has the same section in the dark palette.
+- [x] The three notes are in the frames or an interactive state: "System follows your phone's light or dark setting.", "Always light, whatever your phone is set to.", "Always dark, whatever your phone is set to."
+- [x] The `DarkColours` frame's description is reworded for the override.
+- [x] The owner has looked at the frames. **Ticket 04 does not start before this box is ticked.**
+
+## Comments
+- Done on the canvas (`Settings`, `SettingsDark`, `DarkColours`); the frames are interactive, so the three notes show as the options are tapped. The owner approved the design on 2026-12-09.

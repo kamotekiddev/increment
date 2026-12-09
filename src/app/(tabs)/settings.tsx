@@ -2,6 +2,7 @@ import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Text } from "@/components";
+import { AppearanceCard } from "@/settings/AppearanceCard";
 import { DeveloperCard } from "@/settings/DeveloperCard";
 import { ProCard } from "@/settings/ProCard";
 import { ReminderCard } from "@/settings/ReminderCard";
@@ -21,6 +22,7 @@ export default function SettingsScreen() {
       <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.xl - 4, paddingBottom: spacing.xxl * 4, gap: spacing.xl - 4 }}>
         <ProCard />
         <UnitCard />
+        <AppearanceCard />
         <WorkoutCard />
         <ReminderCard />
         <YourDataRow />
