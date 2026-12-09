@@ -4,13 +4,13 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Every dark value matches the canvas `DarkColours` frame; the splash keeps its own colours.
-- [ ] The new roles exist in light and dark, and the type still forces both sets to have the same keys.
-- [ ] The contrast test covers every text and icon pair in both palettes and passes, or lists each failing pair for the owner.
-- [ ] The light palette's existing values are unchanged.
-- [ ] The exported PDF report still uses light only.
+- [x] Every dark value matches the canvas `DarkColours` frame; the splash keeps its own colours.
+- [x] The new roles exist in light and dark, and the type still forces both sets to have the same keys.
+- [x] The contrast test covers every text and icon pair in both palettes and passes, or lists each failing pair for the owner.
+- [x] The light palette's existing values are unchanged.
+- [x] The exported PDF report still uses light only.
 
 ## Comments
 - Built on `feat/dark-mode`. Mapping and the four derived values, plus one table/frame conflict for the owner, are in `.scratch/phase-4/dark-mode/notes.md`. Contrast passes for every pair in both palettes.
