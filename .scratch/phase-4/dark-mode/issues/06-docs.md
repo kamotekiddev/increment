@@ -4,9 +4,9 @@
 
 **Blocked by:** 04, 05
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] `docs/design-system.md` is updated as above, with the new role tokens listed.
-- [ ] `docs/screens.md`'s Settings row describes the Appearance section and its notes.
-- [ ] `GLOSSARY.md` has **Appearance** (System, Light or Dark; device-local, not in the backup).
-- [ ] `.scratch/phase-4/map.md` shows feature 8's status.
+- [x] `docs/design-system.md` is updated as above, with the new role tokens listed.
+- [x] `docs/screens.md`'s Settings row describes the Appearance section and its notes.
+- [x] `GLOSSARY.md` has **Appearance** (System, Light or Dark; device-local, not in the backup).
+- [x] `.scratch/phase-4/map.md` shows feature 8's status.

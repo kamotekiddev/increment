@@ -26,9 +26,15 @@ The full system lives at https://claude.ai/artifact/2eEe2GhySr9xx6LqTbmGhs. This
 | accent-layer-2 | `#B9D7C4` | Third bar of the Exercise detail hero |
 | danger | `#C62828` | Destructive actions |
 | danger-tint | `#FDECEC` | Icon circle on the delete and remove sheets |
-| line-strong | `#C9C9CC` | Dashed outline of an empty state |
+| line-strong | `#C9C9CC` | Dashed outline of an empty state (the canvas "Control") |
+| hairline | `#EDEDEA` | Dividers between rows inside a card (`line` is the outline of a chip or the tab bar) |
+| fill | `#F4F4F2` | Grey buttons, the Pro tag, the − / + of a stepper inside a card |
+| track | `#D9D9D6` | A switch that is off, sheet grabbers, deck dots, progress bars |
+| selected-segment | `#FFFFFF` | A selected option that is not an accent pill |
+| danger-fill | `#C62828` | A filled destructive button (`danger` is destructive text and icons) |
+| on-danger | `#FFFFFF` | The label on `danger-fill` |
 
-The accent moved from purple `#5B3DF5` to green `#157A3B` on 2026-12-04 (owner redesign, the canvas frames). The canvas also offers `#166534`, `#047857` and `#0F766E` as accent options. The tint line and the two deck layers are derived from the green (the old layers were 40% and 70% of the way to white); the canvas does not define them, so confirm them with the owner. A dark theme is defined in the design system's `tokens.json`.
+The accent moved from purple `#5B3DF5` to green `#157A3B` on 2026-12-04 (owner redesign, the canvas frames). The canvas also offers `#166534`, `#047857` and `#0F766E` as accent options. The tint line and the two deck layers are derived from the green (the old layers were 40% and 70% of the way to white); the canvas does not define them, so confirm them with the owner. The dark palette is the canvas `DarkColours` frame (see Dark theme below).
 
 ## Opacity
 | Token | Value | Use |
@@ -91,6 +97,7 @@ The mark is **Steps**: three bars rising in equal steps, the shape of progressiv
 - The splash is the plain Steps mark, no wordmark, 76 pt wide, centred (owner approved, 2026-12-01). Light: `#E8F5EC` (accent-tint) background with the accent `#157A3B` mark. Dark: `#10291A` background with a `#4FB377` mark (the `SplashDark` frame). **The splash deliberately no longer matches the icon** (white bars on accent): it is the accent mark on a tint, not white on accent. Android 12+ draws the same colours in its system splash.
 - Splash files: `assets/images/splash-icon.png` (light, from `increment-symbol.svg`) and `splash-icon-dark.png` (dark, from `increment-symbol-dark.svg`, the bars in `#4FB377`), set in the `expo-splash-screen` entry of `app.json` with a `dark` variant. A Jest test (`src/splash/splash.test.ts`) checks the entry, both backgrounds and the image files.
 - The splash stays up until the root layout (`src/app/_layout.tsx`) hides it, once fonts and the database are ready. It then shows Welcome on a fresh install and Today after onboarding.
-- **Dark theme (proposed, owner to confirm).** `darkColors` in `src/theme/tokens.ts` has the same keys as `lightColors`. `useColors()` returns it when the phone is in dark mode (`userInterfaceStyle` is `automatic`; there is no in-app switch yet). Its accent `#4FB377` and accent tint `#10291A` are the dark splash colours, so the mark-colour rule below holds in dark. Every text and icon pair is checked in both palettes by `src/theme/contrast.test.ts`. Light stays the only palette for the exported PDF report (`src/export/reportBuild.ts`).
+- **Dark theme.** The canvas `DarkColours` frame is the source of truth (owner decision, 2026-12-09); `darkColors` in `src/theme/tokens.ts` carries its values, with the same keys as `lightColors` and the roles above in both. Four entries are derived, not drawn on the canvas, and are listed for the owner in `.scratch/phase-4/dark-mode/notes.md` (`accent-layer-1`, `accent-tint-line`, `danger-tint`, `warn`). Every text and icon pair is checked in both palettes by `src/theme/contrast.test.ts`. Light stays the only palette for the exported PDF report (`src/export/reportBuild.ts`).
+- **Appearance.** `useColors()` draws the theme the lifter chose in Settings, Appearance (System, Light or Dark; System follows the phone, `userInterfaceStyle` is `automatic`). The choice is saved on this phone only (the `appearance` key in the `settings` table), is not in the backup, and survives Delete all data. It is applied to React Native's `Appearance`, so the status bar, keyboard and system alerts follow it too. **The splash is the exception:** the phone draws it before the app runs, so it follows the phone's theme, and a lifter whose pick differs from the phone sees the other theme's splash for about a second.
 - Generated files Expo reads: `assets/images/icon.png`, `android-icon-foreground.png`, `android-icon-background.png`, `android-icon-monochrome.png`, `splash-icon.png`, `splash-icon-dark.png`, `favicon.png`, and the iOS layer `assets/expo.icon/Assets/increment-steps.svg`. Re-export them from the brand SVGs when the mark changes.
 - Don't recolor the bars individually (the 45% fade is the only difference between them), add a fourth bar, or put the mark on a color other than white, `bg`, `accent-tint` or accent (the dark splash uses the dark counterparts, see above).

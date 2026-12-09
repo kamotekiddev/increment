@@ -68,7 +68,7 @@ The icon is done (owner, 2026-11-27, see `docs/design-system.md`, Logo and app i
 ### 8 · Dark mode
 The app follows a dark palette that matches the canvas `DarkColours` frame, by default the phone's setting, with an **Appearance** section in Settings under Units (`System | Light | Dark`, device-local, not in the backup). Added 2026-12-09, after the first seven. Spec: `.scratch/phase-4/dark-mode/spec.md`.
 
-**Status:** ready-for-agent; branch `feat/dark-mode`.
+**Status:** built on `feat/dark-mode` (tickets 01 to 06; spec `.scratch/phase-4/dark-mode/spec.md`); docs updated; owner phone check pending (ticket 07).
 
 ## Decisions so far
 - Free routine limit 3, not 2 (extra Phase 3 ticket); it lets push/pull/legs fit. The "Open" note on this in `docs/product.md` is closed.
