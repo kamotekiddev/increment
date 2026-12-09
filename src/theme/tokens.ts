@@ -33,9 +33,67 @@ export const lightColors = {
   dangerTint: "#FDECEC",
   /** Caution mark: the notifications-off note in Settings. */
   warn: "#B4541A",
+  /** Row dividers inside a card (the canvas "Hairline"; `line` is the outline of a chip or the tab bar). */
+  hairline: "#EDEDEA",
+  /** Grey buttons, the Pro tag and the − / + of a stepper inside a card (canvas "Fill"). */
+  fill: "#F4F4F2",
+  /** The off state of a switch, sheet grabbers, deck dots and chart bars (canvas "Track"). */
+  track: "#D9D9D6",
+  /** The selected option of a segmented control that is not drawn as an accent pill (canvas "Selected segment"). */
+  selectedSegment: "#FFFFFF",
+  /** A filled destructive button (Restore, Delete); `danger` is destructive text and icons. */
+  dangerFill: "#C62828",
+  /** The label and icon on `dangerFill`. */
+  onDanger: "#FFFFFF",
 } as const;
 
 export type Colors = { [K in keyof typeof lightColors]: string };
+
+/**
+ * The dark set, used when the app resolves to dark. Same keys as `lightColors` (the `Colors` type enforces it).
+ * Values are the design canvas `DarkColours` frame (owner decision 2026-12-09: the canvas is the source of truth).
+ * Where the canvas draws no value, the entry is derived and marked below; see `.scratch/phase-4/dark-mode/notes.md`.
+ * `src/theme/contrast.test.ts` checks every pair in both sets.
+ */
+export const darkColors: Colors = {
+  bg: "#121312",
+  bgClear: "#12131200",
+  card: "#1C1D1C",
+  /** The canvas draws the segmented track, steppers and Pro tag as Fill `#2A2B29`, not the "Track (sunken)" row (`#121312`). */
+  sunk: "#2A2B29",
+  line: "#2E2F2D",
+  ink: "#F2F2EF",
+  inkSoft: "#CFCFCB",
+  inkMuted: "#A1A19C",
+  iconFaint: "#7E7E79",
+  /** The canvas "Control" row (radio rings, dashed outlines). */
+  lineStrong: "#6A6B66",
+  accent: "#4FB377",
+  accentTint: "#183322",
+  /** Derived: the canvas draws no divider on the accent tint. */
+  accentTintLine: "#264A33",
+  /** The canvas "Accent peek" row (next deck card, search highlight). */
+  searchHighlight: "#1F4229",
+  /** The canvas sheet backdrop is black at 62%. */
+  scrim: "#0000009E",
+  /** Derived: the canvas draws only the next deck card (`accentLayer2`). */
+  accentLayer1: "#2F6B47",
+  accentLayer2: "#1F4229",
+  onAccent: "#0B2414",
+  onAccentTint: "#FFFFFF2E",
+  /** The canvas "Danger text" row. */
+  danger: "#FF7B72",
+  /** Derived: the canvas draws no tinted delete circle in dark. */
+  dangerTint: "#3A1719",
+  /** Derived: the canvas draws no caution colour in dark. */
+  warn: "#E8905A",
+  hairline: "#2A2B29",
+  fill: "#2A2B29",
+  track: "#4A4B47",
+  selectedSegment: "#363734",
+  dangerFill: "#C83A31",
+  onDanger: "#FFFFFF",
+};
 
 export const spacing = {
   xs: 4,

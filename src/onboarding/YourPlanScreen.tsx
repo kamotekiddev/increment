@@ -111,7 +111,7 @@ export function YourPlanScreen() {
                 gap: yourPlan.dayGap,
                 minHeight: d.routine ? yourPlan.row : yourPlan.restRow,
                 borderTopWidth: i === 0 ? 0 : 1,
-                borderTopColor: colors.line,
+                borderTopColor: colors.hairline,
               }}
             >
               <Text style={{ width: yourPlan.dayWidth, fontSize: fontSize.label, fontFamily: d.routine ? fontFamily.semibold : fontFamily.medium, color: d.routine ? colors.accent : colors.inkMuted }}>

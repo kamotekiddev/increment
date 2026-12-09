@@ -81,7 +81,7 @@ export default function RoutinesScreen() {
             )}
             <View style={{ backgroundColor: colors.card, borderRadius: radius.panel, overflow: "hidden" }}>
               {routines.map((routine, index) => (
-                <View key={routine.id} style={index > 0 ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line } : undefined}>
+                <View key={routine.id} style={index > 0 ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.hairline } : undefined}>
                   <RoutineRow
                     routine={routine}
                     locked={lockedIds.has(routine.id)}

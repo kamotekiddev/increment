@@ -157,7 +157,7 @@ function DeckDots({ total, index }: { total: number; index: number }) {
             width: d.current ? deck.dotCurrentWidth : deck.dot,
             height: deck.dot,
             borderRadius: radius.pill,
-            backgroundColor: d.current ? colors.accent : colors.line,
+            backgroundColor: d.current ? colors.accent : colors.track,
           }}
         />
       ))}

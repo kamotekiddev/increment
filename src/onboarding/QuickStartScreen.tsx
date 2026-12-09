@@ -114,7 +114,7 @@ export function QuickStartScreen() {
                   gap: spacing.sm,
                   minHeight: quickStart.defaultRow,
                   borderTopWidth: i === 0 ? 0 : 1,
-                  borderTopColor: colors.line,
+                  borderTopColor: colors.hairline,
                   opacity: pressed ? opacity.pressed : 1,
                 })}
               >
@@ -127,7 +127,7 @@ export function QuickStartScreen() {
                 <Ionicons name="chevron-forward" size={size.check} color={colors.iconFaint} />
               </Pressable>
             ))}
-            <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: quickStart.unitRow, borderTopWidth: 1, borderTopColor: colors.line }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: quickStart.unitRow, borderTopWidth: 1, borderTopColor: colors.hairline }}>
               <Text tone="muted" style={{ flex: 1, fontSize: fontSize.label }}>
                 Weights
               </Text>
@@ -152,7 +152,7 @@ export function QuickStartScreen() {
                   gap: quickStart.weekGap,
                   minHeight: quickStart.planRow,
                   borderTopWidth: i === 0 ? 0 : 1,
-                  borderTopColor: colors.line,
+                  borderTopColor: colors.hairline,
                 }}
               >
                 <Text tone="accent" style={{ width: quickStart.dayWidth, fontSize: fontSize.label, fontFamily: fontFamily.semibold }}>

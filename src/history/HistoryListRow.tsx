@@ -42,7 +42,7 @@ export function HistoryListRow({ row, first, last, onPress }: HistoryListRowProp
           alignItems: "center",
           gap: 14,
           borderTopWidth: first ? 0 : 1,
-          borderTopColor: colors.line,
+          borderTopColor: colors.hairline,
         }}
       >
         <View

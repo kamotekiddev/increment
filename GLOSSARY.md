@@ -160,6 +160,10 @@ _Avoid_: Log, session history, Exercise history
 The weight system the lifter has chosen to see and type weights in, kg or lb. One global choice. It changes only what is shown and read; a set keeps the number and unit it was typed in, and switching never changes a stored set.
 _Avoid_: Measurement system, weight mode
 
+**Appearance**:
+Which theme the app is drawn in: System (follows the phone's light or dark setting), Light or Dark. One global choice, saved on this phone only and not in a backup. It changes colours only; the splash always follows the phone.
+_Avoid_: Theme mode, colour scheme
+
 **Onboarding**:
 The first-launch flow on a fresh install: Welcome, the questions, Your plan and the Reminders step, or Quick start, or Welcome back. It shows once. It is done when the lifter taps Start training, Quick start or Done on Welcome back, never before, and restoring a Backup or deleting all data never brings it back.
 _Avoid_: Setup, tutorial, intro

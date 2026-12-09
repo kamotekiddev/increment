@@ -69,7 +69,7 @@ export function ChooseExerciseSheet({ visible, exercises, currentId, onSelect, o
       accessibilityState={{ selected: e.exerciseId === currentId }}
       accessibilityLabel={`${e.name}, ${rowDetail(e)}`}
       onPress={() => pick(e.exerciseId)}
-      style={({ pressed }) => ({ minHeight: hideDetail ? 52 : 58, flexDirection: "row", alignItems: "center", gap: spacing.sm + 2, paddingVertical: spacing.sm, borderTopWidth: index === 0 ? 0 : 1, borderTopColor: colors.line, opacity: pressed ? opacity.pressed : 1 })}
+      style={({ pressed }) => ({ minHeight: hideDetail ? 52 : 58, flexDirection: "row", alignItems: "center", gap: spacing.sm + 2, paddingVertical: spacing.sm, borderTopWidth: index === 0 ? 0 : 1, borderTopColor: colors.hairline, opacity: pressed ? opacity.pressed : 1 })}
     >
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text numberOfLines={1} style={{ fontFamily: fontFamily.semibold, fontSize: fontSize.body, lineHeight: lineHeight.label }}>
@@ -119,7 +119,7 @@ export function ChooseExerciseSheet({ visible, exercises, currentId, onSelect, o
           }}
         >
           <View style={{ alignItems: "center", paddingTop: spacing.sm + 2 }}>
-            <View style={{ width: chooseSheet.grabberWidth, height: chooseSheet.grabberHeight, borderRadius: radius.pill, backgroundColor: colors.lineStrong }} />
+            <View style={{ width: chooseSheet.grabberWidth, height: chooseSheet.grabberHeight, borderRadius: radius.pill, backgroundColor: colors.track }} />
           </View>
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingLeft: routinePage.side, paddingRight: spacing.md, paddingTop: spacing.md + 2 }}>
             <Text accessibilityRole="header" style={{ fontFamily: fontFamily.bold, fontSize: fontSize.titleLg, lineHeight: lineHeight.heading, letterSpacing: -0.4 }}>

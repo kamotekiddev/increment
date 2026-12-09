@@ -126,7 +126,7 @@ function ReorderItem({
           alignItems: "center",
           gap: 12,
           borderTopWidth: first || held ? 0 : 1,
-          borderTopColor: colors.line,
+          borderTopColor: colors.hairline,
           transform: [{ translateY: held ? dy : shift }],
           zIndex: held ? 2 : 0,
         },

@@ -23,7 +23,7 @@ export function FileSummaryCard({ name, detail, rows, children }: { name: string
       {rows.map(([label, value]) => (
         <View
           key={label}
-          style={{ flexDirection: "row", justifyContent: "space-between", gap: spacing.md, paddingVertical: spacing.sm + 1, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line }}
+          style={{ flexDirection: "row", justifyContent: "space-between", gap: spacing.md, paddingVertical: spacing.sm + 1, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.hairline }}
         >
           <Text tone="muted" style={{ fontSize: fontSize.label, lineHeight: lineHeight.label }}>
             {label}

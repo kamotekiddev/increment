@@ -1,5 +1,5 @@
 import { blend, contrastRatio } from "./contrast";
-import { lightColors, opacity, type Colors } from "./tokens";
+import { darkColors, lightColors, opacity, type Colors } from "./tokens";
 
 type Token = keyof Colors;
 
@@ -25,7 +25,8 @@ const TEXT_PAIRS: Record<string, Token[]> = {
   inkMuted: ["bg", "card", "sunk", "accentTint"],
   accent: ["bg", "card", "sunk", "accentTint"],
   danger: ["bg", "card", "sunk", "dangerTint"],
-  onAccent: ["accent", "danger"],
+  onAccent: ["accent"],
+  onDanger: ["dangerFill"],
 };
 
 /** Icons and glyphs (no words) and the large text: a 3:1 floor. */
@@ -48,17 +49,22 @@ const NON_TEXT_PAIRS: Record<string, Token[]> = {
 const rows = (pairs: Record<string, Token[]>) =>
   Object.entries(pairs).flatMap(([fg, bgs]) => bgs.map((bg) => [fg, bg] as const));
 
-describe("palette contrast", () => {
+const palettes: [string, Colors][] = [
+  ["light", lightColors],
+  ["dark", darkColors],
+];
+
+describe.each(palettes)("%s palette contrast", (_name, palette) => {
   it.each(rows(TEXT_PAIRS))("text %s on %s is at least 4.5:1", (fg, bg) => {
-    expect(contrastRatio(lightColors[fg as Token], lightColors[bg])).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(palette[fg as Token], palette[bg])).toBeGreaterThanOrEqual(4.5);
   });
 
   it("soft white text on the accent (onAccentSoft opacity) is at least 4.5:1", () => {
-    const soft = blend(lightColors.onAccent, lightColors.accent, opacity.onAccentSoft);
-    expect(contrastRatio(soft, lightColors.accent)).toBeGreaterThanOrEqual(4.5);
+    const soft = blend(palette.onAccent, palette.accent, opacity.onAccentSoft);
+    expect(contrastRatio(soft, palette.accent)).toBeGreaterThanOrEqual(4.5);
   });
 
   it.each(rows(NON_TEXT_PAIRS))("icon or large-text %s on %s is at least 3:1", (fg, bg) => {
-    expect(contrastRatio(lightColors[fg as Token], lightColors[bg])).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(palette[fg as Token], palette[bg])).toBeGreaterThanOrEqual(3);
   });
 });

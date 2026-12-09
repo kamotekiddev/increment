@@ -33,7 +33,7 @@ function Stat({ value, unit, label, spokenUnit, stacked, divided }: { value: str
       style={{
         flex: stacked ? undefined : 1,
         gap: 2,
-        ...(divided && !stacked ? { borderLeftWidth: 1, borderLeftColor: colors.line, paddingLeft: 14 } : null),
+        ...(divided && !stacked ? { borderLeftWidth: 1, borderLeftColor: colors.hairline, paddingLeft: 14 } : null),
       }}
     >
       <Text numeric style={{ fontFamily: fontFamily.bold, fontSize: train.stat, lineHeight: train.statLine, letterSpacing: -1.1 }}>
@@ -110,7 +110,7 @@ function ExerciseRow({ card, records, first }: { card: SummaryCard; records: Rec
         minHeight: train.summaryRow,
         paddingVertical: 10,
         borderTopWidth: first ? 0 : 1,
-        borderTopColor: colors.line,
+        borderTopColor: colors.hairline,
       }}
     >
       <View style={{ flex: 1, gap: 2 }}>

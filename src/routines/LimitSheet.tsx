@@ -60,7 +60,7 @@ export function LimitSheet({ visible, onDismiss, backTo }: LimitSheetProps) {
         {LIMIT_SHEET_BENEFITS.map((benefit, i) => (
           <View
             key={benefit}
-            style={{ minHeight: 50, flexDirection: "row", alignItems: "center", gap: 10, borderTopWidth: i === 0 ? 0 : 1, borderTopColor: colors.line }}
+            style={{ minHeight: 50, flexDirection: "row", alignItems: "center", gap: 10, borderTopWidth: i === 0 ? 0 : 1, borderTopColor: colors.hairline }}
           >
             <Ionicons name="checkmark" size={size.icon - 2} color={colors.accent} />
             <Text style={{ flex: 1, fontSize: fontSize.body, lineHeight: 22 }}>{benefit}</Text>

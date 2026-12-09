@@ -31,7 +31,7 @@ export function SettingsSection({ title, note, children }: { title?: string; not
       ) : null}
       <View style={{ backgroundColor: colors.card, borderRadius: radius.panel, overflow: "hidden" }}>
         {rows.map((row, index) => (
-          <View key={index} style={index > 0 ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line } : undefined}>
+          <View key={index} style={index > 0 ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.hairline } : undefined}>
             {row}
           </View>
         ))}

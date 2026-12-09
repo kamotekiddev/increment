@@ -47,7 +47,7 @@ export function RoutineChooserSheet({ visible, exerciseName, rows, onPick, onDis
                   alignItems: "center",
                   gap: spacing.md,
                   borderTopWidth: index === 0 ? 0 : 1,
-                  borderTopColor: colors.line,
+                  borderTopColor: colors.hairline,
                   opacity: disabled ? opacity.disabled : pressed ? opacity.pressed : 1,
                 })}
               >

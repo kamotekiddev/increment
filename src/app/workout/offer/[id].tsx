@@ -76,7 +76,7 @@ export default function OfferScreen() {
           {offers.map((o, i) => (
             <View
               key={o.workoutExerciseId}
-              style={{ flex: 1, height: train.offerBar, borderRadius: radius.pill, backgroundColor: i <= index ? colors.accent : colors.line }}
+              style={{ flex: 1, height: train.offerBar, borderRadius: radius.pill, backgroundColor: i <= index ? colors.accent : colors.track }}
             />
           ))}
         </View>

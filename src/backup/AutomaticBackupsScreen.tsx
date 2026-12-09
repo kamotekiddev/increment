@@ -226,7 +226,7 @@ export function AutomaticBackupsScreen() {
                   gap: noteRow.rowGap,
                   minHeight: sizes.settingsRow,
                   borderTopWidth: i > 0 ? StyleSheet.hairlineWidth : 0,
-                  borderTopColor: colors.line,
+                  borderTopColor: colors.hairline,
                   opacity: pressed ? opacity.pressed : 1,
                 })}
               >

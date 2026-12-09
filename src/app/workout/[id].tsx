@@ -480,7 +480,7 @@ export default function LiveWorkoutScreen() {
               {nav.segments.map((state, i) => (
                 <View
                   key={i}
-                  style={{ flex: 1, height: train.segment, borderRadius: radius.pill, backgroundColor: state === "done" ? colors.accent : state === "current" ? colors.ink : colors.line }}
+                  style={{ flex: 1, height: train.segment, borderRadius: radius.pill, backgroundColor: state === "done" ? colors.accent : state === "current" ? colors.ink : colors.track }}
                 />
               ))}
             </View>
@@ -553,7 +553,7 @@ export default function LiveWorkoutScreen() {
                       alignItems: "center",
                       gap: spacing.sm,
                       borderTopWidth: 1,
-                      borderTopColor: colors.line,
+                      borderTopColor: colors.hairline,
                     }}
                   >
                     <Text

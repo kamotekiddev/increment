@@ -110,7 +110,7 @@ export function TimeWheel({ minutes, onChange }: { minutes: number; onChange: (m
     <View style={{ flexDirection: "row", paddingHorizontal: spacing.xl, height: ITEM * VISIBLE }}>
       <View
         pointerEvents="none"
-        style={{ position: "absolute", left: spacing.md, right: spacing.md, top: PAD, height: ITEM, borderRadius: radius.sm, backgroundColor: colors.bg }}
+        style={{ position: "absolute", left: spacing.md, right: spacing.md, top: PAD, height: ITEM, borderRadius: radius.sm, backgroundColor: colors.fill }}
       />
       <Wheel label="Hour" items={HOURS} index={hourIndex} onIndex={(h) => emit(h, minuteIndex, periodIndex)} />
       <Wheel label="Minute" items={MINUTES} index={minuteIndex} onIndex={(m) => emit(hourIndex, m, periodIndex)} />

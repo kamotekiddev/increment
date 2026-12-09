@@ -180,7 +180,7 @@ export function ExerciseBrowser({ exercises, onSelect, routineCounts, onCreate, 
                 alignItems: "center",
                 gap: 10,
                 borderTopWidth: first ? 0 : 1,
-                borderTopColor: colors.line,
+                borderTopColor: colors.hairline,
                 opacity: pressed ? opacity.pressed : 1,
               })}
             >

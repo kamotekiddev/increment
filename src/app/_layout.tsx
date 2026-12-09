@@ -18,7 +18,7 @@ import { loadOnboardedOnce, takeRoutinesLanding, useOnboarded, useRemindersStepO
 import { refreshReminders } from "@/reminders";
 import { useDatabase } from "@/db/useDatabase";
 import { loadProOnce, proStore, startProStoreChecks, useProUnlockedScreen } from "@/pro";
-import { loadReminderSettingsOnce, loadUnitOnce, loadWorkoutSettingsOnce } from "@/settings";
+import { loadAppearanceOnce, loadReminderSettingsOnce, loadUnitOnce, loadWorkoutSettingsOnce } from "@/settings";
 import { useReminderTap } from "@/reminders/useReminderTap";
 import { spacing, useColors } from "@/theme";
 import { setupRestNotifications } from "@/workout/restNotification";
@@ -34,7 +34,6 @@ SplashScreen.preventAutoHideAsync();
 setupRestNotifications();
 
 export default function RootLayout() {
-  const colors = useColors();
   useReminderTap();
   // Loaded at runtime so it also works in Expo Go.
   const [fontsLoaded, fontError] = useFonts({
@@ -46,12 +45,13 @@ export default function RootLayout() {
   });
   const { ready: dbReady, error: openError } = useDatabase();
   // Once the database is ready, read the saved unit, Workout settings and cached Pro state before any screen renders.
+  const appearanceError = dbReady ? loadAppearanceOnce() : null;
   const unitError = dbReady ? loadUnitOnce() : null;
   const workoutError = dbReady ? loadWorkoutSettingsOnce() : null;
   const reminderError = dbReady ? loadReminderSettingsOnce() : null;
   const proError = dbReady ? loadProOnce() : null;
   const onboardedError = dbReady ? loadOnboardedOnce() : null;
-  const dbError = openError ?? unitError ?? workoutError ?? reminderError ?? proError ?? onboardedError;
+  const dbError = openError ?? appearanceError ?? unitError ?? workoutError ?? reminderError ?? proError ?? onboardedError;
 
   const fontsDone = fontsLoaded || fontError != null;
   const done = fontsDone && (dbReady || dbError != null);
@@ -88,16 +88,20 @@ export default function RootLayout() {
 
   if (!done) return null;
 
-  if (dbError) {
-    return (
-      <View style={{ flex: 1, backgroundColor: colors.bg, justifyContent: "center", padding: spacing.xl, gap: spacing.md }}>
-        <Text variant="title">Could not open your data</Text>
-        <Text tone="muted">{dbError.message}</Text>
-      </View>
-    );
-  }
+  if (dbError) return <StartupError message={dbError.message} />;
 
   return <RootStack />;
+}
+
+/** Shown when the database cannot be opened. A child of RootLayout, so RootLayout itself never subscribes to the theme (the startup reads run during its render). */
+function StartupError({ message }: { message: string }) {
+  const colors = useColors();
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.bg, justifyContent: "center", padding: spacing.xl, gap: spacing.md }}>
+      <Text variant="title">Could not open your data</Text>
+      <Text tone="muted">{message}</Text>
+    </View>
+  );
 }
 
 /**

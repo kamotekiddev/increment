@@ -82,7 +82,7 @@ export function YourDataScreen() {
             </View>
             <Text
               tone={hasBackup ? "muted" : "soft"}
-              style={{ marginTop: spacing.md + 2, paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: colors.line, fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}
+              style={{ marginTop: spacing.md + 2, paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: colors.hairline, fontSize: fontSize.small, lineHeight: lineHeight.subtitle }}
             >
               {status}
             </Text>

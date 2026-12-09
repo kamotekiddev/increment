@@ -13,7 +13,7 @@ export function StatsRow({ stats }: { stats: DetailStat[] }) {
       {stats.map((stat, index) => (
         <View
           key={stat.label}
-          style={{ flex: 1, gap: 2, paddingLeft: index === 0 ? 0 : spacing.md, borderLeftWidth: index === 0 ? 0 : 1, borderLeftColor: colors.line }}
+          style={{ flex: 1, gap: 2, paddingLeft: index === 0 ? 0 : spacing.md, borderLeftWidth: index === 0 ? 0 : 1, borderLeftColor: colors.hairline }}
         >
           <Text tone="muted" style={{ fontSize: fontSize.caption }}>
             {stat.label}

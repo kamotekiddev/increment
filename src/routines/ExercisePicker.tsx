@@ -125,7 +125,7 @@ export function ExercisePicker({ exercises, addedIds, onAdd, onRemove, onCreate,
                 alignItems: "center",
                 gap: spacing.md,
                 borderTopWidth: first ? 0 : 1,
-                borderTopColor: colors.line,
+                borderTopColor: colors.hairline,
                 opacity: pressed ? opacity.pressed : 1,
               })}
             >

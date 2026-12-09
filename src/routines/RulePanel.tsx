@@ -279,7 +279,7 @@ export function RulePanel({ exerciseName, rule, planned, loadType, history, unit
               accessibilityLabel="Deload weeks"
               value={choices.deload}
               onValueChange={(on) => choose({ deload: on })}
-              trackColor={{ false: colors.sunk, true: colors.accent }}
+              trackColor={{ false: colors.track, true: colors.accent }}
               thumbColor={colors.onAccent}
             />
           </View>

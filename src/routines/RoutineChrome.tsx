@@ -143,7 +143,7 @@ export function Card({ children, style, dim }: { children: ReactNode; style?: ob
 /** One row of a card: a hairline above it unless it is the first. */
 export function CardRow({ first, children, style }: { first?: boolean; children: ReactNode; style?: object }) {
   const colors = useColors();
-  return <View style={[{ borderTopWidth: first ? 0 : 1, borderTopColor: colors.line }, style]}>{children}</View>;
+  return <View style={[{ borderTopWidth: first ? 0 : 1, borderTopColor: colors.hairline }, style]}>{children}</View>;
 }
 
 /** The pinned bottom button: 52 pt, 16 pt from the sides, over the page colour so a list scrolls under it. */

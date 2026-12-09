@@ -86,7 +86,7 @@ export function ExportScreen() {
                     alignItems: "center",
                     gap: noteRow.rowGap,
                     borderTopWidth: i > 0 ? StyleSheet.hairlineWidth : 0,
-                    borderTopColor: colors.line,
+                    borderTopColor: colors.hairline,
                   }}
                 >
                   <View style={{ flex: 1 }}>
@@ -151,7 +151,7 @@ export function ExportScreen() {
                   fontSize: fontSize.small,
                   lineHeight: lineHeight.small,
                   borderTopWidth: i > 0 ? StyleSheet.hairlineWidth : 0,
-                  borderTopColor: colors.line,
+                  borderTopColor: colors.hairline,
                 }}
               >
                 {line}
