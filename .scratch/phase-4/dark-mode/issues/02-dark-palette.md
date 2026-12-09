@@ -11,3 +11,6 @@
 - [ ] The contrast test covers every text and icon pair in both palettes and passes, or lists each failing pair for the owner.
 - [ ] The light palette's existing values are unchanged.
 - [ ] The exported PDF report still uses light only.
+
+## Comments
+- Built on `feat/dark-mode`. Mapping and the four derived values, plus one table/frame conflict for the owner, are in `.scratch/phase-4/dark-mode/notes.md`. Contrast passes for every pair in both palettes.
