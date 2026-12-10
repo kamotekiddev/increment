@@ -100,6 +100,7 @@ import a93 from "../../assets/exercise-animations/triceps-pushdown.json";
 import a94 from "../../assets/exercise-animations/triceps-pushdown-rope-attachment.json";
 import a95 from "../../assets/exercise-animations/triceps-pushdown-v-bar-attachment.json";
 import a96 from "../../assets/exercise-animations/reverse-grip-triceps-pushdown.json";
+import a97 from "../../assets/exercise-animations/ez-bar-skullcrusher.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -206,6 +207,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "triceps-pushdown-rope-attachment": a94,
   "triceps-pushdown-v-bar-attachment": a95,
   "reverse-grip-triceps-pushdown": a96,
+  "ez-bar-skullcrusher": a97,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
