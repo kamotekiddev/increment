@@ -150,6 +150,7 @@ import a143 from "../../assets/exercise-animations/weighted-glute-ham-raise.json
 import a144 from "../../assets/exercise-animations/power-clean.json";
 import a145 from "../../assets/exercise-animations/reverse-hyperextension.json";
 import a146 from "../../assets/exercise-animations/kettlebell-one-legged-deadlift.json";
+import a147 from "../../assets/exercise-animations/barbell-hip-thrust.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -306,6 +307,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "power-clean": a144,
   "reverse-hyperextension": a145,
   "kettlebell-one-legged-deadlift": a146,
+  "barbell-hip-thrust": a147,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
