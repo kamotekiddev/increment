@@ -138,6 +138,7 @@ import a131 from "../../assets/exercise-animations/box-squat.json";
 import a132 from "../../assets/exercise-animations/wide-stance-barbell-squat.json";
 import a133 from "../../assets/exercise-animations/dumbbell-squat-to-a-bench.json";
 import a134 from "../../assets/exercise-animations/romanian-deadlift.json";
+import a135 from "../../assets/exercise-animations/stiff-legged-barbell-deadlift.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -282,6 +283,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "wide-stance-barbell-squat": a132,
   "dumbbell-squat-to-a-bench": a133,
   "romanian-deadlift": a134,
+  "stiff-legged-barbell-deadlift": a135,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
