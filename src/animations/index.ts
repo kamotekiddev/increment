@@ -8,6 +8,7 @@ import a1 from "../../assets/exercise-animations/barbell-incline-bench-press-med
 import a2 from "../../assets/exercise-animations/decline-barbell-bench-press.json";
 import a3 from "../../assets/exercise-animations/dumbbell-bench-press.json";
 import a4 from "../../assets/exercise-animations/incline-dumbbell-press.json";
+import a5 from "../../assets/exercise-animations/decline-dumbbell-bench-press.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -22,6 +23,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "decline-barbell-bench-press": a2,
   "dumbbell-bench-press": a3,
   "incline-dumbbell-press": a4,
+  "decline-dumbbell-bench-press": a5,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
