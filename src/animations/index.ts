@@ -140,6 +140,7 @@ import a133 from "../../assets/exercise-animations/dumbbell-squat-to-a-bench.jso
 import a134 from "../../assets/exercise-animations/romanian-deadlift.json";
 import a135 from "../../assets/exercise-animations/stiff-legged-barbell-deadlift.json";
 import a136 from "../../assets/exercise-animations/stiff-legged-dumbbell-deadlift.json";
+import a137 from "../../assets/exercise-animations/sumo-deadlift.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -286,6 +287,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "romanian-deadlift": a134,
   "stiff-legged-barbell-deadlift": a135,
   "stiff-legged-dumbbell-deadlift": a136,
+  "sumo-deadlift": a137,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
