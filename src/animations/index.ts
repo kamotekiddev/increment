@@ -93,6 +93,7 @@ import a86 from "../../assets/exercise-animations/reverse-barbell-curl.json";
 import a87 from "../../assets/exercise-animations/cable-hammer-curls-rope-attachment.json";
 import a88 from "../../assets/exercise-animations/alternate-hammer-curl.json";
 import a89 from "../../assets/exercise-animations/zottman-curl.json";
+import a90 from "../../assets/exercise-animations/seated-dumbbell-curl.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -192,6 +193,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "cable-hammer-curls-rope-attachment": a87,
   "alternate-hammer-curl": a88,
   "zottman-curl": a89,
+  "seated-dumbbell-curl": a90,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
