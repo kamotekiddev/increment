@@ -168,6 +168,7 @@ import a161 from "../../assets/exercise-animations/cable-crunch.json";
 import a162 from "../../assets/exercise-animations/sit-up.json";
 import a163 from "../../assets/exercise-animations/decline-crunch.json";
 import a164 from "../../assets/exercise-animations/reverse-crunch.json";
+import a165 from "../../assets/exercise-animations/russian-twist.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -342,6 +343,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "sit-up": a162,
   "decline-crunch": a163,
   "reverse-crunch": a164,
+  "russian-twist": a165,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
