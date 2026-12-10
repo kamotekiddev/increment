@@ -98,6 +98,7 @@ import a91 from "../../assets/exercise-animations/close-grip-ez-bar-curl.json";
 import a92 from "../../assets/exercise-animations/close-grip-barbell-bench-press.json";
 import a93 from "../../assets/exercise-animations/triceps-pushdown.json";
 import a94 from "../../assets/exercise-animations/triceps-pushdown-rope-attachment.json";
+import a95 from "../../assets/exercise-animations/triceps-pushdown-v-bar-attachment.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -202,6 +203,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "close-grip-barbell-bench-press": a92,
   "triceps-pushdown": a93,
   "triceps-pushdown-rope-attachment": a94,
+  "triceps-pushdown-v-bar-attachment": a95,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
