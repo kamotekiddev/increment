@@ -18,6 +18,7 @@ import a11 from "../../assets/exercise-animations/leverage-chest-press.json";
 import a12 from "../../assets/exercise-animations/butterfly.json";
 import a13 from "../../assets/exercise-animations/cable-chest-press.json";
 import a14 from "../../assets/exercise-animations/smith-machine-bench-press.json";
+import a15 from "../../assets/exercise-animations/pushups.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -42,6 +43,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "butterfly": a12,
   "cable-chest-press": a13,
   "smith-machine-bench-press": a14,
+  "pushups": a15,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
