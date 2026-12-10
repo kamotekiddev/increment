@@ -42,6 +42,7 @@ import a35 from "../../assets/exercise-animations/smith-machine-overhead-shoulde
 import a36 from "../../assets/exercise-animations/upright-barbell-row.json";
 import a37 from "../../assets/exercise-animations/front-cable-raise.json";
 import a38 from "../../assets/exercise-animations/pullups.json";
+import a39 from "../../assets/exercise-animations/weighted-pullups.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -90,6 +91,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "upright-barbell-row": a36,
   "front-cable-raise": a37,
   "pullups": a38,
+  "weighted-pullups": a39,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
