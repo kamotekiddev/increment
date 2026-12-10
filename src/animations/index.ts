@@ -112,6 +112,7 @@ import a105 from "../../assets/exercise-animations/triceps-overhead-extension-wi
 import a106 from "../../assets/exercise-animations/tricep-dumbbell-kickback.json";
 import a107 from "../../assets/exercise-animations/machine-triceps-extension.json";
 import a108 from "../../assets/exercise-animations/dip-machine.json";
+import a109 from "../../assets/exercise-animations/jm-press.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -230,6 +231,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "tricep-dumbbell-kickback": a106,
   "machine-triceps-extension": a107,
   "dip-machine": a108,
+  "jm-press": a109,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
