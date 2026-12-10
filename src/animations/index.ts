@@ -121,6 +121,7 @@ import a114 from "../../assets/exercise-animations/barbell-squat.json";
 import a115 from "../../assets/exercise-animations/barbell-full-squat.json";
 import a116 from "../../assets/exercise-animations/front-squat-clean-grip.json";
 import a117 from "../../assets/exercise-animations/goblet-squat.json";
+import a118 from "../../assets/exercise-animations/dumbbell-squat.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -248,6 +249,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "barbell-full-squat": a115,
   "front-squat-clean-grip": a116,
   "goblet-squat": a117,
+  "dumbbell-squat": a118,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
