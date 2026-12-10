@@ -71,6 +71,7 @@ import a64 from "../../assets/exercise-animations/weighted-hyperextensions-with-
 import a65 from "../../assets/exercise-animations/stiff-leg-barbell-good-morning.json";
 import a66 from "../../assets/exercise-animations/seated-good-mornings.json";
 import a67 from "../../assets/exercise-animations/deficit-deadlift.json";
+import a68 from "../../assets/exercise-animations/barbell-shrug.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -148,6 +149,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "stiff-leg-barbell-good-morning": a65,
   "seated-good-mornings": a66,
   "deficit-deadlift": a67,
+  "barbell-shrug": a68,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
