@@ -95,6 +95,7 @@ import a88 from "../../assets/exercise-animations/alternate-hammer-curl.json";
 import a89 from "../../assets/exercise-animations/zottman-curl.json";
 import a90 from "../../assets/exercise-animations/seated-dumbbell-curl.json";
 import a91 from "../../assets/exercise-animations/close-grip-ez-bar-curl.json";
+import a92 from "../../assets/exercise-animations/close-grip-barbell-bench-press.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -196,6 +197,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "zottman-curl": a89,
   "seated-dumbbell-curl": a90,
   "close-grip-ez-bar-curl": a91,
+  "close-grip-barbell-bench-press": a92,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
