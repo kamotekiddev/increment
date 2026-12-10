@@ -163,6 +163,7 @@ import a156 from "../../assets/exercise-animations/calf-press.json";
 import a157 from "../../assets/exercise-animations/standing-dumbbell-calf-raise.json";
 import a158 from "../../assets/exercise-animations/calf-press-on-the-leg-press-machine.json";
 import a159 from "../../assets/exercise-animations/smith-machine-calf-raise.json";
+import a160 from "../../assets/exercise-animations/crunches.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -332,6 +333,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "standing-dumbbell-calf-raise": a157,
   "calf-press-on-the-leg-press-machine": a158,
   "smith-machine-calf-raise": a159,
+  "crunches": a160,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
