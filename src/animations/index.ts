@@ -186,6 +186,7 @@ import a179 from "../../assets/exercise-animations/palms-down-wrist-curl-over-a-
 import a180 from "../../assets/exercise-animations/seated-dumbbell-palms-up-wrist-curl.json";
 import a181 from "../../assets/exercise-animations/cable-wrist-curl.json";
 import a182 from "../../assets/exercise-animations/thigh-abductor.json";
+import a183 from "../../assets/exercise-animations/thigh-adductor.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -378,6 +379,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "seated-dumbbell-palms-up-wrist-curl": a180,
   "cable-wrist-curl": a181,
   "thigh-abductor": a182,
+  "thigh-adductor": a183,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
