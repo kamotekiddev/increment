@@ -174,6 +174,7 @@ import a167 from "../../assets/exercise-animations/barbell-ab-rollout.json";
 import a168 from "../../assets/exercise-animations/dead-bug.json";
 import a169 from "../../assets/exercise-animations/leg-pull-in.json";
 import a170 from "../../assets/exercise-animations/flat-bench-lying-leg-raise.json";
+import a171 from "../../assets/exercise-animations/pallof-press.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -354,6 +355,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "dead-bug": a168,
   "leg-pull-in": a169,
   "flat-bench-lying-leg-raise": a170,
+  "pallof-press": a171,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
