@@ -178,6 +178,7 @@ import a171 from "../../assets/exercise-animations/pallof-press.json";
 import a172 from "../../assets/exercise-animations/standing-cable-wood-chop.json";
 import a173 from "../../assets/exercise-animations/oblique-crunches.json";
 import a174 from "../../assets/exercise-animations/dumbbell-side-bend.json";
+import a175 from "../../assets/exercise-animations/bent-knee-hip-raise.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -362,6 +363,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "standing-cable-wood-chop": a172,
   "oblique-crunches": a173,
   "dumbbell-side-bend": a174,
+  "bent-knee-hip-raise": a175,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
