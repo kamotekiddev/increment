@@ -130,6 +130,7 @@ import a123 from "../../assets/exercise-animations/dumbbell-lunges.json";
 import a124 from "../../assets/exercise-animations/barbell-lunge.json";
 import a125 from "../../assets/exercise-animations/barbell-walking-lunge.json";
 import a126 from "../../assets/exercise-animations/dumbbell-rear-lunge.json";
+import a127 from "../../assets/exercise-animations/split-squat-with-dumbbells.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -266,6 +267,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "barbell-lunge": a124,
   "barbell-walking-lunge": a125,
   "dumbbell-rear-lunge": a126,
+  "split-squat-with-dumbbells": a127,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
