@@ -39,6 +39,7 @@ import a32 from "../../assets/exercise-animations/face-pull.json";
 import a33 from "../../assets/exercise-animations/machine-shoulder-military-press.json";
 import a34 from "../../assets/exercise-animations/leverage-shoulder-press.json";
 import a35 from "../../assets/exercise-animations/smith-machine-overhead-shoulder-press.json";
+import a36 from "../../assets/exercise-animations/upright-barbell-row.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -84,6 +85,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "machine-shoulder-military-press": a33,
   "leverage-shoulder-press": a34,
   "smith-machine-overhead-shoulder-press": a35,
+  "upright-barbell-row": a36,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
