@@ -25,6 +25,7 @@ import a18 from "../../assets/exercise-animations/push-up-wide.json";
 import a19 from "../../assets/exercise-animations/bent-arm-dumbbell-pullover.json";
 import a20 from "../../assets/exercise-animations/barbell-shoulder-press.json";
 import a21 from "../../assets/exercise-animations/standing-military-press.json";
+import a22 from "../../assets/exercise-animations/seated-barbell-military-press.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -56,6 +57,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "bent-arm-dumbbell-pullover": a19,
   "barbell-shoulder-press": a20,
   "standing-military-press": a21,
+  "seated-barbell-military-press": a22,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
