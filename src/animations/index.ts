@@ -172,6 +172,7 @@ import a165 from "../../assets/exercise-animations/russian-twist.json";
 import a166 from "../../assets/exercise-animations/ab-crunch-machine.json";
 import a167 from "../../assets/exercise-animations/barbell-ab-rollout.json";
 import a168 from "../../assets/exercise-animations/dead-bug.json";
+import a169 from "../../assets/exercise-animations/leg-pull-in.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -350,6 +351,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "ab-crunch-machine": a166,
   "barbell-ab-rollout": a167,
   "dead-bug": a168,
+  "leg-pull-in": a169,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
