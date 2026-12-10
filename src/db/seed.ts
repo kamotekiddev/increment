@@ -10,8 +10,9 @@ const SEED_KEY = "librarySeedVersion";
 /**
  * Bump when exercises.json changes; existing library rows are updated by slug. Custom rows are left alone,
  * except that version 2 turns any row of the removed load type `bodyweight_or_weighted` into `bodyweight`.
+ * Version 3 drops a muscle listed twice (Bent-Arm Barbell Pullover, Barbell Step Ups).
  */
-const SEED_VERSION = 2;
+const SEED_VERSION = 3;
 // 7 columns per row; stay well under SQLite's variable limit.
 const CHUNK = 50;
 

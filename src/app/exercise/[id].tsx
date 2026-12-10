@@ -66,7 +66,7 @@ export default function ExerciseDetailScreen() {
         <ScrollView contentContainerStyle={{ paddingHorizontal: routinePage.side, paddingBottom: routinePage.pinnedClearance, gap: spacing.lg }}>
           {exercise ? (
             <>
-              <ExerciseHero equipment={exercise.equipment} />
+              <ExerciseHero equipment={exercise.equipment} slug={exercise.slug} />
               <View style={{ gap: spacing.sm }}>
                 <Text accessibilityRole="header" style={{ paddingHorizontal: 2, fontFamily: fontFamily.bold, fontSize: libraryPage.titleSize, lineHeight: libraryPage.titleLine, letterSpacing: -0.9 }}>
                   {exercise.name}
