@@ -156,6 +156,7 @@ import a149 from "../../assets/exercise-animations/single-leg-glute-bridge.json"
 import a150 from "../../assets/exercise-animations/pull-through.json";
 import a151 from "../../assets/exercise-animations/one-legged-cable-kickback.json";
 import a152 from "../../assets/exercise-animations/butt-lift-bridge.json";
+import a153 from "../../assets/exercise-animations/standing-calf-raises.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -318,6 +319,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "pull-through": a150,
   "one-legged-cable-kickback": a151,
   "butt-lift-bridge": a152,
+  "standing-calf-raises": a153,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
