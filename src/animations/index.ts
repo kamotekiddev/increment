@@ -57,6 +57,7 @@ import a50 from "../../assets/exercise-animations/reverse-grip-bent-over-rows.js
 import a51 from "../../assets/exercise-animations/one-arm-dumbbell-row.json";
 import a52 from "../../assets/exercise-animations/bent-over-two-dumbbell-row.json";
 import a53 from "../../assets/exercise-animations/t-bar-row-with-handle.json";
+import a54 from "../../assets/exercise-animations/seated-cable-rows.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -120,6 +121,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "one-arm-dumbbell-row": a51,
   "bent-over-two-dumbbell-row": a52,
   "t-bar-row-with-handle": a53,
+  "seated-cable-rows": a54,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
