@@ -63,6 +63,7 @@ import a56 from "../../assets/exercise-animations/smith-machine-bent-over-row.js
 import a57 from "../../assets/exercise-animations/incline-bench-pull.json";
 import a58 from "../../assets/exercise-animations/dumbbell-incline-row.json";
 import a59 from "../../assets/exercise-animations/seated-one-arm-cable-pulley-rows.json";
+import a60 from "../../assets/exercise-animations/lying-t-bar-row.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -132,6 +133,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "incline-bench-pull": a57,
   "dumbbell-incline-row": a58,
   "seated-one-arm-cable-pulley-rows": a59,
+  "lying-t-bar-row": a60,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
