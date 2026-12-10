@@ -847,7 +847,6 @@
   "muscles": [
    "lats",
    "chest",
-   "lats",
    "shoulders",
    "triceps"
   ],
@@ -2244,8 +2243,7 @@
    "quadriceps",
    "calves",
    "glutes",
-   "hamstrings",
-   "quadriceps"
+   "hamstrings"
   ],
   "equipment": "barbell",
   "instructions": [

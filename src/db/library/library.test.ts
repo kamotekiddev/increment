@@ -24,6 +24,7 @@ describe("library seed data", () => {
   it("gives every exercise muscles and non-empty instructions", () => {
     for (const e of library) {
       expect(e.muscles.length).toBeGreaterThan(0);
+      expect(new Set(e.muscles).size).toBe(e.muscles.length);
       expect(e.instructions.length).toBeGreaterThan(0);
       for (const step of e.instructions) expect(step.trim()).not.toBe("");
     }
