@@ -23,6 +23,7 @@ import a16 from "../../assets/exercise-animations/incline-push-up.json";
 import a17 from "../../assets/exercise-animations/push-ups-with-feet-elevated.json";
 import a18 from "../../assets/exercise-animations/push-up-wide.json";
 import a19 from "../../assets/exercise-animations/bent-arm-dumbbell-pullover.json";
+import a20 from "../../assets/exercise-animations/barbell-shoulder-press.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -52,6 +53,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "push-ups-with-feet-elevated": a17,
   "push-up-wide": a18,
   "bent-arm-dumbbell-pullover": a19,
+  "barbell-shoulder-press": a20,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
