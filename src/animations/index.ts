@@ -29,6 +29,7 @@ import a22 from "../../assets/exercise-animations/seated-barbell-military-press.
 import a23 from "../../assets/exercise-animations/dumbbell-shoulder-press.json";
 import a24 from "../../assets/exercise-animations/seated-dumbbell-press.json";
 import a25 from "../../assets/exercise-animations/arnold-dumbbell-press.json";
+import a26 from "../../assets/exercise-animations/side-lateral-raise.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -64,6 +65,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "dumbbell-shoulder-press": a23,
   "seated-dumbbell-press": a24,
   "arnold-dumbbell-press": a25,
+  "side-lateral-raise": a26,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
