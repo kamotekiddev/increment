@@ -37,6 +37,7 @@ import a30 from "../../assets/exercise-animations/cable-rear-delt-fly.json";
 import a31 from "../../assets/exercise-animations/reverse-machine-flyes.json";
 import a32 from "../../assets/exercise-animations/face-pull.json";
 import a33 from "../../assets/exercise-animations/machine-shoulder-military-press.json";
+import a34 from "../../assets/exercise-animations/leverage-shoulder-press.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -80,6 +81,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "reverse-machine-flyes": a31,
   "face-pull": a32,
   "machine-shoulder-military-press": a33,
+  "leverage-shoulder-press": a34,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
