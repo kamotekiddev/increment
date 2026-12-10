@@ -104,6 +104,7 @@ import a97 from "../../assets/exercise-animations/ez-bar-skullcrusher.json";
 import a98 from "../../assets/exercise-animations/lying-dumbbell-tricep-extension.json";
 import a99 from "../../assets/exercise-animations/dips-triceps-version.json";
 import a100 from "../../assets/exercise-animations/weighted-dips-triceps-version.json";
+import a101 from "../../assets/exercise-animations/bench-dips.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -214,6 +215,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "lying-dumbbell-tricep-extension": a98,
   "dips-triceps-version": a99,
   "weighted-dips-triceps-version": a100,
+  "bench-dips": a101,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
