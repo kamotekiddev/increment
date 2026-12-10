@@ -15,6 +15,7 @@ import a8 from "../../assets/exercise-animations/cable-crossover.json";
 import a9 from "../../assets/exercise-animations/low-cable-crossover.json";
 import a10 from "../../assets/exercise-animations/machine-bench-press.json";
 import a11 from "../../assets/exercise-animations/leverage-chest-press.json";
+import a12 from "../../assets/exercise-animations/butterfly.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -36,6 +37,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "low-cable-crossover": a9,
   "machine-bench-press": a10,
   "leverage-chest-press": a11,
+  "butterfly": a12,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
