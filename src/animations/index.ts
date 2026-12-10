@@ -125,6 +125,7 @@ import a118 from "../../assets/exercise-animations/dumbbell-squat.json";
 import a119 from "../../assets/exercise-animations/bodyweight-squat.json";
 import a120 from "../../assets/exercise-animations/leg-press.json";
 import a121 from "../../assets/exercise-animations/hack-squat.json";
+import a122 from "../../assets/exercise-animations/leg-extensions.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -256,6 +257,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "bodyweight-squat": a119,
   "leg-press": a120,
   "hack-squat": a121,
+  "leg-extensions": a122,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
