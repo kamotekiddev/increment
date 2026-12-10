@@ -119,6 +119,7 @@ import a112 from "../../assets/exercise-animations/standing-overhead-barbell-tri
 import a113 from "../../assets/exercise-animations/seated-triceps-press.json";
 import a114 from "../../assets/exercise-animations/barbell-squat.json";
 import a115 from "../../assets/exercise-animations/barbell-full-squat.json";
+import a116 from "../../assets/exercise-animations/front-squat-clean-grip.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -244,6 +245,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "seated-triceps-press": a113,
   "barbell-squat": a114,
   "barbell-full-squat": a115,
+  "front-squat-clean-grip": a116,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
