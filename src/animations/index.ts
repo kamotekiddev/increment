@@ -75,6 +75,7 @@ import a68 from "../../assets/exercise-animations/barbell-shrug.json";
 import a69 from "../../assets/exercise-animations/dumbbell-shrug.json";
 import a70 from "../../assets/exercise-animations/cable-shrugs.json";
 import a71 from "../../assets/exercise-animations/leverage-shrug.json";
+import a72 from "../../assets/exercise-animations/upright-cable-row.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -156,6 +157,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "dumbbell-shrug": a69,
   "cable-shrugs": a70,
   "leverage-shrug": a71,
+  "upright-cable-row": a72,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
