@@ -3,6 +3,8 @@
 
 import type { AnimationObject } from "lottie-react-native";
 
+import a0 from "../../assets/exercise-animations/barbell-bench-press-medium-grip.json";
+
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
   rep: [0, 144],
@@ -11,6 +13,7 @@ export const ANIMATION_SEGMENTS = {
 } as const satisfies Record<string, readonly [number, number]>;
 
 export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
+  "barbell-bench-press-medium-grip": a0,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
