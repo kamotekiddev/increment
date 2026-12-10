@@ -147,6 +147,7 @@ import a140 from "../../assets/exercise-animations/standing-leg-curl.json";
 import a141 from "../../assets/exercise-animations/good-morning.json";
 import a142 from "../../assets/exercise-animations/glute-ham-raise.json";
 import a143 from "../../assets/exercise-animations/weighted-glute-ham-raise.json";
+import a144 from "../../assets/exercise-animations/power-clean.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -300,6 +301,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "good-morning": a141,
   "glute-ham-raise": a142,
   "weighted-glute-ham-raise": a143,
+  "power-clean": a144,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
