@@ -90,6 +90,7 @@ import a83 from "../../assets/exercise-animations/machine-bicep-curl.json";
 import a84 from "../../assets/exercise-animations/machine-preacher-curls.json";
 import a85 from "../../assets/exercise-animations/spider-curl.json";
 import a86 from "../../assets/exercise-animations/reverse-barbell-curl.json";
+import a87 from "../../assets/exercise-animations/cable-hammer-curls-rope-attachment.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -186,6 +187,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "machine-preacher-curls": a84,
   "spider-curl": a85,
   "reverse-barbell-curl": a86,
+  "cable-hammer-curls-rope-attachment": a87,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
