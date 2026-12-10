@@ -48,6 +48,7 @@ import a41 from "../../assets/exercise-animations/weighted-chin-up.json";
 import a42 from "../../assets/exercise-animations/wide-grip-lat-pulldown.json";
 import a43 from "../../assets/exercise-animations/close-grip-front-lat-pulldown.json";
 import a44 from "../../assets/exercise-animations/underhand-cable-pulldowns.json";
+import a45 from "../../assets/exercise-animations/v-bar-pulldown.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -102,6 +103,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "wide-grip-lat-pulldown": a42,
   "close-grip-front-lat-pulldown": a43,
   "underhand-cable-pulldowns": a44,
+  "v-bar-pulldown": a45,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
