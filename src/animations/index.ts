@@ -59,6 +59,7 @@ import a52 from "../../assets/exercise-animations/bent-over-two-dumbbell-row.jso
 import a53 from "../../assets/exercise-animations/t-bar-row-with-handle.json";
 import a54 from "../../assets/exercise-animations/seated-cable-rows.json";
 import a55 from "../../assets/exercise-animations/leverage-high-row.json";
+import a56 from "../../assets/exercise-animations/smith-machine-bent-over-row.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -124,6 +125,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "t-bar-row-with-handle": a53,
   "seated-cable-rows": a54,
   "leverage-high-row": a55,
+  "smith-machine-bent-over-row": a56,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
