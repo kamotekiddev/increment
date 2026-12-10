@@ -73,6 +73,7 @@ import a66 from "../../assets/exercise-animations/seated-good-mornings.json";
 import a67 from "../../assets/exercise-animations/deficit-deadlift.json";
 import a68 from "../../assets/exercise-animations/barbell-shrug.json";
 import a69 from "../../assets/exercise-animations/dumbbell-shrug.json";
+import a70 from "../../assets/exercise-animations/cable-shrugs.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -152,6 +153,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "deficit-deadlift": a67,
   "barbell-shrug": a68,
   "dumbbell-shrug": a69,
+  "cable-shrugs": a70,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
