@@ -134,6 +134,7 @@ import a127 from "../../assets/exercise-animations/split-squat-with-dumbbells.js
 import a128 from "../../assets/exercise-animations/barbell-step-ups.json";
 import a129 from "../../assets/exercise-animations/dumbbell-step-ups.json";
 import a130 from "../../assets/exercise-animations/smith-machine-squat.json";
+import a131 from "../../assets/exercise-animations/box-squat.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -274,6 +275,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "barbell-step-ups": a128,
   "dumbbell-step-ups": a129,
   "smith-machine-squat": a130,
+  "box-squat": a131,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
