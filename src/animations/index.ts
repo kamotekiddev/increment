@@ -69,6 +69,7 @@ import a62 from "../../assets/exercise-animations/rack-pulls.json";
 import a63 from "../../assets/exercise-animations/hyperextensions-with-no-hyperextension-bench.json";
 import a64 from "../../assets/exercise-animations/weighted-hyperextensions-with-no-hyperextension-bench.json";
 import a65 from "../../assets/exercise-animations/stiff-leg-barbell-good-morning.json";
+import a66 from "../../assets/exercise-animations/seated-good-mornings.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -144,6 +145,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "hyperextensions-with-no-hyperextension-bench": a63,
   "weighted-hyperextensions-with-no-hyperextension-bench": a64,
   "stiff-leg-barbell-good-morning": a65,
+  "seated-good-mornings": a66,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
