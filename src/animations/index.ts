@@ -182,6 +182,7 @@ import a175 from "../../assets/exercise-animations/bent-knee-hip-raise.json";
 import a176 from "../../assets/exercise-animations/air-bike.json";
 import a177 from "../../assets/exercise-animations/jackknife-sit-up.json";
 import a178 from "../../assets/exercise-animations/palms-up-barbell-wrist-curl-over-a-bench.json";
+import a179 from "../../assets/exercise-animations/palms-down-wrist-curl-over-a-bench.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -370,6 +371,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "air-bike": a176,
   "jackknife-sit-up": a177,
   "palms-up-barbell-wrist-curl-over-a-bench": a178,
+  "palms-down-wrist-curl-over-a-bench": a179,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
