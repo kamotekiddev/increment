@@ -44,6 +44,7 @@ import a37 from "../../assets/exercise-animations/front-cable-raise.json";
 import a38 from "../../assets/exercise-animations/pullups.json";
 import a39 from "../../assets/exercise-animations/weighted-pullups.json";
 import a40 from "../../assets/exercise-animations/chin-up.json";
+import a41 from "../../assets/exercise-animations/weighted-chin-up.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -94,6 +95,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "pullups": a38,
   "weighted-pullups": a39,
   "chin-up": a40,
+  "weighted-chin-up": a41,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
