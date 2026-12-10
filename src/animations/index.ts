@@ -31,6 +31,7 @@ import a24 from "../../assets/exercise-animations/seated-dumbbell-press.json";
 import a25 from "../../assets/exercise-animations/arnold-dumbbell-press.json";
 import a26 from "../../assets/exercise-animations/side-lateral-raise.json";
 import a27 from "../../assets/exercise-animations/front-dumbbell-raise.json";
+import a28 from "../../assets/exercise-animations/cable-seated-lateral-raise.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -68,6 +69,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "arnold-dumbbell-press": a25,
   "side-lateral-raise": a26,
   "front-dumbbell-raise": a27,
+  "cable-seated-lateral-raise": a28,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
