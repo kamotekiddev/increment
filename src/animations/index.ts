@@ -107,6 +107,7 @@ import a100 from "../../assets/exercise-animations/weighted-dips-triceps-version
 import a101 from "../../assets/exercise-animations/bench-dips.json";
 import a102 from "../../assets/exercise-animations/weighted-bench-dips.json";
 import a103 from "../../assets/exercise-animations/dumbbell-one-arm-triceps-extension.json";
+import a104 from "../../assets/exercise-animations/standing-dumbbell-triceps-extension.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -220,6 +221,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "bench-dips": a101,
   "weighted-bench-dips": a102,
   "dumbbell-one-arm-triceps-extension": a103,
+  "standing-dumbbell-triceps-extension": a104,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
