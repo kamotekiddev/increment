@@ -11,6 +11,7 @@ import a4 from "../../assets/exercise-animations/incline-dumbbell-press.json";
 import a5 from "../../assets/exercise-animations/decline-dumbbell-bench-press.json";
 import a6 from "../../assets/exercise-animations/dumbbell-flyes.json";
 import a7 from "../../assets/exercise-animations/incline-dumbbell-flyes.json";
+import a8 from "../../assets/exercise-animations/cable-crossover.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -28,6 +29,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "decline-dumbbell-bench-press": a5,
   "dumbbell-flyes": a6,
   "incline-dumbbell-flyes": a7,
+  "cable-crossover": a8,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
