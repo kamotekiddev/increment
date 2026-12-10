@@ -21,6 +21,7 @@ import a14 from "../../assets/exercise-animations/smith-machine-bench-press.json
 import a15 from "../../assets/exercise-animations/pushups.json";
 import a16 from "../../assets/exercise-animations/incline-push-up.json";
 import a17 from "../../assets/exercise-animations/push-ups-with-feet-elevated.json";
+import a18 from "../../assets/exercise-animations/push-up-wide.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -48,6 +49,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "pushups": a15,
   "incline-push-up": a16,
   "push-ups-with-feet-elevated": a17,
+  "push-up-wide": a18,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
