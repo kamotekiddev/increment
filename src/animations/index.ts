@@ -80,6 +80,7 @@ import a73 from "../../assets/exercise-animations/standing-dumbbell-upright-row.
 import a74 from "../../assets/exercise-animations/barbell-curl.json";
 import a75 from "../../assets/exercise-animations/ez-bar-curl.json";
 import a76 from "../../assets/exercise-animations/dumbbell-bicep-curl.json";
+import a77 from "../../assets/exercise-animations/hammer-curls.json";
 
 /** Frame ranges (60 fps) of the three markers, the same in every file. */
 export const ANIMATION_SEGMENTS = {
@@ -166,6 +167,7 @@ export const exerciseAnimations: Readonly<Record<string, AnimationObject>> = {
   "barbell-curl": a74,
   "ez-bar-curl": a75,
   "dumbbell-bicep-curl": a76,
+  "hammer-curls": a77,
 };
 
 /** The demo animation for a library exercise, or undefined (custom exercises have none). */
